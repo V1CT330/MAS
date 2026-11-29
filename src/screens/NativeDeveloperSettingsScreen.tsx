@@ -38,6 +38,7 @@ type Profile = {
   portfolio_url: string | null;
   avatar_url: string | null;
   cover_image_url: string | null;
+  follower_count: number | null;
 } & { [K in keyof SocialLinks]: string | null };
 
 const EMPTY_SOCIALS: SocialLinks = {
@@ -75,6 +76,8 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
   const [socials, setSocials] = useState<SocialLinks>(EMPTY_SOCIALS);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [profileViews, setProfileViews] = useState(0);
+  const [followerCount, setFollowerCount] = useState(0);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -93,10 +96,16 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
       }
       setUserId(auth.user.id);
       const { data, error } = await supabase.from("profiles")
-        .select("display_name,developer_name,company_name,bio,skills,location,contact_email,website_url,github_url,portfolio_url,avatar_url,cover_image_url,facebook_url,x_url,linkedin_url,instagram_url,youtube_url,whatsapp_url")
+        .select("display_name,developer_name,company_name,bio,skills,location,contact_email,website_url,github_url,portfolio_url,avatar_url,cover_image_url,follower_count,facebook_url,x_url,linkedin_url,instagram_url,youtube_url,whatsapp_url")
         .eq("id", auth.user.id).maybeSingle();
       if (error) throw error;
       const row = data as Profile | null;
+      setFollowerCount(Number(row?.follower_count ?? 0));
+      const { count: viewCount, error: viewCountError } = await supabase
+        .from("profile_views")
+        .select("id", { count: "exact", head: true })
+        .eq("developer_id", auth.user.id);
+      setProfileViews(viewCountError ? 0 : viewCount ?? 0);
       setDisplayName(row?.display_name ?? "");
       setDeveloperName(row?.developer_name ?? "");
       setCompanyName(row?.company_name ?? "");
@@ -326,6 +335,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
           : <View style={s.avatarPlaceholder}><Text style={s.placeholderText}>Photo</Text></View>}
         <View style={s.avatarInfo}>
           <Text style={s.avatarName}>{developerName || displayName || "Your developer profile"}</Text>
+          <Text style={s.copy}>{profileViews.toLocaleString()} profile views · {followerCount.toLocaleString()} followers</Text>
           <Text style={s.copy}>Public profile photo</Text>
           <Action
             title={uploadingAvatar ? "Uploading photo…" : avatarPreview ? "Change profile photo" : "Add profile photo"}
@@ -346,7 +356,7 @@ function Action({ title, onPress, disabled, secondary }: { title: string; onPres
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F6F7FB" },
+  root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   back: { paddingVertical: 8, marginBottom: 12 },
@@ -354,7 +364,7 @@ const s = StyleSheet.create({
   eyebrow: { color: "#1A73E8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
   title: { color: "#111827", fontSize: 25, fontWeight: "700", marginTop: 4 },
   copy: { color: "#64748B", fontSize: 12, lineHeight: 18, marginTop: 6 },
-  panel: { backgroundColor: "#FFF", borderRadius: 12, padding: 14, marginTop: 14, borderWidth: 1, borderColor: "#E7EBF3" },
+  panel: { backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 1, borderBottomColor: "#E5ECF5", borderRadius: 0, paddingHorizontal: 0, paddingVertical: 14, marginTop: 14 },
   actionSection: { paddingVertical: 14, marginTop: 10, borderTopWidth: 1, borderTopColor: "#E5ECF5" },
   heading: { color: "#111827", fontSize: 15, fontWeight: "700", marginBottom: 8 },
   field: { marginTop: 9 },
