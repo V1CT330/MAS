@@ -285,10 +285,10 @@ export default function NativeResourcesScreen({ onBack }: Props) {
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel={voted ? "You have voted for this request" : `Vote for ${request.title}`}
-                accessibilityState={{ disabled: voted || Boolean(votingId) }}
+                accessibilityState={{ disabled: voted || Boolean(votingId) || Boolean(voteError) }}
                 disabled={voted || Boolean(votingId) || Boolean(voteError)}
                 onPress={() => void castVote(request.id)}
-                style={[styles.voteButton, (voted || Boolean(votingId)) && styles.voteButtonDisabled]}
+                style={[styles.voteButton, (voted || Boolean(votingId) || Boolean(voteError)) && styles.voteButtonDisabled]}
               >
                 <Text style={[styles.voteText, voted && styles.voteTextActive]}>{voting ? "…" : voted ? "✓ Voted" : `▲ ${request.vote_count}`}</Text>
               </TouchableOpacity>
