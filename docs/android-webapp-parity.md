@@ -288,3 +288,10 @@ No production Supabase/Vercel settings, secrets, environment variables, payment 
 - Source comparison: the WebApp's feature-vote mutation invalidates the signed-in user's vote query after any write error. Android previously marked a duplicate vote locally but returned without refreshing the request list, leaving its displayed vote count potentially stale when another session had already voted.
 - Android main commit [`1142a98`](https://github.com/V1CT330/MAS/commit/1142a98550affcfc8a24bf94d4fc7dd87ed1f9f5) now reloads request and vote state after a duplicate-key conflict and after a failed vote write, then preserves the write error message. This is read-only refresh behavior; no database writes beyond the original vote insert were added.
 - The updated `castVote` block was fetched back from `main` and checked for both refresh paths. TypeScript/Expo checks and an APK containing this commit remain unverified in this run; the latest combined status still exposes the separate EAS error check only.
+
+
+## WebApp and native vote-refresh parity — 2026-11-29
+
+- Production WebApp commit [`a5b4e52`](https://github.com/V1CT330/malawian-app-store/commit/a5b4e52ca211b16f276173f0162eb1533d59d564) now invalidates both `feature-requests` and the signed-in user's `feature-votes` queries after a failed vote insert. This prevents a stale request count after duplicate-key conflicts while preserving the existing unique constraint and trigger.
+- Native Android commit [`1142a98`](https://github.com/V1CT330/MAS/commit/1142a98550affcfc8a24bf94d4fc7dd87ed1f9f5) refreshes both request and vote state after duplicate and failed vote writes. Commit [`c499f86`](https://github.com/V1CT330/MAS/commit/c499f869ac78e08b5f89aa9fb81983edfc710fc0) also exposes the fail-closed vote state visually and to accessibility services.
+- No schema, RLS policy, vote trigger, storage, payment, KYC or provider configuration was changed. WebApp build/Vercel status for `a5b4e52` and Android typecheck/APK verification for the newest native commits must be checked separately; do not inherit earlier run results.
