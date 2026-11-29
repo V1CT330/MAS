@@ -14,7 +14,6 @@ const PROFILE_IMAGE_MIME_EXTENSIONS: Record<string, string> = {
   "image/heic": "heic",
   "image/heif": "heif",
 };
-const MAX_AVATAR_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_COVER_IMAGE_BYTES = 8 * 1024 * 1024;
 type Props = { onBack: () => void };
 type ProfileImageTarget = "avatar" | "cover";
@@ -211,9 +210,6 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
       });
       if (result.canceled) return;
       const asset = result.assets[0];
-      if (asset.fileSize && target === "avatar" && asset.fileSize > MAX_AVATAR_IMAGE_BYTES) {
-        throw new Error("Profile images must be 5 MB or smaller.");
-      }
       if (asset.fileSize && target === "cover" && asset.fileSize > MAX_COVER_IMAGE_BYTES) {
         throw new Error("Cover images must be 8 MB or smaller.");
       }
@@ -230,9 +226,6 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
       if (!response.ok) throw new Error("Could not read the selected image.");
       const body = await response.arrayBuffer();
       if (!body.byteLength) throw new Error("The selected image is empty.");
-      if (target === "avatar" && body.byteLength > MAX_AVATAR_IMAGE_BYTES) {
-        throw new Error("Profile images must be 5 MB or smaller.");
-      }
       if (target === "cover" && body.byteLength > MAX_COVER_IMAGE_BYTES) {
         throw new Error("Cover images must be 8 MB or smaller.");
       }
