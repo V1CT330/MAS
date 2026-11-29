@@ -10,6 +10,7 @@ import NativeDeveloperSettingsScreen from "./NativeDeveloperSettingsScreen";
 import NativeQualityScreen from "./NativeQualityScreen";
 import NativeReviewsScreen from "./NativeReviewsScreen";
 import NotificationsScreen from "./NotificationsScreen";
+import NativeResourcesScreen from "./NativeResourcesScreen";
 
 type Product = { id: string; name: string; kind: string; status: string; downloads: number | null; rating_avg: number | null; rating_count: number | null; updated_at: string; tagline: string | null; description: string | null; category: string; icon_url: string | null; screenshots: string[] | null; website_url: string | null };
 type Metric = { day: string; views: number; installs: number };
@@ -58,7 +59,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProductStatus>("all");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews">("dashboard");
+  const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources">("dashboard");
   const [activeListingId, setActiveListingId] = useState<string | null>(null);
   const previousAppState = useRef(AppState.currentState);
   const loadGeneration = useRef(0);
@@ -208,6 +209,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   if (activeWorkflow === "subscription") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSubscriptionScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "settings") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperSettingsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity onPress={() => setActiveWorkflow("dashboard")} style={{padding:14}}><Text style={{color:"#1A73E8",fontWeight:"700"}}>‹ Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
+  if (activeWorkflow === "resources") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeResourcesScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "listing" && activeListingId) return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeListingDetailScreen listingId={activeListingId} onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
 
   const actionItems = [
@@ -337,7 +339,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
 
       <View style={styles.panel}>
         <Text style={styles.kicker}>WORKSPACE</Text><Text style={styles.panelTitle}>Developer tools</Text>
-        {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => item.path === "/upload" ? setActiveWorkflow("publishing") : item.path === "/console/analytics" ? setActiveWorkflow("analytics") : item.path === "/console/verification" ? setActiveWorkflow("verification") : item.path === "/console/subscription" ? setActiveWorkflow("subscription") : item.path === "/console/settings" ? setActiveWorkflow("settings") : item.path === "/console/notifications" ? setActiveWorkflow("notifications") : item.path === "/console/quality" ? setActiveWorkflow("quality") : item.path === "/console/reviews" ? setActiveWorkflow("reviews") : void Linking.openURL(`${WEB}${item.path}`)} style={styles.toolRow}>
+        {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => item.path === "/upload" ? setActiveWorkflow("publishing") : item.path === "/console/analytics" ? setActiveWorkflow("analytics") : item.path === "/console/verification" ? setActiveWorkflow("verification") : item.path === "/console/subscription" ? setActiveWorkflow("subscription") : item.path === "/console/settings" ? setActiveWorkflow("settings") : item.path === "/console/notifications" ? setActiveWorkflow("notifications") : item.path === "/console/quality" ? setActiveWorkflow("quality") : item.path === "/console/reviews" ? setActiveWorkflow("reviews") : item.path === "/console/resources" ? setActiveWorkflow("resources") : void Linking.openURL(`${WEB}${item.path}`)} style={styles.toolRow}>
           <View style={styles.toolCopy}><Text style={styles.linkTitle}>{item.title}</Text><Text style={styles.body}>{item.description}</Text></View><Text style={styles.chevron}>›</Text>
         </TouchableOpacity>)}
       </View>
