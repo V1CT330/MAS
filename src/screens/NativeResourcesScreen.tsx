@@ -175,7 +175,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
         .insert({ request_id: requestId, user_id: userId });
       if (insertError) {
         if ((insertError as { code?: string }).code === "23505") {
-          setVotedRequestIds((current) => current.includes(requestId) ? current : [...current, requestId]);
+          await load();
           return;
         }
         throw insertError;
@@ -183,7 +183,9 @@ export default function NativeResourcesScreen({ onBack }: Props) {
       setVotedRequestIds((current) => current.includes(requestId) ? current : [...current, requestId]);
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not record your vote. Try again.");
+      const message = cause instanceof Error ? cause.message : "Could not record your vote. Try again.";
+      await load();
+      setError(message);
     } finally {
       setVotingId(null);
     }
