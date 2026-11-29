@@ -261,3 +261,14 @@ No production Supabase/Vercel settings, secrets, environment variables, payment 
 - Still untested: physical-device install/update, Google OAuth callback and session restore, Didit return/status refresh, PayChangu return, production ad-event/RLS behavior, and complete native feature parity.
 - Production visual acceptance remains blocked by the Vercel connector's project lookup failure. The successful Vercel status is deployment evidence only.
 - No approved side-menu changes, preview-only fixes, Supabase/Vercel settings, secrets, environment variables, payment configuration or identity-verification configuration were changed.
+
+
+## Native Developer Resources parity — 2026-11-29
+
+- The production WebApp's /console/resources workflow was inspected as the source of truth.
+- Confirmed voting defect: the WebApp attempted to update feature_requests.vote_count directly, but the committed database migration grants authenticated users SELECT/INSERT on feature_requests and no UPDATE policy. The existing feature_votes table instead has a unique (request_id, user_id) constraint and a trigger that maintains vote_count.
+- WebApp main commit 64a1cb5 (https://github.com/V1CT330/malawian-app-store/commit/64a1cb512234a47bb22a81ae20a8bc80a08c66f5) now records votes in feature_votes, reads the current user's votes, and disables repeat votes. Web build run 46245077970 (https://github.com/V1CT330/malawian-app-store/actions/runs/46245077970) passed.
+- Android commits 6905c4e (https://github.com/V1CT330/MAS/commit/6905c4e182dca25fa2c542340aec417d242f588e) and bea4e03 (https://github.com/V1CT330/MAS/commit/bea4e039f1440005dcdb7e9fd80d3bc9d3973de4) add and wire a native Developer Resources screen with the WebApp's publishing/design/versioning/API guides, first-release tutorial, FAQs, feature-request submission, ranked request list and one-vote-per-user behavior.
+- The native screen verifies the current session and profiles.mode === developer before reading requests or votes. It uses existing feature_requests and feature_votes tables only; no schema, RLS, storage, payment, KYC or provider configuration was changed.
+- Native checks runs 46245259130 (https://github.com/V1CT330/MAS/actions/runs/46245259130) and 46245301690 (https://github.com/V1CT330/MAS/actions/runs/46245301690) passed. APK workflow run 46245259136 (https://github.com/V1CT330/MAS/actions/runs/46245259136) was still compiling when this note was written; signature, clean-emulator installation/launch and artifact upload remain unverified for the new screen.
+- Production database state has not been queried. The migration source confirms the intended schema and grants, but production RLS/privilege parity must still be verified with an authenticated test account.
