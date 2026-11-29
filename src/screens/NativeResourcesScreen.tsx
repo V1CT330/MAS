@@ -70,12 +70,14 @@ export default function NativeResourcesScreen({ onBack }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [votingId, setVotingId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [voteError, setVoteError] = useState("");
   const requestGeneration = useRef(0);
 
   const load = useCallback(async () => {
     const requestId = ++requestGeneration.current;
     setLoading(true);
     setError("");
+    setVoteError("");
     try {
       if (!isSupabaseConfigured) throw new Error("Configure the public MAS Supabase client to access developer resources.");
 
@@ -105,11 +107,15 @@ export default function NativeResourcesScreen({ onBack }: Props) {
       ]);
       if (requestId !== requestGeneration.current) return;
       if (requestResult.error) throw requestResult.error;
-      if (voteResult.error) throw voteResult.error;
 
       setUserId(auth.user.id);
       setRequests((requestResult.data ?? []) as FeatureRequest[]);
-      setVotedRequestIds((voteResult.data ?? []).map((vote) => vote.request_id));
+      if (voteResult.error) {
+        setVotedRequestIds([]);
+        setVoteError("Could not load your voting status. Refresh before voting.");
+      } else {
+        setVotedRequestIds((voteResult.data ?? []).map((vote) => vote.request_id));
+      }
     } catch (cause) {
       if (requestId !== requestGeneration.current) return;
       setUserId(null);
@@ -160,7 +166,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
   };
 
   const castVote = async (requestId: string) => {
-    if (!userId || votedRequestIds.includes(requestId) || votingId) return;
+    if (!userId || voteError || votedRequestIds.includes(requestId) || votingId) return;
     setVotingId(requestId);
     setError("");
     try {
@@ -280,7 +286,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel={voted ? "You have voted for this request" : `Vote for ${request.title}`}
                 accessibilityState={{ disabled: voted || Boolean(votingId) }}
-                disabled={voted || Boolean(votingId)}
+                disabled={voted || Boolean(votingId) || Boolean(voteError)}
                 onPress={() => void castVote(request.id)}
                 style={[styles.voteButton, (voted || Boolean(votingId)) && styles.voteButtonDisabled]}
               >
@@ -299,6 +305,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
             <Text style={styles.copy}>Be the first to suggest an improvement for the developer community.</Text>
           </View>
         )}
+        {voteError ? <Text accessibilityRole="alert" style={styles.errorText}>{voteError}</Text> : null}
       </View>
 
       {error ? (
