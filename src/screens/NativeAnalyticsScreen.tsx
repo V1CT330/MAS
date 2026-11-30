@@ -71,7 +71,7 @@ function rangeFor(key: RangeKey, customStart: string, customEnd: string): Bounds
 
 
 function customDateError(start: string, end: string) {
-  const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
   if (!datePattern.test(start) || !datePattern.test(end)) return "Enter both dates in YYYY-MM-DD format.";
   const parsedStart = new Date(start + "T00:00:00");
   const parsedEnd = new Date(end + "T00:00:00");
