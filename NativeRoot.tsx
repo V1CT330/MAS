@@ -84,7 +84,7 @@ export default function NativeRoot() {
   }, []);
 
   const openAccount = () => { setSpace("store"); setStoreTab("account"); };
-  const current = space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen /> : storeTab === "apps" ? <StoreScreen /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} />;
+  const current = space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen /> : storeTab === "apps" ? <StoreScreen /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} />;
   const title = space === "developer" ? "Developer Mode" : space === "social" ? "Social" : ({ apps: "Discover", library: "My library", alerts: "Alerts", account: "Account" } satisfies Record<StoreTab, string>)[storeTab];
 
   return <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
@@ -103,11 +103,10 @@ export default function NativeRoot() {
         </TouchableOpacity>
       </View>
     </View> : null}
-    <View style={styles.spaceTabs}>
-      <View style={styles.tabsFrame}>
-        {(["store", "developer", "social"] as Space[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: space === item }} onPress={() => setSpace(item)} style={[styles.spaceTab, space === item && styles.spaceTabActive]}><Text style={[styles.spaceText, space === item && styles.spaceTextActive]}>{item === "store" ? "App Store" : item === "developer" ? "Developer Mode" : "Social"}</Text></TouchableOpacity>)}
-      </View>
-    </View>
+    {space === "social" ? <View style={styles.socialHeader}>
+      <Text style={styles.socialTitle}>Social</Text>
+      <TouchableOpacity accessibilityRole="button" onPress={() => setSpace("store")} style={styles.socialBack}><Text style={styles.socialBackText}>App Store</Text></TouchableOpacity>
+    </View> : null}
     <View style={styles.body}>
       <View style={styles.contentFrame}>{current}</View>
     </View>
@@ -132,12 +131,11 @@ const styles = StyleSheet.create({
   accountButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF2FF", alignItems: "center", justifyContent: "center", position: "relative" },
   accountHead: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#1877F2", position: "absolute", top: 9 },
   accountShoulders: { width: 19, height: 10, borderTopLeftRadius: 11, borderTopRightRadius: 11, backgroundColor: "#1877F2", position: "absolute", bottom: 8 },
-  spaceTabs: { backgroundColor: "#FFF", paddingHorizontal: 12 },
+  socialHeader: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
+  socialTitle: { color: "#172B4D", fontSize: 18, fontWeight: "800" },
+  socialBack: { minHeight: 38, justifyContent: "center", paddingHorizontal: 12, borderRadius: 9, backgroundColor: "#EAF2FF" },
+  socialBackText: { color: "#1765CC", fontSize: 12, fontWeight: "700" },
   tabsFrame: { width: "100%", maxWidth: 1024, alignSelf: "center", flexDirection: "row" },
-  spaceTab: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingVertical: 11, borderBottomWidth: 2, borderBottomColor: "transparent" },
-  spaceTabActive: { borderBottomColor: "#1877F2" },
-  spaceText: { color: "#64748B", fontSize: 12, fontWeight: "700" },
-  spaceTextActive: { color: "#1877F2" },
   body: { flex: 1, width: "100%" },
   contentFrame: { flex: 1, width: "100%", maxWidth: 1024, alignSelf: "center" },
   bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3 },
