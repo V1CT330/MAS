@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Linking, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, AppState, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import NativePublishingScreen from "./NativePublishingScreen";
 import NativeListingDetailScreen from "./NativeListingDetailScreen";
@@ -17,7 +17,6 @@ type Product = { id: string; name: string; kind: string; status: string; downloa
 type Metric = { day: string; views: number; installs: number };
 type ProductStatus = "all" | "published" | "pending" | "draft" | "rejected" | "archived";
 
-const WEB = "https://malawian-app-store.vercel.app";
 const STATUS_FILTERS: ProductStatus[] = ["all", "published", "pending", "draft", "rejected", "archived"];
 const displayStatus = (value: string) => value === "published" ? "Live" : value === "pending" ? "In review" : value.charAt(0).toUpperCase() + value.slice(1);
 const isIncompleteDraft = (product: Product) => {
@@ -211,17 +210,20 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
 
   const openTool = (path: string) => {
     setMenuOpen(false);
-    if (path === "/upload") setActiveWorkflow("publishing");
-    else if (path === "/console/analytics") setActiveWorkflow("analytics");
-    else if (path === "/console/verification") setActiveWorkflow("verification");
-    else if (path === "/console/subscription") setActiveWorkflow("subscription");
-    else if (path === "/console/settings" || path === "/console/store") setActiveWorkflow("settings");
-    else if (path === "/console/notifications") setActiveWorkflow("notifications");
-    else if (path === "/console/quality") setActiveWorkflow("quality");
-    else if (path === "/console/reviews") setActiveWorkflow("reviews");
-    else if (path === "/console/resources") setActiveWorkflow("resources");
-    else if (path === "/console/manage") setActiveWorkflow("team");
-    else void Linking.openURL(`${WEB}${path}`);
+    switch (path) {
+      case "/upload": setActiveWorkflow("publishing"); break;
+      case "/console/analytics": setActiveWorkflow("analytics"); break;
+      case "/console/verification": setActiveWorkflow("verification"); break;
+      case "/console/subscription": setActiveWorkflow("subscription"); break;
+      case "/console/settings":
+      case "/console/store": setActiveWorkflow("settings"); break;
+      case "/console/notifications": setActiveWorkflow("notifications"); break;
+      case "/console/quality": setActiveWorkflow("quality"); break;
+      case "/console/reviews": setActiveWorkflow("reviews"); break;
+      case "/console/resources": setActiveWorkflow("resources"); break;
+      case "/console/manage": setActiveWorkflow("team"); break;
+      default: setError("This developer tool is not available in the native app yet."); break;
+    }
   };
 
   const shellHeader = (
@@ -262,7 +264,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   );
 
   if (loading && !userId) return <View style={styles.root}>{shellHeader}<View style={styles.loadingState}><ActivityIndicator color="#1877F2" /></View></View>;
-  if (!userId) return <View style={styles.root}>{shellHeader}<View style={styles.emptyState}><Text style={styles.heading}>Developer Mode</Text><Text style={styles.body}>{error || "Activate your developer workspace in MAS account settings. Developer terms and eligibility are confirmed by the existing WebApp."}</Text><Button title="Open MAS developer settings" onPress={() => void Linking.openURL(`${WEB}/settings`)} /></View></View>;
+  if (!userId) return <View style={styles.root}>{shellHeader}<View style={styles.emptyState}><Text style={styles.heading}>Developer Mode</Text><Text style={styles.body}>{error || "Activate your developer workspace in MAS account settings. Developer terms and eligibility are confirmed by the existing WebApp."}</Text><Button title="Return to Account" onPress={onExit} /></View></View>;
 
   if (activeWorkflow === "publishing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativePublishingScreen onSaved={(listing) => { setActiveListingId(listing.id); setActiveWorkflow("listing"); void load(); }} /></View></View>;
   if (activeWorkflow === "analytics") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAnalyticsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
@@ -403,7 +405,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
 
       <View style={styles.panel}>
         <Text style={styles.kicker}>WORKSPACE</Text><Text style={styles.panelTitle}>Developer tools</Text>
-        {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => item.path === "/upload" ? setActiveWorkflow("publishing") : item.path === "/console/analytics" ? setActiveWorkflow("analytics") : item.path === "/console/verification" ? setActiveWorkflow("verification") : item.path === "/console/subscription" ? setActiveWorkflow("subscription") : item.path === "/console/settings" ? setActiveWorkflow("settings") : item.path === "/console/notifications" ? setActiveWorkflow("notifications") : item.path === "/console/quality" ? setActiveWorkflow("quality") : item.path === "/console/reviews" ? setActiveWorkflow("reviews") : item.path === "/console/resources" ? setActiveWorkflow("resources") : void Linking.openURL(`${WEB}${item.path}`)} style={styles.toolRow}>
+        {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => openTool(item.path)} style={styles.toolRow}>
           <View style={styles.toolCopy}><Text style={styles.linkTitle}>{item.title}</Text><Text style={styles.body}>{item.description}</Text></View><Text style={styles.chevron}>›</Text>
         </TouchableOpacity>)}
       </View>
