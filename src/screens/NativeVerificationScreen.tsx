@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 
 type Props = { onBack: () => void };
 type KycStatus = "none" | "pending" | "approved" | "rejected" | string;
-const WEB = "https://malawian-app-store.vercel.app";
+const MAS_API_ORIGIN = "https://malawian-app-store.vercel.app"; // API endpoint only; never used for page navigation.
 // Manual uploads stay hidden until the production private KYC storage bucket is provisioned.
 const MANUAL_KYC_UPLOAD_ENABLED = false;
 
@@ -138,7 +138,7 @@ export default function NativeVerificationScreen({ onBack }: Props) {
       if (error) throw error;
       const token = data.session?.access_token;
       if (!token) throw new Error("Your session has expired. Sign in again.");
-      const response = await fetch(WEB + "/api/public/didit/session", {
+      const response = await fetch(MAS_API_ORIGIN + "/api/public/didit/session", {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
         body: JSON.stringify({}),
