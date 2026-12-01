@@ -63,6 +63,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources" | "team">("dashboard");
   const [activeListingId, setActiveListingId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [switchingMode, setSwitchingMode] = useState(false);
   const previousAppState = useRef(AppState.currentState);
   const loadGeneration = useRef(0);
 
@@ -188,6 +189,26 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     });
   }, [products, search, statusFilter]);
 
+  const switchToUserMode = async () => {
+    if (switchingMode) return;
+    if (!userId) { onExit(); return; }
+    setSwitchingMode(true);
+    setError("");
+    try {
+      const { error: modeError } = await supabase.from("profiles").update({ mode: "user" }).eq("id", userId);
+      if (modeError) throw modeError;
+      setMenuOpen(false);
+      setActiveWorkflow("dashboard");
+      setActiveListingId(null);
+      setSelectedProduct(null);
+      onExit();
+    } catch (modeError) {
+      setError(modeError instanceof Error ? modeError.message : "Could not switch to User Mode. Please try again.");
+    } finally {
+      setSwitchingMode(false);
+    }
+  };
+
   const openTool = (path: string) => {
     setMenuOpen(false);
     if (path === "/upload") setActiveWorkflow("publishing");
@@ -207,14 +228,17 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     <>
       <View style={styles.shellHeader}>
         <View style={styles.shellHeaderCopy}>
-          <Text style={styles.shellEyebrow}>MALAWIAN APP STORE</Text>
-          <Text style={styles.shellTitle}>Developer console</Text>
+          <Text style={styles.shellTitle}>{developerName}</Text>
+          <View style={styles.identityRow}>
+            <Text style={styles.identityCheck}>{kyc === "approved" ? "✓" : "•"}</Text>
+            <Text style={styles.identityText}>{kyc === "approved" ? "Verified developer" : `Verification ${kyc}`}</Text>
+          </View>
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open developer menu" accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen(true)} style={styles.menuButton}>
           <View style={styles.menuGlyph}><View style={styles.menuGlyphLine} /><View style={styles.menuGlyphLine} /><View style={styles.menuGlyphLine} /></View>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Return to App Store" onPress={onExit} style={styles.switchSpaceButton}>
-          <Text style={styles.switchSpaceText}>App Store</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Switch to User Mode" accessibilityState={{ disabled: switchingMode }} disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.switchSpaceButton}>
+          <Text style={styles.switchSpaceText}>{switchingMode ? "Switching…" : "User Mode"}</Text>
         </TouchableOpacity>
       </View>
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
@@ -228,7 +252,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
               {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => openTool(item.path)} style={styles.drawerItem}>
                 <View style={styles.drawerItemCopy}><Text style={styles.drawerItemTitle}>{item.title}</Text><Text style={styles.drawerItemDescription}>{item.description}</Text></View><Text style={styles.chevron}>›</Text>
               </TouchableOpacity>)}
-              <TouchableOpacity accessibilityRole="button" onPress={() => { setMenuOpen(false); onExit(); }} style={styles.drawerStoreButton}><Text style={styles.drawerStoreText}>Return to App Store</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.drawerStoreButton}><Text style={styles.drawerStoreText}>{switchingMode ? "Switching…" : "Switch to User Mode"}</Text></TouchableOpacity>
             </ScrollView>
           </View>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close developer menu" style={styles.drawerScrim} onPress={() => setMenuOpen(false)} />
@@ -421,7 +445,9 @@ const styles = StyleSheet.create({
   shellHeader: { minHeight: 62, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 9, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#E8EEF7" },
   shellHeaderCopy: { flex: 1, minWidth: 0 },
   shellEyebrow: { color: "#64748B", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
-  shellTitle: { color: "#172B4D", fontSize: 18, fontWeight: "800", marginTop: 2 },
+  shellTitle: { color: "#172B4D", fontSize: 15, fontWeight: "700" },
+  identityCheck: { color: "#0284C7", fontSize: 15, fontWeight: "900" },
+  identityText: { color: "#66758A", fontSize: 11, fontWeight: "600" },
   switchSpaceButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 9, backgroundColor: "#EAF2FF" },
   switchSpaceText: { color: "#1765CC", fontSize: 12, fontWeight: "700" },
   menuButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 6 },
