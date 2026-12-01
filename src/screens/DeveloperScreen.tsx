@@ -233,7 +233,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           <Text style={styles.shellTitle}>{developerName}</Text>
           <View style={styles.identityRow}>
             <Text style={styles.identityCheck}>{kyc === "approved" ? "✓" : "•"}</Text>
-            <Text style={styles.identityText}>{kyc === "approved" ? "Verified developer" : `Verification ${kyc}`}</Text>
+            <Text style={styles.identityHeaderText}>{kyc === "approved" ? "Verified developer" : `Verification ${kyc}`}</Text>
           </View>
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open developer menu" accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen(true)} style={styles.menuButton}>
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
   shellEyebrow: { color: "#64748B", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
   shellTitle: { color: "#172B4D", fontSize: 15, fontWeight: "700" },
   identityCheck: { color: "#0284C7", fontSize: 15, fontWeight: "900" },
-  identityText: { color: "#66758A", fontSize: 11, fontWeight: "600" },
+  identityHeaderText: { color: "#66758A", fontSize: 11, fontWeight: "600" },
   switchSpaceButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 20, backgroundColor: "#EAF2FF" },
   switchSpaceText: { color: "#1765CC", fontSize: 12, fontWeight: "700" },
   menuButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 6 },
