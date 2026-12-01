@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../lib/supabase";
 
-const WEB = "https://malawian-app-store.vercel.app";
 const PROFILE_IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif", "heic", "heif"]);
 const PROFILE_IMAGE_MIME_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -261,11 +260,6 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
     }
   };
 
-  const open = async (path: string) => {
-    try { await Linking.openURL(WEB + path); }
-    catch { setMessage("Could not open the secure MAS account page."); }
-  };
-
   const field = (label: string, value: string, onChangeText: (next: string) => void, placeholder: string, keyboardKind: KeyboardKind = "default", maxLength?: number) => (
     <View style={s.field} key={label}>
       <Text style={s.label}>{label}</Text>
@@ -315,9 +309,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
     </> : null}
     <View style={s.actionSection}>
       <Text style={s.heading}>Account and security</Text>
-      <Text style={s.copy}>Password, sign-in methods, sessions and account protection are handled by the authenticated MAS security workflow.</Text>
-      <Action title="Open security settings" onPress={() => void open("/console/security")} />
-      <Action title="Open account preferences" onPress={() => void open("/settings")} secondary />
+      <Text style={s.copy}>Password, sign-in methods, sessions and account protection are not yet available in the native app. No external page will be opened from here.</Text>
     </View>
     <View style={s.actionSection}>
       <Text style={s.heading}>Public store presence</Text>
@@ -347,7 +339,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
           />
         </View>
       </View>
-      <Action title="View public developer page" secondary onPress={() => void open("/developers/" + userId)} />
+      <Action title="Public profile preview unavailable" secondary disabled onPress={() => setMessage("Public developer profile preview is not yet available in the native app.")} />
     </View>
     {message ? <Text accessibilityRole="alert" style={s.message}>{message}</Text> : null}
     <TouchableOpacity onPress={() => void load()} style={s.refresh}><Text style={s.backText}>Refresh settings</Text></TouchableOpacity>
