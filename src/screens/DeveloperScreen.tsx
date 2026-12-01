@@ -441,7 +441,7 @@ function Button({ title, onPress }: { title: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#FFFFFF" },
+  root: { flex: 1, backgroundColor: "#F3F6FC" },
   childScreen: { flex: 1, backgroundColor: "#FFFFFF" },
   childContent: { flex: 1, minHeight: 0 },
   shellHeader: { minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 9, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
@@ -469,10 +469,10 @@ const styles = StyleSheet.create({
   drawerItemDescription: { color: "#475569", fontSize: 11, lineHeight: 16, marginTop: 3 },
   drawerStoreButton: { minHeight: 46, alignItems: "center", justifyContent: "center", marginTop: 18, borderRadius: 22, borderWidth: 1, borderColor: "#1877F2", backgroundColor: "#FFFFFF" },
   drawerStoreText: { color: "#1765CC", fontSize: 13, fontWeight: "700" },
-  content: { padding: 16, paddingBottom: 36, gap: 16 },
+  content: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 22, marginHorizontal: 10, marginTop: 10, padding: 18, paddingBottom: 36, gap: 16 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   loadingState: { flex: 1, alignItems: "center", justifyContent: "center" },
-  welcome: { backgroundColor: "#FFFFFF", borderRadius: 18, borderWidth: 1, borderColor: "#CBD5E1", padding: 18, gap: 14, shadowColor: "#102A43", shadowOpacity: 0.035, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+  welcome: { backgroundColor: "transparent", borderRadius: 0, borderWidth: 0, borderColor: "transparent", padding: 0, gap: 14, shadowOpacity: 0, elevation: 0 },
   welcomeCopy: { gap: 3 },
   kicker: { color: "#5F78A0", fontSize: 11, fontWeight: "800", letterSpacing: 1.1 },
   heading: { color: "#202A3A", fontSize: 24, lineHeight: 30, fontWeight: "700", marginTop: 5 },
@@ -525,7 +525,7 @@ const styles = StyleSheet.create({
   filterText: { color: "#596A80", fontSize: 12, fontWeight: "600" }, filterTextActive: { color: "#174EA6" },
   inlineLoader: { marginVertical: 14 },
   filteredProduct: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 11, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
-  button: { alignSelf: "flex-start", backgroundColor: "#1A73E8", minHeight: 40, alignItems: "center", justifyContent: "center", borderRadius: 8, paddingHorizontal: 14, marginTop: 5 },
+  button: { alignSelf: "flex-start", backgroundColor: "#1877F2", minHeight: 42, alignItems: "center", justifyContent: "center", borderRadius: 999, paddingHorizontal: 18, marginTop: 5 },
   buttonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   toolRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
   toolCopy: { flex: 1, minWidth: 0 }, linkTitle: { color: "#2869B7", fontSize: 14, fontWeight: "700" },
