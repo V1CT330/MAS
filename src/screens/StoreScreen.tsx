@@ -139,6 +139,14 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   useEffect(() => { void loadListings(); return () => { loadGeneration.current += 1; }; }, [loadListings]);
 
   useEffect(() => {
+    if (!initialListingSlug || loading) return;
+    const listing = listings.find((item) => item.slug === initialListingSlug);
+    if (listing) setSelected(listing);
+    else setNotice("This listing is not currently available in the native catalogue.");
+    onListingOpened();
+  }, [initialListingSlug, loading, listings, onListingOpened]);
+
+  useEffect(() => {
     let active = true;
     const loadSponsoredAds = async () => {
       try {
