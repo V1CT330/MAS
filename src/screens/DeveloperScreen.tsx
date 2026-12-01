@@ -61,6 +61,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources">("dashboard");
   const [activeListingId, setActiveListingId] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const previousAppState = useRef(AppState.currentState);
   const loadGeneration = useRef(0);
 
@@ -186,16 +187,52 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     });
   }, [products, search, statusFilter]);
 
+  const openTool = (path: string) => {
+    setMenuOpen(false);
+    if (path === "/upload") setActiveWorkflow("publishing");
+    else if (path === "/console/analytics") setActiveWorkflow("analytics");
+    else if (path === "/console/verification") setActiveWorkflow("verification");
+    else if (path === "/console/subscription") setActiveWorkflow("subscription");
+    else if (path === "/console/settings") setActiveWorkflow("settings");
+    else if (path === "/console/notifications") setActiveWorkflow("notifications");
+    else if (path === "/console/quality") setActiveWorkflow("quality");
+    else if (path === "/console/reviews") setActiveWorkflow("reviews");
+    else if (path === "/console/resources") setActiveWorkflow("resources");
+    else void Linking.openURL(`${WEB}${path}`);
+  };
+
   const shellHeader = (
-    <View style={styles.shellHeader}>
-      <View style={styles.shellHeaderCopy}>
-        <Text style={styles.shellEyebrow}>MALAWIAN APP STORE</Text>
-        <Text style={styles.shellTitle}>Developer console</Text>
+    <>
+      <View style={styles.shellHeader}>
+        <View style={styles.shellHeaderCopy}>
+          <Text style={styles.shellEyebrow}>MALAWIAN APP STORE</Text>
+          <Text style={styles.shellTitle}>Developer console</Text>
+        </View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open developer menu" accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen(true)} style={styles.menuButton}>
+          <View style={styles.menuGlyph}><View style={styles.menuGlyphLine} /><View style={styles.menuGlyphLine} /><View style={styles.menuGlyphLine} /></View>
+        </TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Return to App Store" onPress={onExit} style={styles.switchSpaceButton}>
+          <Text style={styles.switchSpaceText}>App Store</Text>
+        </TouchableOpacity>
       </View>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Return to App Store" onPress={onExit} style={styles.switchSpaceButton}>
-        <Text style={styles.switchSpaceText}>App Store</Text>
-      </TouchableOpacity>
-    </View>
+      <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
+        <View style={styles.drawerOverlay}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close developer menu" style={styles.drawerScrim} onPress={() => setMenuOpen(false)} />
+          <View style={styles.drawerPanel}>
+            <View style={styles.drawerHeader}>
+              <View><Text style={styles.shellEyebrow}>MALAWIAN APP STORE</Text><Text style={styles.drawerTitle}>Developer menu</Text></View>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Text style={styles.drawerCloseText}>×</Text></TouchableOpacity>
+            </View>
+            <ScrollView contentContainerStyle={styles.drawerItems}>
+              {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => openTool(item.path)} style={styles.drawerItem}>
+                <View style={styles.drawerItemCopy}><Text style={styles.drawerItemTitle}>{item.title}</Text><Text style={styles.drawerItemDescription}>{item.description}</Text></View><Text style={styles.chevron}>›</Text>
+              </TouchableOpacity>)}
+              <TouchableOpacity accessibilityRole="button" onPress={() => { setMenuOpen(false); onExit(); }} style={styles.drawerStoreButton}><Text style={styles.drawerStoreText}>Return to App Store</Text></TouchableOpacity>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 
   if (loading && !userId) return <View style={styles.root}>{shellHeader}<View style={styles.loadingState}><ActivityIndicator color="#1877F2" /></View></View>;
@@ -384,6 +421,23 @@ const styles = StyleSheet.create({
   shellTitle: { color: "#172B4D", fontSize: 18, fontWeight: "800", marginTop: 2 },
   switchSpaceButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 9, backgroundColor: "#EAF2FF" },
   switchSpaceText: { color: "#1765CC", fontSize: 12, fontWeight: "700" },
+  menuButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 6 },
+  menuGlyph: { width: 32, height: 26, justifyContent: "space-between", paddingVertical: 1 },
+  menuGlyphLine: { width: 32, height: 3, borderRadius: 2, backgroundColor: "#172B4D" },
+  drawerOverlay: { flex: 1, flexDirection: "row", backgroundColor: "rgba(15,23,42,0.35)" },
+  drawerScrim: { flex: 1 },
+  drawerPanel: { width: "84%", maxWidth: 340, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 28, paddingHorizontal: 16, paddingBottom: 20, elevation: 12 },
+  drawerHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 18, borderBottomWidth: 1, borderBottomColor: "#E8EEF7" },
+  drawerTitle: { color: "#172B4D", fontSize: 20, fontWeight: "800", marginTop: 3 },
+  drawerClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  drawerCloseText: { color: "#64748B", fontSize: 30, lineHeight: 34 },
+  drawerItems: { paddingBottom: 24 },
+  drawerItem: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#EEF2F7" },
+  drawerItemCopy: { flex: 1, minWidth: 0 },
+  drawerItemTitle: { color: "#27364A", fontSize: 14, fontWeight: "700" },
+  drawerItemDescription: { color: "#66758A", fontSize: 11, lineHeight: 16, marginTop: 3 },
+  drawerStoreButton: { minHeight: 46, alignItems: "center", justifyContent: "center", marginTop: 18, borderRadius: 10, backgroundColor: "#EAF2FF" },
+  drawerStoreText: { color: "#1765CC", fontSize: 13, fontWeight: "700" },
   content: { padding: 16, paddingBottom: 36, gap: 16 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   loadingState: { flex: 1, alignItems: "center", justifyContent: "center" },
