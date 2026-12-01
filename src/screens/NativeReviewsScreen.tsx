@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   product: { color: "#24364D", fontSize: 13, fontWeight: "700", marginTop: 9 },
   body: { color: "#3F4F64", fontSize: 13, lineHeight: 19, marginTop: 5 },
   muted: { color: "#8290A4", fontSize: 12, marginTop: 5 },
-  replyRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
+  replyRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#E2E8F0" },
   replyStatus: { fontSize: 11, fontWeight: "700" },
   replied: { color: "#1765CC" },
   pending: { color: "#9A6700" },
