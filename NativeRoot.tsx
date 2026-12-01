@@ -112,7 +112,7 @@ export default function NativeRoot() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   developerSafeArea: { backgroundColor: "#FFFFFF" },
-  header: { minHeight: 56, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#D7DEE8" },
+  header: { minHeight: 56, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   headerFrame: { width: "100%", maxWidth: 1024, minHeight: 44, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 12 },
   brandLogo: { width: 28, height: 28 },
   searchShell: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
