@@ -16,6 +16,7 @@ export default function NativeRoot() {
   const [storeTab, setStoreTab] = useState<StoreTab>("apps");
   const [storeSearch, setStoreSearch] = useState("");
   const [authErrorMessage, setAuthErrorMessage] = useState<string | null>(null);
+  const [hasSession, setHasSession] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -23,9 +24,10 @@ export default function NativeRoot() {
       try {
         // Read the persisted native session first. getUser() requires a network
         // round-trip and can falsely make a valid offline session look signed out.
-        const { error } = await supabase.auth.getSession();
+        const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
         if (mounted) {
+          setHasSession(Boolean(data.session));
           setAuthErrorMessage(null);
         }
       } catch (error) {
@@ -37,8 +39,8 @@ export default function NativeRoot() {
     };
     void refreshUser();
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) setAuthErrorMessage(null);
-      if (session) setAuthErrorMessage(null);
+      setHasSession(Boolean(session));
+      setAuthErrorMessage(null);
     });
 
     const handledCallbacks = new Set<string>();
@@ -84,7 +86,7 @@ export default function NativeRoot() {
 
   return <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
     <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-    {space === "store" && storeTab !== "account" && storeTab !== "alerts" ? <View style={styles.header}>
+    {space === "store" && (storeTab !== "account" && storeTab !== "alerts" || storeTab === "account" && !hasSession) ? <View style={styles.header}>
       <View style={styles.headerFrame}>
         <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
         {storeTab === "apps" ? <View style={styles.searchShell}>
