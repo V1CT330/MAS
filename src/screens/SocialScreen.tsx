@@ -383,7 +383,7 @@ export default function SocialScreen() {
           const list = commentsByPost[post.id] ?? [];
           const liked = likedPostIds.includes(post.id);
           return <View key={post.id} style={s.card}>
-            <TouchableOpacity style={s.author} onPress={() => {setProfilePage(post.author_id);setSection("Feed");}}><Text style={s.authorName}>{name(post.author_id)}</Text><Text style={s.muted}>{new Date(post.created_at).toLocaleString()}</Text></TouchableOpacity>
+            <TouchableOpacity style={s.author} onPress={() => {setProfilePage(post.author_id);setSection("Feed");}}><View style={s.verifiedNameRow}><Text style={s.authorName}>{name(post.author_id)}</Text>{profiles[post.author_id]?.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><Text style={s.verifiedBadgeText}>✓</Text></View> : null}</View><Text style={s.muted}>{new Date(post.created_at).toLocaleString()}</Text></TouchableOpacity>
             {post.body ? <Text style={s.copy}>{post.body}</Text> : null}
             {post.media_url && post.media_type === "image" ? <Image source={{uri:post.media_url}} style={s.postImage} resizeMode="cover" /> : null}
             {post.media_url && post.media_type === "video" ? <Action title="Open video" secondary onPress={() => void Linking.openURL(post.media_url!)} /> : null}
@@ -409,7 +409,7 @@ export default function SocialScreen() {
         {people.map(person => {
           const relation = connections.find(c => (c.requester_id===person.id&&c.recipient_id===userId)||(c.recipient_id===person.id&&c.requester_id===userId));
           return <View key={person.id} style={s.person}>
-            <TouchableOpacity style={{flex:1}} onPress={() => setProfilePage(person.id)}><Text style={s.authorName}>{name(person.id)}</Text><Text style={s.muted}>{person.bio || "MAS member"}</Text></TouchableOpacity>
+            <TouchableOpacity style={{flex:1}} onPress={() => setProfilePage(person.id)}><View style={s.verifiedNameRow}><Text style={s.authorName}>{name(person.id)}</Text>{person.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><Text style={s.verifiedBadgeText}>✓</Text></View> : null}</View><Text style={s.muted}>{person.bio || "MAS member"}</Text></TouchableOpacity>
             {acceptedIds.has(person.id) ? <Action title="Message" secondary onPress={() => void openConversation(person.id)} /> :
               relation?.status === "pending" && relation.recipient_id === userId ? <View style={s.row}><Action title="Accept" onPress={() => void respondConnection(relation,"accepted")} /><Action title="Decline" secondary onPress={() => void respondConnection(relation,"declined")} /></View> :
               relation?.status === "pending" ? <Text style={s.muted}>Requested</Text> : <FriendAction onPress={() => void sendConnection(person.id)} />}
