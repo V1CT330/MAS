@@ -15,6 +15,7 @@ export default function NativeRoot() {
   const [space, setSpace] = useState<Space>("store");
   const [storeTab, setStoreTab] = useState<StoreTab>("apps");
   const [storeSearch, setStoreSearch] = useState("");
+  const [pendingListingSlug, setPendingListingSlug] = useState<string | null>(null);
   const [authErrorMessage, setAuthErrorMessage] = useState<string | null>(null);
   const [hasSession, setHasSession] = useState(false);
 
@@ -82,7 +83,7 @@ export default function NativeRoot() {
     return () => { mounted = false; authListener.subscription.unsubscribe(); urlSubscription.remove(); };
   }, []);
 
-  const current = space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen /> : storeTab === "apps" ? <StoreScreen search={storeSearch} onSearchChange={(value) => setStoreSearch(value.slice(0, 120))} /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} />;
+  const current = space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen onOpenListing={(slug) => { setPendingListingSlug(slug); setStoreSearch(slug); setStoreTab("apps"); setSpace("store"); }} /> : storeTab === "apps" ? <StoreScreen search={storeSearch} onSearchChange={(value) => setStoreSearch(value.slice(0, 120))} onRequireAuth={() => setStoreTab("account")} initialListingSlug={pendingListingSlug} onListingOpened={() => setPendingListingSlug(null)} /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} />;
 
   return <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
     <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
