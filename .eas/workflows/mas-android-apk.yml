@@ -1,13 +1,11 @@
 name: MAS Android APK Build
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch: {}
 
 jobs:
   build_android:
     type: build
     params:
       platform: android
-      profile: preview
+      profile: production
