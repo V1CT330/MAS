@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Image, Linking, SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Image, Linking, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import StoreScreen from "./src/screens/StoreScreen";
 import LibraryScreen from "./src/screens/LibraryScreen";
 import NotificationsScreen from "./src/screens/NotificationsScreen";
@@ -14,10 +14,8 @@ type StoreTab = "apps" | "library" | "alerts" | "account";
 export default function NativeRoot() {
   const [space, setSpace] = useState<Space>("store");
   const [storeTab, setStoreTab] = useState<StoreTab>("apps");
-  const [authUserId, setAuthUserId] = useState<string | null>(null);
+  const [storeSearch, setStoreSearch] = useState("");
   const [authErrorMessage, setAuthErrorMessage] = useState<string | null>(null);
-  const { width } = useWindowDimensions();
-  const isWideScreen = width >= 768;
 
   useEffect(() => {
     let mounted = true;
@@ -28,7 +26,6 @@ export default function NativeRoot() {
         const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
         if (mounted) {
-          setAuthUserId(data.session?.user.id ?? null);
           setAuthErrorMessage(null);
         }
       } catch (error) {
@@ -40,7 +37,7 @@ export default function NativeRoot() {
     };
     void refreshUser();
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setAuthUserId(session?.user.id ?? null);
+      if (!session) setAuthErrorMessage(null);
       if (session) setAuthErrorMessage(null);
     });
 
@@ -83,24 +80,17 @@ export default function NativeRoot() {
     return () => { mounted = false; authListener.subscription.unsubscribe(); urlSubscription.remove(); };
   }, []);
 
-  const openAccount = () => { setSpace("store"); setStoreTab("account"); };
-  const current = space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen /> : storeTab === "apps" ? <StoreScreen /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} />;
-  const title = space === "developer" ? "Developer Mode" : space === "social" ? "Social" : ({ apps: "Discover", library: "My library", alerts: "Alerts", account: "Account" } satisfies Record<StoreTab, string>)[storeTab];
+  const current = space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen /> : storeTab === "apps" ? <StoreScreen search={storeSearch} onSearchChange={(value) => setStoreSearch(value.slice(0, 120))} /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} />;
 
   return <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
     <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
     {space === "store" && storeTab !== "account" && storeTab !== "alerts" ? <View style={styles.header}>
       <View style={styles.headerFrame}>
-        <View style={styles.brandGroup}>
-          <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
-          <View style={styles.brandCopy}>
-            <Text style={styles.brand}>MALAWIAN APP STORE</Text>
-            <Text style={[styles.title, isWideScreen && styles.titleWide]}>{title}</Text>
-          </View>
-        </View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={authUserId ? "Open signed-in account" : "Open account"} onPress={openAccount} style={styles.accountButton}>
-          <View style={styles.accountHead} /><View style={styles.accountShoulders} />
-        </TouchableOpacity>
+        <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
+        {storeTab === "apps" ? <View style={styles.searchShell}>
+          <View style={styles.searchIconWrap}><View style={styles.searchCircle} /><View style={styles.searchHandle} /></View>
+          <TextInput value={storeSearch} onChangeText={(value) => setStoreSearch(value.slice(0, 120))} maxLength={120} placeholder="Search apps & websites" accessibilityLabel="Search apps and websites" returnKeyType="search" style={styles.searchInput} />
+        </View> : null}
       </View>
     </View> : null}
     {space === "social" ? <View style={styles.socialHeader}>
@@ -120,17 +110,14 @@ export default function NativeRoot() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   developerSafeArea: { backgroundColor: "#FFFFFF" },
-  header: { minHeight: 56, paddingHorizontal: 16, backgroundColor: "#FFF" },
-  headerFrame: { width: "100%", maxWidth: 1024, minHeight: 56, alignSelf: "center", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  brandGroup: { flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 },
-  brandLogo: { width: 42, height: 42 },
-  brandCopy: { minWidth: 0 },
-  brand: { color: "#64748B", fontSize: 9, fontWeight: "800", letterSpacing: 0.65, textTransform: "uppercase" },
-  title: { color: "#111827", fontSize: 16, fontWeight: "800", marginTop: 2 },
-  titleWide: { fontSize: 20 },
-  accountButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF2FF", alignItems: "center", justifyContent: "center", position: "relative" },
-  accountHead: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#1877F2", position: "absolute", top: 9 },
-  accountShoulders: { width: 19, height: 10, borderTopLeftRadius: 11, borderTopRightRadius: 11, backgroundColor: "#1877F2", position: "absolute", bottom: 8 },
+  header: { minHeight: 56, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF" },
+  headerFrame: { width: "100%", maxWidth: 1024, minHeight: 44, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 12 },
+  brandLogo: { width: 28, height: 28 },
+  searchShell: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 24, backgroundColor: "#F1F3F4" },
+  searchIconWrap: { width: 17, height: 17, justifyContent: "center" },
+  searchCircle: { width: 11, height: 11, borderWidth: 1.8, borderColor: "#64748B", borderRadius: 7 },
+  searchHandle: { position: "absolute", width: 6, height: 1.8, backgroundColor: "#64748B", right: 0, bottom: 1, transform: [{ rotate: "45deg" }] },
+  searchInput: { flex: 1, minWidth: 0, padding: 0, color: "#202124", fontSize: 14, backgroundColor: "transparent" },
   socialHeader: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
   socialTitle: { color: "#172B4D", fontSize: 18, fontWeight: "800" },
   socialBack: { minHeight: 38, justifyContent: "center", paddingHorizontal: 12, borderRadius: 9, backgroundColor: "#EAF2FF" },
