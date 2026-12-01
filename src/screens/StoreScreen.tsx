@@ -17,7 +17,6 @@ import { CATEGORIES, matchesListingFilters, matchesSearch, rankListings, topByNu
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 const ACCENT = "#1877F2";
-const WEB_ORIGIN = "https://malawian-app-store.vercel.app";
 
 async function resolveStoreImageUrl(value: string | null | undefined): Promise<string | null> {
   const raw = value?.trim();
@@ -88,7 +87,7 @@ type SponsoredCreative = {
 };
 type StoreKind = "all" | "app" | "website";
 
-export default function StoreScreen({ search, onSearchChange }: { search: string; onSearchChange: (value: string) => void }) {
+export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void }) {
   const [listings, setListings] = useState<StoreListing[]>([]);
   const [kind, setKind] = useState<StoreKind>("all");
   const [category, setCategory] = useState("All");
@@ -222,7 +221,8 @@ export default function StoreScreen({ search, onSearchChange }: { search: string
   const runInstall = async (item: StoreListing) => {
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError || !userData.user) {
-      await Linking.openURL(`${WEB_ORIGIN}/auth?redirect=${encodeURIComponent(`/apps/${item.slug}`)}`);
+      setNotice("Sign in to your MAS account to continue.");
+      onRequireAuth();
       return;
     }
     if (item.kind === "website") {
@@ -277,11 +277,9 @@ export default function StoreScreen({ search, onSearchChange }: { search: string
     if (ad.creative_type === "app_listing") {
       if (ad.listing_status !== "published" || !ad.listing_slug) return;
       void recordSponsoredClick(ad.id);
-      try {
-        await Linking.openURL(`${WEB_ORIGIN}/apps/${encodeURIComponent(ad.listing_slug)}`);
-      } catch {
-        setNotice("Could not open this sponsored app.");
-      }
+      const listing = listings.find((item) => item.slug === ad.listing_slug);
+      if (listing) setSelected(listing);
+      else setNotice("This sponsored listing is not currently available in the native catalogue.");
       return;
     }
     try {
