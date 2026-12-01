@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 
 type Props = { onBack: () => void };
@@ -47,19 +47,6 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const openSecureManagement = async () => {
-    setBusy(true);
-    setMessage("");
-    try {
-      await Linking.openURL("https://malawian-app-store.vercel.app/console/subscription");
-      setMessage("The secure subscription page has opened. Sign in there if requested. Checkout and cancellation are confirmed server-side.");
-    } catch {
-      setMessage("Could not open subscription management. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const active = hasAccess(subscription);
   const cancelled = subscription?.status === "cancelled" && active;
   const trialing = subscription?.status === "trialing" && active;
@@ -80,9 +67,10 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
       <View style={[s.statusPill, active ? s.active : s.inactive]}><Text style={s.statusText}>{active ? (trialing ? "Free trial" : cancelled ? "Cancelled · access remains active" : "Active") : "Free plan"}</Text></View>
       {periodEnd ? <Text style={s.copy}>{cancelled ? "Access ends" : trialing ? "Trial ends" : "Current period ends"} {periodEnd}</Text> : null}
       <Text style={s.body}>{active ? (trialing ? "Your Developer Pro trial is active. Pro access continues until the trial period ends." : "Your Pro entitlement is currently active.") : "Upgrade when you need the additional publishing and growth tools."}</Text>
-      <TouchableOpacity accessibilityRole="button" disabled={busy || !signedIn} onPress={() => void openSecureManagement()} style={[s.button, (busy || !signedIn) && s.disabled]}>
-        <Text style={s.buttonText}>{busy ? "Opening…" : active && !cancelled && !trialing ? "Manage or cancel plan" : active ? "View plan details" : "Upgrade to Developer Pro"}</Text>
+      <TouchableOpacity accessibilityRole="button" disabled style={[s.button, s.disabled]}>
+        <Text style={s.buttonText}>Native checkout not available yet</Text>
       </TouchableOpacity>
+      <Text style={s.note}>Subscription checkout and cancellation are not yet implemented in the native app. This screen will not redirect you to a website.</Text>
       <Text style={s.note}>New developers may be eligible for a one-time 90-day trial. Eligibility is confirmed by MAS on the secure subscription page. Payments and cancellations remain server-side through PayChangu; this screen never writes subscription status directly.</Text>
     </View>
 
