@@ -41,30 +41,35 @@ export default function AccountScreen({ authErrorMessage }: { authErrorMessage?:
       setUserId(id);
       setEmail(user.email ?? null);
 
-      const [profileResult, roleResult] = await Promise.all([
+      const [profileOutcome, roleOutcome] = await Promise.allSettled([
         supabase.from("profiles").select("id,display_name,developer_name,bio,mode,is_developer").eq("id", id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", id).eq("role", "admin").maybeSingle(),
       ]);
 
       let accountNotice = "";
-      if (profileResult.error) {
-        setProfile(null);
-        setDisplayName("");
-        setBio("");
-        accountNotice = "You are signed in, but MAS could not load your profile. " + profileResult.error.message;
-      } else {
-        const result = profileResult.data as Profile | null;
+      if (profileOutcome.status === "fulfilled" && !profileOutcome.value.error) {
+        const result = profileOutcome.value.data as Profile | null;
         setProfile(result);
         setDisplayName(result?.display_name ?? "");
         setBio(result?.bio ?? "");
+      } else {
+        setProfile(null);
+        setDisplayName("");
+        setBio("");
+        const reason = profileOutcome.status === "rejected"
+          ? profileOutcome.reason
+          : profileOutcome.value.error;
+        accountNotice = "You are signed in, but MAS could not load your profile. "
+          + (reason instanceof Error ? reason.message : "Try refreshing your account.");
+        console.warn("MAS profile lookup failed", reason);
       }
 
-      if (roleResult.error) {
+      if (roleOutcome.status === "fulfilled" && !roleOutcome.value.error) {
+        setIsAdmin(Boolean(roleOutcome.value.data));
+      } else {
         setIsAdmin(false);
         if (!accountNotice) accountNotice = "You are signed in, but MAS could not check administrator access.";
-        console.warn("MAS role lookup failed", roleResult.error);
-      } else {
-        setIsAdmin(Boolean(roleResult.data));
+        console.warn("MAS role lookup failed", roleOutcome.status === "rejected" ? roleOutcome.reason : roleOutcome.value.error);
       }
       if (accountNotice) setNotice(accountNotice);
     } catch (error) {
