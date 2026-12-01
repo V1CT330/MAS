@@ -112,7 +112,7 @@ export default function NativeRoot() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   developerSafeArea: { backgroundColor: "#FFFFFF" },
-  header: { minHeight: 56, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF" },
+  header: { minHeight: 56, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#D7DEE8" },
   headerFrame: { width: "100%", maxWidth: 1024, minHeight: 44, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 12 },
   brandLogo: { width: 28, height: 28 },
   searchShell: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 24, backgroundColor: "#F1F3F4" },
@@ -127,11 +127,11 @@ const styles = StyleSheet.create({
   tabsFrame: { width: "100%", maxWidth: 1024, alignSelf: "center", flexDirection: "row" },
   body: { flex: 1, width: "100%" },
   contentFrame: { flex: 1, width: "100%", maxWidth: 1024, alignSelf: "center" },
-  bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3 },
+  bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
   bottomTab: { flex: 1, minHeight: 58, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
   bottomIconPill: { width: 58, height: 29, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   bottomIconPillActive: { backgroundColor: "#E8F0FE" },
-  bottomText: { color: "#64748B", fontSize: 10, fontWeight: "500" },
+  bottomText: { color: "#475569", fontSize: 11, fontWeight: "600" },
   bottomTextActive: { color: "#202124", fontWeight: "700" },
 });
 
