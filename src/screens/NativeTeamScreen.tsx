@@ -1,0 +1,216 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { supabase } from "../lib/supabase";
+
+type Member = { id: string; email: string; role: string; status: string; created_at: string };
+type ActivityRow = { id: string; action: string; target: string | null; created_at: string };
+type Props = { onBack: () => void };
+const BLUE = "#1877F2";
+const ROLES = [
+  { value: "admin", label: "Admin", hint: "Manage products, versions and team" },
+  { value: "editor", label: "Editor", hint: "Edit listings and ship versions" },
+  { value: "viewer", label: "Viewer", hint: "Read only access to analytics" },
+];
+
+export default function NativeTeamScreen({ onBack }: Props) {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("editor");
+  const [members, setMembers] = useState<Member[]>([]);
+  const [activity, setActivity] = useState<ActivityRow[]>([]);
+  const [hasPro, setHasPro] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Sign in required");
+      setUserId(auth.user.id);
+      const { data: subscription, error: subscriptionError } = await supabase
+        .from("subscriptions").select("plan,status,current_period_end")
+        .eq("user_id", auth.user.id).maybeSingle();
+      if (subscriptionError) throw subscriptionError;
+      const active = subscription?.status === "active"
+        && (subscription.plan === "pro" || subscription.plan === "developer_pro" || subscription.plan === "developer-pro")
+        && (!subscription.current_period_end || new Date(subscription.current_period_end).getTime() > Date.now());
+      setHasPro(Boolean(active));
+      if (!active) { setMembers([]); setActivity([]); return; }
+      const [memberResult, activityResult] = await Promise.all([
+        supabase.from("team_members").select("id,email,role,status,created_at")
+          .eq("owner_id", auth.user.id).order("created_at", { ascending: false }),
+        supabase.from("activity_logs").select("id,action,target,created_at")
+          .eq("owner_id", auth.user.id).order("created_at", { ascending: false }).limit(30),
+      ]);
+      if (memberResult.error) throw memberResult.error;
+      if (activityResult.error) throw activityResult.error;
+      setMembers((memberResult.data ?? []) as Member[]);
+      setActivity((activityResult.data ?? []) as ActivityRow[]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load team workspace.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const recordActivity = async (action: string) => {
+    if (!userId) return;
+    const { error: logError } = await supabase.from("activity_logs").insert({ owner_id: userId, actor_id: userId, action });
+    if (logError) console.warn("MAS team activity log could not be saved", logError);
+  };
+
+  const invite = async () => {
+    if (busy) return;
+    const clean = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+      Alert.alert("Check email", "Enter a valid email address.");
+      return;
+    }
+    setBusy(true);
+    try {
+      if (!userId) throw new Error("Sign in required");
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Sign in required");
+      if (auth.user.email?.toLowerCase() === clean) throw new Error("You cannot invite your own account.");
+      const { data: existing, error: lookupError } = await supabase.from("team_members")
+        .select("id,status").eq("owner_id", userId).eq("email", clean).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (existing?.status === "active") throw new Error("This person is already a workspace member.");
+      let invitationId = existing?.id;
+      const created = !existing;
+      if (existing) {
+        const { error: updateError } = await supabase.from("team_members")
+          .update({ role, status: "invited", member_id: null }).eq("id", existing.id);
+        if (updateError) throw updateError;
+      } else {
+        const { data, error: insertError } = await supabase.from("team_members")
+          .insert({ owner_id: userId, email: clean, role, status: "invited" }).select("id").single();
+        if (insertError) throw insertError;
+        invitationId = data.id;
+      }
+      const { error: mailError } = await supabase.auth.signInWithOtp({
+        email: clean,
+        options: { emailRedirectTo: "mw.wealthgrid.mas://auth/callback", shouldCreateUser: true },
+      });
+      if (mailError) {
+        if (created && invitationId) await supabase.from("team_members").delete().eq("id", invitationId);
+        throw mailError;
+      }
+      await recordActivity(`Invited ${clean} as ${role}`);
+      setEmail("");
+      Alert.alert("Invitation sent", "The collaborator must open the email link to join the workspace.");
+      await load();
+    } catch (e) {
+      Alert.alert("Invitation failed", e instanceof Error ? e.message : "Could not send invitation.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const updateMember = async (id: string, patch: { role?: string; status?: string }) => {
+    setBusy(true);
+    try {
+      const { error: updateError } = await supabase.from("team_members").update(patch).eq("id", id);
+      if (updateError) throw updateError;
+      await recordActivity(patch.role ? `Changed team member role to ${patch.role}` : "Activated team member");
+      await load();
+    } catch (e) {
+      Alert.alert("Update failed", e instanceof Error ? e.message : "Could not update member.");
+    } finally { setBusy(false); }
+  };
+
+  const removeMember = (member: Member) => Alert.alert("Remove team member?", `Remove ${member.email} from this workspace?`, [
+    { text: "Cancel", style: "cancel" },
+    { text: "Remove", style: "destructive", onPress: async () => {
+      setBusy(true);
+      try {
+        const { error: deleteError } = await supabase.from("team_members").delete().eq("id", member.id);
+        if (deleteError) throw deleteError;
+        await recordActivity(`Removed ${member.email} from the team`);
+        await load();
+      } catch (e) { Alert.alert("Removal failed", e instanceof Error ? e.message : "Could not remove member."); }
+      finally { setBusy(false); }
+    } },
+  ]);
+
+  return <View style={styles.root}>
+    <View style={styles.header}>
+      <TouchableOpacity onPress={onBack} style={styles.back}><Text style={styles.backText}>‹ Developer dashboard</Text></TouchableOpacity>
+      <Text style={styles.eyebrow}>WORKSPACE MANAGEMENT</Text>
+      <Text style={styles.title}>Team collaboration</Text>
+      <Text style={styles.subtitle}>Invite collaborators, manage access and review workspace activity.</Text>
+    </View>
+    {loading ? <View style={styles.center}><ActivityIndicator color={BLUE} /><Text style={styles.muted}>Checking Developer Pro access…</Text></View> :
+      error ? <View style={styles.card}><Text style={styles.cardTitle}>Unable to load workspace</Text><Text style={styles.muted}>{error}</Text><Action label="Retry" onPress={() => void load()} /></View> :
+      !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team collaboration requires Developer Pro</Text><Text style={styles.muted}>An active paid subscription is required to invite collaborators and manage workspace activity.</Text><Action label="View subscription" onPress={onBack} /></View> :
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Invite a member</Text>
+          <Text style={styles.label}>Email address</Text>
+          <TextInput value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={255} placeholder="teammate@example.mw" placeholderTextColor="#94A3B8" style={styles.input}/>
+          <Text style={styles.label}>Workspace role</Text>
+          <View style={styles.roleRow}>{ROLES.map(item => <TouchableOpacity key={item.value} onPress={() => setRole(item.value)} style={[styles.roleOption, role === item.value && styles.roleSelected]}><Text style={[styles.roleText, role === item.value && styles.roleTextSelected]}>{item.label}</Text></TouchableOpacity>)}</View>
+          <Text style={styles.hint}>{ROLES.find(item => item.value === role)?.hint}</Text>
+          <Action label={busy ? "Please wait…" : "Send invitation"} onPress={() => void invite()} disabled={busy}/>
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Members <Text style={styles.count}>{members.length}</Text></Text>
+          {!members.length ? <Text style={styles.muted}>No team members yet.</Text> : members.map(member => <View key={member.id} style={styles.member}>
+            <View style={styles.memberInfo}><Text style={styles.memberEmail}>{member.email}</Text><Text style={styles.mutedSmall}>Added {new Date(member.created_at).toLocaleDateString()} · {member.status}</Text></View>
+            <View style={styles.roleRow}>{ROLES.map(item => <TouchableOpacity key={item.value} onPress={() => void updateMember(member.id, { role: item.value })} style={[styles.smallRole, member.role === item.value && styles.roleSelected]}><Text style={[styles.smallRoleText, member.role === item.value && styles.roleTextSelected]}>{item.label}</Text></TouchableOpacity>)}</View>
+            {member.status !== "active" ? <TouchableOpacity disabled={busy} onPress={() => void updateMember(member.id, { status: "active" })} style={styles.textAction}><Text style={styles.actionText}>Activate</Text></TouchableOpacity> : null}
+            <TouchableOpacity disabled={busy} onPress={() => removeMember(member)} style={styles.remove}><Text style={styles.removeText}>Remove member</Text></TouchableOpacity>
+          </View>)}
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Activity log</Text>
+          {!activity.length ? <Text style={styles.muted}>No activity recorded yet.</Text> : activity.map(item => <View key={item.id} style={styles.activity}><Text style={styles.activityText}>{item.action}{item.target ? `, ${item.target}` : ""}</Text><Text style={styles.mutedSmall}>{new Date(item.created_at).toLocaleString()}</Text></View>)}
+        </View>
+      </ScrollView>}
+  </View>;
+}
+
+function Action({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  return <TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={onPress} style={[styles.primary, disabled && styles.disabled]}><Text style={styles.primaryText}>{label}</Text></TouchableOpacity>;
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#F7F9FC" },
+  header: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 16, backgroundColor: "#FFF", borderBottomWidth: 1, borderBottomColor: "#E8EDF5" },
+  back: { paddingVertical: 8, alignSelf: "flex-start" }, backText: { color: BLUE, fontSize: 13, fontWeight: "700" },
+  eyebrow: { color: "#718096", fontSize: 10, fontWeight: "800", letterSpacing: 1, marginTop: 7 },
+  title: { color: "#182230", fontSize: 24, fontWeight: "800", marginTop: 5 },
+  subtitle: { color: "#66758A", fontSize: 13, lineHeight: 19, marginTop: 5 },
+  content: { padding: 16, gap: 14, paddingBottom: 32 },
+  card: { backgroundColor: "#FFF", borderWidth: 1, borderColor: "#E5EAF2", borderRadius: 16, padding: 16, gap: 10 },
+  cardTitle: { color: "#1E293B", fontSize: 17, fontWeight: "800" },
+  count: { color: "#64748B", fontSize: 13 },
+  label: { color: "#344054", fontSize: 12, fontWeight: "700", marginTop: 5 },
+  input: { borderWidth: 1, borderColor: "#D8E0EB", borderRadius: 11, paddingHorizontal: 12, minHeight: 46, color: "#1E293B", backgroundColor: "#FFF" },
+  roleRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  roleOption: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: "#DCE3ED", backgroundColor: "#FFF" },
+  roleSelected: { backgroundColor: "#EAF2FF", borderColor: BLUE },
+  roleText: { color: "#475569", fontSize: 12, fontWeight: "700" },
+  roleTextSelected: { color: BLUE },
+  hint: { color: "#718096", fontSize: 11 },
+  primary: { minHeight: 46, borderRadius: 11, backgroundColor: BLUE, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 5 },
+  disabled: { opacity: 0.55 }, primaryText: { color: "#FFF", fontSize: 13, fontWeight: "800" },
+  member: { borderTopWidth: 1, borderTopColor: "#EDF1F6", paddingTop: 12, gap: 8 },
+  memberInfo: { gap: 3 }, memberEmail: { color: "#263448", fontSize: 13, fontWeight: "700" },
+  smallRole: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: "#DCE3ED" },
+  smallRoleText: { color: "#475569", fontSize: 10, fontWeight: "700" },
+  muted: { color: "#718096", fontSize: 12, lineHeight: 18 }, mutedSmall: { color: "#8290A3", fontSize: 10 },
+  textAction: { alignSelf: "flex-start", paddingVertical: 7 }, actionText: { color: BLUE, fontSize: 12, fontWeight: "700" },
+  remove: { alignSelf: "flex-start", paddingVertical: 7 }, removeText: { color: "#B42318", fontSize: 12, fontWeight: "700" },
+  activity: { borderTopWidth: 1, borderTopColor: "#EDF1F6", paddingTop: 9, gap: 3 },
+  activityText: { color: "#344054", fontSize: 12, lineHeight: 17 },
+  pill: { color: BLUE, fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
+});
