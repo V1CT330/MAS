@@ -89,9 +89,8 @@ type SponsoredCreative = {
 };
 type StoreKind = "all" | "app" | "website";
 
-export default function StoreScreen() {
+export default function StoreScreen({ search, onSearchChange }: { search: string; onSearchChange: (value: string) => void }) {
   const [listings, setListings] = useState<StoreListing[]>([]);
-  const [search, setSearch] = useState("");
   const [kind, setKind] = useState<StoreKind>("all");
   const [category, setCategory] = useState("All");
   const [selected, setSelected] = useState<StoreListing | null>(null);
@@ -305,7 +304,6 @@ export default function StoreScreen() {
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <TextInput value={search} onChangeText={(value) => setSearch(value.slice(0, 120))} placeholder="Search apps & websites" accessibilityLabel="Search apps and websites" style={styles.search} />
         <View style={styles.kindTabs}>
           {kinds.map((item) => <TouchableOpacity key={item.value} accessibilityRole="tab" accessibilityState={{ selected: kind === item.value }} onPress={() => setKind(item.value)} style={[styles.kindTab, kind === item.value && styles.kindTabActive]}><Text style={[styles.kindTabText, kind === item.value && styles.kindTabTextActive]}>{item.label}</Text></TouchableOpacity>)}
         </View>
