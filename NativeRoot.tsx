@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Linking, SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Image, Linking, SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import StoreScreen from "./src/screens/StoreScreen";
 import LibraryScreen from "./src/screens/LibraryScreen";
 import NotificationsScreen from "./src/screens/NotificationsScreen";
@@ -42,6 +42,29 @@ export default function NativeRoot() {
       setAuthUserId(session?.user.id ?? null);
       if (session) setAuthErrorMessage(null);
     });
+
+function BottomTabIcon({ tab, active }: { tab: StoreTab; active: boolean }) {
+  const color = active ? "#1877F2" : "#64748B";
+  if (tab === "apps") return <View style={iconStyles.grid}>{[0, 1, 2, 3].map((n) => <View key={n} style={[iconStyles.gridCell, { backgroundColor: color }]} />)}</View>;
+  if (tab === "library") return <View style={[iconStyles.book, { borderColor: color }]}><View style={[iconStyles.bookLine, { backgroundColor: color }]} /><View style={[iconStyles.bookLineShort, { backgroundColor: color }]} /></View>;
+  if (tab === "alerts") return <View style={iconStyles.bellWrap}><View style={[iconStyles.bell, { backgroundColor: color }]} /><View style={[iconStyles.bellBase, { backgroundColor: color }]} /><View style={[iconStyles.bellDot, { backgroundColor: color }]} /></View>;
+  return <View style={iconStyles.userWrap}><View style={[iconStyles.userHead, { backgroundColor: color }]} /><View style={[iconStyles.userBody, { backgroundColor: color }]} /></View>;
+}
+
+const iconStyles = StyleSheet.create({
+  grid: { width: 18, height: 18, flexDirection: "row", flexWrap: "wrap", gap: 3, alignContent: "center", justifyContent: "center" },
+  gridCell: { width: 6.5, height: 6.5, borderRadius: 2 },
+  book: { width: 15, height: 17, borderWidth: 2, borderRadius: 3, justifyContent: "center", alignItems: "center", gap: 3 },
+  bookLine: { width: 8, height: 2, borderRadius: 1 },
+  bookLineShort: { width: 6, height: 2, borderRadius: 1 },
+  bellWrap: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
+  bell: { width: 13, height: 13, borderTopLeftRadius: 7, borderTopRightRadius: 7, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 },
+  bellBase: { width: 17, height: 2, borderRadius: 1, marginTop: 1 },
+  bellDot: { width: 3, height: 3, borderRadius: 2, position: "absolute", top: 1 },
+  userWrap: { width: 20, height: 20, alignItems: "center", justifyContent: "center", gap: 2 },
+  userHead: { width: 7, height: 7, borderRadius: 4 },
+  userBody: { width: 15, height: 8, borderTopLeftRadius: 9, borderTopRightRadius: 9 },
+});
     const handleUrl = async (url: string) => {
       try {
         const callback = new URL(url);
@@ -72,11 +95,16 @@ export default function NativeRoot() {
     <StatusBar barStyle="dark-content" backgroundColor={space === "developer" ? "#FFFFFF" : "#F6F7FB"} />
     {space === "store" ? <View style={styles.header}>
       <View style={styles.headerFrame}>
-        <View>
-          <Text style={styles.brand}>Malawian App Store</Text>
-          <Text style={[styles.title, isWideScreen && styles.titleWide]}>{title}</Text>
+        <View style={styles.brandGroup}>
+          <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
+          <View style={styles.brandCopy}>
+            <Text style={styles.brand}>MALAWIAN APP STORE</Text>
+            <Text style={[styles.title, isWideScreen && styles.titleWide]}>{title}</Text>
+          </View>
         </View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open account" onPress={openAccount} style={styles.accountButton}><Text style={styles.accountGlyph}>{authUserId ? "●" : "○"}</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open account" onPress={openAccount} style={styles.accountButton}>
+          <View style={styles.accountHead} /><View style={styles.accountShoulders} />
+        </TouchableOpacity>
       </View>
     </View> : null}
     <View style={styles.spaceTabs}>
@@ -87,32 +115,39 @@ export default function NativeRoot() {
     <View style={styles.body}>
       <View style={styles.contentFrame}>{current}</View>
     </View>
-    {space === "store" ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: storeTab === item }} onPress={() => setStoreTab(item)} style={styles.bottomTab}><Text style={[styles.bottomGlyph, storeTab === item && styles.bottomGlyphActive]}>{item === "apps" ? "⌕" : item === "library" ? "▣" : item === "alerts" ? "♧" : "●"}</Text><Text style={[styles.bottomText, storeTab === item && styles.bottomTextActive]}>{item === "apps" ? "Apps" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text></TouchableOpacity>)}</View></View> : null}
+    {space === "store" ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: storeTab === item }} onPress={() => setStoreTab(item)} style={styles.bottomTab}>
+        <View style={[styles.bottomIconPill, storeTab === item && styles.bottomIconPillActive]}><BottomTabIcon tab={item} active={storeTab === item} /></View>
+        <Text style={[styles.bottomText, storeTab === item && styles.bottomTextActive]}>{item === "apps" ? "Apps" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text>
+      </TouchableOpacity>)}</View></View> : null}
   </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F7FB" },
+  safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   developerSafeArea: { backgroundColor: "#FFFFFF" },
-  header: { minHeight: 54, paddingHorizontal: 16, backgroundColor: "#FFF" },
-  headerFrame: { width: "100%", maxWidth: 1200, minHeight: 54, alignSelf: "center", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  brand: { color: "#64748B", fontSize: 10, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase" },
-  title: { color: "#111827", fontSize: 17, fontWeight: "800", marginTop: 2 },
+  header: { minHeight: 56, paddingHorizontal: 16, backgroundColor: "#FFF" },
+  headerFrame: { width: "100%", maxWidth: 1024, minHeight: 56, alignSelf: "center", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  brandGroup: { flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 },
+  brandLogo: { width: 30, height: 30 },
+  brandCopy: { minWidth: 0 },
+  brand: { color: "#64748B", fontSize: 9, fontWeight: "800", letterSpacing: 0.65, textTransform: "uppercase" },
+  title: { color: "#111827", fontSize: 16, fontWeight: "800", marginTop: 2 },
   titleWide: { fontSize: 20 },
-  accountButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#EFF4FA", alignItems: "center", justifyContent: "center" },
-  accountGlyph: { color: "#1877F2", fontSize: 14 },
-  spaceTabs: { backgroundColor: "#FFF", paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: "#E7EBF3" },
-  tabsFrame: { width: "100%", maxWidth: 1200, alignSelf: "center", flexDirection: "row" },
+  accountButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF2FF", alignItems: "center", justifyContent: "center", position: "relative" },
+  accountHead: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#1877F2", position: "absolute", top: 9 },
+  accountShoulders: { width: 19, height: 10, borderTopLeftRadius: 11, borderTopRightRadius: 11, backgroundColor: "#1877F2", position: "absolute", bottom: 8 },
+  spaceTabs: { backgroundColor: "#FFF", paddingHorizontal: 12 },
+  tabsFrame: { width: "100%", maxWidth: 1024, alignSelf: "center", flexDirection: "row" },
   spaceTab: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingVertical: 11, borderBottomWidth: 2, borderBottomColor: "transparent" },
   spaceTabActive: { borderBottomColor: "#1877F2" },
   spaceText: { color: "#64748B", fontSize: 12, fontWeight: "700" },
   spaceTextActive: { color: "#1877F2" },
   body: { flex: 1, width: "100%" },
   contentFrame: { flex: 1, width: "100%", maxWidth: 1200, alignSelf: "center" },
-  bottomTabs: { backgroundColor: "#FFF", borderTopWidth: 1, borderTopColor: "#E7EBF3", paddingBottom: 3 },
-  bottomTab: { flex: 1, minHeight: 52, alignItems: "center", justifyContent: "center", paddingVertical: 6 },
-  bottomGlyph: { fontSize: 18, color: "#64748B" },
-  bottomGlyphActive: { color: "#1877F2" },
-  bottomText: { color: "#64748B", fontSize: 10, marginTop: 2 },
-  bottomTextActive: { color: "#1877F2", fontWeight: "700" },
+  bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3 },
+  bottomTab: { flex: 1, minHeight: 58, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
+  bottomIconPill: { width: 58, height: 29, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  bottomIconPillActive: { backgroundColor: "#E8F0FE" },
+  bottomText: { color: "#64748B", fontSize: 10, fontWeight: "500" },
+  bottomTextActive: { color: "#202124", fontWeight: "700" },
 });
