@@ -22,8 +22,20 @@ export default function NativeRoot() {
   useEffect(() => {
     let mounted = true;
     const refreshUser = async () => {
-      const { data } = await supabase.auth.getUser();
-      if (mounted) setAuthUserId(data.user?.id ?? null);
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (error) throw error;
+        if (mounted) {
+          setAuthUserId(data.user?.id ?? null);
+          setAuthErrorMessage(null);
+        }
+      } catch (error) {
+        if (mounted) {
+          setAuthUserId(null);
+          setAuthErrorMessage(error instanceof Error ? error.message : "Could not check your MAS sign-in status. Check your connection and retry.");
+        }
+        console.warn("MAS initial auth check failed", error);
+      }
     };
     void refreshUser();
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
