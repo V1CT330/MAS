@@ -23,18 +23,19 @@ export default function NativeRoot() {
     let mounted = true;
     const refreshUser = async () => {
       try {
-        const { data, error } = await supabase.auth.getUser();
+        // Read the persisted native session first. getUser() requires a network
+        // round-trip and can falsely make a valid offline session look signed out.
+        const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
         if (mounted) {
-          setAuthUserId(data.user?.id ?? null);
+          setAuthUserId(data.session?.user.id ?? null);
           setAuthErrorMessage(null);
         }
       } catch (error) {
         if (mounted) {
-          setAuthUserId(null);
-          setAuthErrorMessage(error instanceof Error ? error.message : "Could not check your MAS sign-in status. Check your connection and retry.");
+          setAuthErrorMessage(error instanceof Error ? error.message : "Could not read your MAS sign-in session.");
         }
-        console.warn("MAS initial auth check failed", error);
+        console.warn("MAS initial session check failed", error);
       }
     };
     void refreshUser();
@@ -43,16 +44,33 @@ export default function NativeRoot() {
       if (session) setAuthErrorMessage(null);
     });
 
+    const handledCallbacks = new Set<string>();
     const handleUrl = async (url: string) => {
       try {
         const callback = new URL(url);
-        if (callback.protocol !== "mw.wealthgrid.mas:") return;
-        const errorMessage = callback.searchParams.get("error_description") || callback.searchParams.get("error");
+        if (callback.protocol !== "mw.wealthgrid.mas:" || callback.hostname !== "auth" || callback.pathname !== "/callback") return;
+        const callbackKey = callback.toString();
+        if (handledCallbacks.has(callbackKey)) return;
+        handledCallbacks.add(callbackKey);
+
+        const fragment = new URLSearchParams(callback.hash.replace(/^#/, ""));
+        const errorMessage = callback.searchParams.get("error_description")
+          || callback.searchParams.get("error")
+          || fragment.get("error_description")
+          || fragment.get("error");
         if (errorMessage) throw new Error(errorMessage);
+
         const code = callback.searchParams.get("code");
-        if (!code) throw new Error("Sign-in did not return an authorization code.");
-        const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-        if (exchangeError) throw exchangeError;
+        if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeError) throw exchangeError;
+        } else {
+          const access_token = fragment.get("access_token");
+          const refresh_token = fragment.get("refresh_token");
+          if (!access_token || !refresh_token) throw new Error("Google sign-in returned no session. Check the redirect URL and try again.");
+          const { error: sessionError } = await supabase.auth.setSession({ access_token, refresh_token });
+          if (sessionError) throw sessionError;
+        }
         setAuthErrorMessage(null);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Could not complete Google sign-in.";
@@ -106,7 +124,7 @@ const styles = StyleSheet.create({
   header: { minHeight: 56, paddingHorizontal: 16, backgroundColor: "#FFF" },
   headerFrame: { width: "100%", maxWidth: 1024, minHeight: 56, alignSelf: "center", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   brandGroup: { flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 },
-  brandLogo: { width: 30, height: 30 },
+  brandLogo: { width: 42, height: 42 },
   brandCopy: { minWidth: 0 },
   brand: { color: "#64748B", fontSize: 9, fontWeight: "800", letterSpacing: 0.65, textTransform: "uppercase" },
   title: { color: "#111827", fontSize: 16, fontWeight: "800", marginTop: 2 },
