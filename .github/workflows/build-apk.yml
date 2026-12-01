@@ -34,7 +34,7 @@ jobs:
           node <<'NODE'
           const fs = require("node:fs");
           const config = JSON.parse(fs.readFileSync("app.json", "utf8")).expo;
-          const expectedSlug = "mas";
+          const expectedSlug = "malawian-app-store-wsf8defenl82zkzevchmj";
           const expectedProjectId = "229fd641-5313-4f0e-af76-b22b120ee61b";
           if (config.slug !== expectedSlug) {
             console.error(`Expected Expo slug ${expectedSlug}, found ${config.slug}`);
