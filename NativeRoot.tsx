@@ -23,7 +23,7 @@ export default function NativeRoot() {
       try {
         // Read the persisted native session first. getUser() requires a network
         // round-trip and can falsely make a valid offline session look signed out.
-        const { data, error } = await supabase.auth.getSession();
+        const { error } = await supabase.auth.getSession();
         if (error) throw error;
         if (mounted) {
           setAuthErrorMessage(null);
