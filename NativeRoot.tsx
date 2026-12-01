@@ -70,7 +70,7 @@ export default function NativeRoot() {
   const title = space === "developer" ? "Developer Mode" : space === "social" ? "Social" : ({ apps: "Discover", library: "My library", alerts: "Alerts", account: "Account" } satisfies Record<StoreTab, string>)[storeTab];
 
   return <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
-    <StatusBar barStyle="dark-content" backgroundColor={space === "developer" ? "#FFFFFF" : "#F6F7FB"} />
+    <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
     {space === "store" ? <View style={styles.header}>
       <View style={styles.headerFrame}>
         <View style={styles.brandGroup}>
@@ -80,7 +80,7 @@ export default function NativeRoot() {
             <Text style={[styles.title, isWideScreen && styles.titleWide]}>{title}</Text>
           </View>
         </View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open account" onPress={openAccount} style={styles.accountButton}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={authUserId ? "Open signed-in account" : "Open account"} onPress={openAccount} style={styles.accountButton}>
           <View style={styles.accountHead} /><View style={styles.accountShoulders} />
         </TouchableOpacity>
       </View>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   spaceText: { color: "#64748B", fontSize: 12, fontWeight: "700" },
   spaceTextActive: { color: "#1877F2" },
   body: { flex: 1, width: "100%" },
-  contentFrame: { flex: 1, width: "100%", maxWidth: 1200, alignSelf: "center" },
+  contentFrame: { flex: 1, width: "100%", maxWidth: 1024, alignSelf: "center" },
   bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3 },
   bottomTab: { flex: 1, minHeight: 58, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
   bottomIconPill: { width: 58, height: 29, borderRadius: 18, alignItems: "center", justifyContent: "center" },
