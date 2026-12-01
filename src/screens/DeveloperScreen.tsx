@@ -36,7 +36,7 @@ const LINKS = [
   { title: "Analytics", path: "/console/analytics", description: "Open the existing developer analytics workflow." },
   { title: "Reviews", path: "/console/reviews", description: "Read product ratings and open listings to reply to customers." },
   { title: "Account settings", path: "/console/settings", description: "Manage your developer profile, security and store presence." },
-  { title: "Store presence", path: "/console/store", description: "Manage the public developer page shown to MAS users." },
+  { title: "Store presence", path: "/console/store", description: "Edit your public developer profile and store presence in the native app." },
   { title: "Resources & support", path: "/console/resources", description: "Open MAS developer guides and support resources." },
   { title: "Developer notifications", path: "/console/notifications", description: "Review publishing, verification and account alerts." },
   { title: "Team management", path: "/console/manage", description: "Invite collaborators and manage workspace access through the secure MAS workflow." },
@@ -193,7 +193,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     else if (path === "/console/analytics") setActiveWorkflow("analytics");
     else if (path === "/console/verification") setActiveWorkflow("verification");
     else if (path === "/console/subscription") setActiveWorkflow("subscription");
-    else if (path === "/console/settings") setActiveWorkflow("settings");
+    else if (path === "/console/settings" || path === "/console/store") setActiveWorkflow("settings");
     else if (path === "/console/notifications") setActiveWorkflow("notifications");
     else if (path === "/console/quality") setActiveWorkflow("quality");
     else if (path === "/console/reviews") setActiveWorkflow("reviews");
