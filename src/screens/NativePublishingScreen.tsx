@@ -9,6 +9,7 @@ type Props = { onSaved: (listing: { id: string; name: string; kind: ListingKind 
 type PickedImage = ImagePicker.ImagePickerAsset;
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_PACKAGE_BYTES = 50 * 1024 * 1024;
 const ALLOWED_IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif"]);
 const IMAGE_EXTENSION_BY_MIME: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -25,12 +26,12 @@ function pickedImageExtension(asset: PickedImage): string | null {
   return IMAGE_EXTENSION_BY_MIME[mimeType] ?? null;
 }
 
-async function uploadLocalAsset(userId: string, uri: string, fileName: string, folder: string, contentType?: string, maxBytes?: number) {
+async function uploadLocalAsset(userId: string, uri: string, fileName: string, folder: string, contentType?: string, maxBytes?: number, maxBytesMessage?: string) {
   const response = await fetch(uri);
   if (!response.ok) throw new Error("Could not read the selected file.");
   const body = await response.arrayBuffer();
   if (!body.byteLength) throw new Error("The selected file is empty.");
-  if (maxBytes && body.byteLength > maxBytes) throw new Error("Image must be 10 MB or smaller.");
+  if (maxBytes && body.byteLength > maxBytes) throw new Error(maxBytesMessage || "Image must be 10 MB or smaller.");
   const extension = fileName.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
   const path = userId + "/" + folder + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
   const { error } = await supabase.storage.from("app-assets").upload(path, body, {
@@ -71,7 +72,7 @@ export default function NativePublishingScreen({ onSaved }: Props) {
         setMessage(kind === "app" ? "Choose an APK file." : "Choose a ZIP package.");
         return;
       }
-      if (!asset.size || asset.size > 50 * 1024 * 1024) {
+      if (!asset.size || asset.size > MAX_PACKAGE_BYTES) {
         setMessage("Package must be larger than 0 bytes and no larger than 50 MB.");
         return;
       }
@@ -153,7 +154,7 @@ export default function NativePublishingScreen({ onSaved }: Props) {
 
       let packagePath: string | null = null;
       if (packageFile && kind !== "website") {
-        packagePath = await uploadLocalAsset(userId, packageFile.uri, packageFile.name, "builds", packageFile.mimeType || "application/octet-stream");
+        packagePath = await uploadLocalAsset(userId, packageFile.uri, packageFile.name, "builds", packageFile.mimeType || "application/octet-stream", MAX_PACKAGE_BYTES, "Package must be larger than 0 bytes and no larger than 50 MB.");
         uploaded.push(packagePath);
       }
       const { error: versionError } = await supabase.from("listing_versions").insert({
