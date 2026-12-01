@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 
 type Member = { id: string; email: string; role: string; status: string; created_at: string };
 type ActivityRow = { id: string; action: string; target: string | null; created_at: string };
-type Props = { onBack: () => void };
+type Props = { onBack: () => void; onUpgrade: () => void };
 const BLUE = "#1877F2";
 const ROLES = [
   { value: "admin", label: "Admin", hint: "Manage products, versions and team" },
@@ -12,7 +12,7 @@ const ROLES = [
   { value: "viewer", label: "Viewer", hint: "Read only access to analytics" },
 ];
 
-export default function NativeTeamScreen({ onBack }: Props) {
+export default function NativeTeamScreen({ onBack, onUpgrade }: Props) {
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("editor");
@@ -35,9 +35,11 @@ export default function NativeTeamScreen({ onBack }: Props) {
         .from("subscriptions").select("plan,status,current_period_end")
         .eq("user_id", auth.user.id).maybeSingle();
       if (subscriptionError) throw subscriptionError;
-      const active = subscription?.status === "active"
-        && (subscription.plan === "pro" || subscription.plan === "developer_pro" || subscription.plan === "developer-pro")
-        && (!subscription.current_period_end || new Date(subscription.current_period_end).getTime() > Date.now());
+      const periodEnd = subscription?.current_period_end ? Date.parse(subscription.current_period_end) : Number.NaN;
+      const active = subscription?.plan === "pro"
+        && ["active", "cancelled", "trialing"].includes(subscription.status ?? "")
+        && Number.isFinite(periodEnd)
+        && periodEnd > Date.now();
       setHasPro(Boolean(active));
       if (!active) { setMembers([]); setActivity([]); return; }
       const [memberResult, activityResult] = await Promise.all([
@@ -149,7 +151,7 @@ export default function NativeTeamScreen({ onBack }: Props) {
     </View>
     {loading ? <View style={styles.center}><ActivityIndicator color={BLUE} /><Text style={styles.muted}>Checking Developer Pro access…</Text></View> :
       error ? <View style={styles.card}><Text style={styles.cardTitle}>Unable to load workspace</Text><Text style={styles.muted}>{error}</Text><Action label="Retry" onPress={() => void load()} /></View> :
-      !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team collaboration requires Developer Pro</Text><Text style={styles.muted}>An active paid subscription is required to invite collaborators and manage workspace activity.</Text><Action label="View subscription" onPress={onBack} /></View> :
+      !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team collaboration requires Developer Pro</Text><Text style={styles.muted}>An active paid subscription is required to invite collaborators and manage workspace activity.</Text><Action label="View subscription" onPress={onUpgrade} /></View> :
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Invite a member</Text>
