@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   title: { color: "#202A3A", fontSize: 24, fontWeight: "700", marginTop: 4 },
   copy: { color: "#66758A", fontSize: 14, lineHeight: 20, marginTop: 4 },
   loader: { marginVertical: 24 },
-  listing: { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "#E5ECF5", gap: 13 },
+  listing: { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "#CBD5E1", gap: 13 },
   listingHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
   listingCopy: { flex: 1, minWidth: 0 },
   listingTitle: { color: "#27364A", fontSize: 15, fontWeight: "700" },
