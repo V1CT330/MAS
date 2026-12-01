@@ -324,7 +324,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
       <Text style={styles.proTag}>DEVELOPER PRO</Text>
       <Text style={styles.sectionTitle}>Advanced analytics is a Pro feature</Text>
       <Text style={styles.subtitle}>Upgrade to view performance trends, audience breakdowns and product comparisons. Access is based on your confirmed Pro entitlement, including an active trial or paid period.</Text>
-      <TouchableOpacity onPress={() => void Linking.openURL("https://malawian-app-store.vercel.app/console/subscription")} style={styles.primary}><Text style={styles.primaryText}>View Developer Pro</Text></TouchableOpacity>
+      <Text style={styles.subtitle}>Developer Pro management is available in the native Developer Mode subscription screen. No website will be opened.</Text>
     </View> : null}
     {!loading && !error && pro ? <>
       <View style={styles.section}>
