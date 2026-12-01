@@ -18,26 +18,45 @@ export default function AccountScreen({ authErrorMessage }: { authErrorMessage?:
   const [notice, setNotice] = useState("");
 
   const load = async () => {
-    setLoading(true); setNotice("");
-    if (!isSupabaseConfigured) { setUserId(null); setEmail(null); setLoading(false); setNotice("MAS account services are not configured in this build."); return; }
-    const { data: auth, error: authError } = await supabase.auth.getUser();
-    if (authError || !auth.user) { setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false); setLoading(false); return; }
-    const id = auth.user.id;
-    setUserId(id); setEmail(auth.user.email ?? null);
-    const [profileResult, roleResult] = await Promise.all([
-      supabase.from("profiles").select("id,display_name,developer_name,bio,mode,is_developer").eq("id", id).maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", id).eq("role", "admin").maybeSingle(),
-    ]);
-    if (profileResult.error) setNotice(profileResult.error.message);
-    const result = profileResult.data as Profile | null;
-    setProfile(result); setDisplayName(result?.display_name ?? ""); setBio(result?.bio ?? "");
-    setIsAdmin(Boolean(roleResult.data));
-    setLoading(false);
+    setLoading(true);
+    setNotice("");
+    try {
+      if (!isSupabaseConfigured) {
+        setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
+        setNotice("MAS account services are not configured in this build.");
+        return;
+      }
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) {
+        setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
+        return;
+      }
+      const id = auth.user.id;
+      setUserId(id);
+      setEmail(auth.user.email ?? null);
+      const [profileResult, roleResult] = await Promise.all([
+        supabase.from("profiles").select("id,display_name,developer_name,bio,mode,is_developer").eq("id", id).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", id).eq("role", "admin").maybeSingle(),
+      ]);
+      if (profileResult.error) throw profileResult.error;
+      if (roleResult.error) throw roleResult.error;
+      const result = profileResult.data as Profile | null;
+      setProfile(result);
+      setDisplayName(result?.display_name ?? "");
+      setBio(result?.bio ?? "");
+      setIsAdmin(Boolean(roleResult.data));
+    } catch (error) {
+      setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
+      setNotice(error instanceof Error ? error.message : "Could not load your MAS account. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     void load();
-    const { data: listener } = supabase.auth.onAuthStateChange(() => { void load(); });
+    const { data: listener } = supabase.auth.onAuthStateChange(() => { void Promise.resolve().then(load); });
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -58,16 +77,30 @@ export default function AccountScreen({ authErrorMessage }: { authErrorMessage?:
     if (!userId) return;
     if (displayName.trim().length > 80 || bio.trim().length > 300) { setNotice("Display name must be 80 characters or fewer and bio 300 characters or fewer."); return; }
     setBusy(true); setNotice("");
-    const { error } = await supabase.from("profiles").update({ display_name: displayName.trim() || null, bio: bio.trim() || null }).eq("id", userId);
-    if (error) setNotice(error.message); else { setNotice("Profile saved."); await load(); }
-    setBusy(false);
+    try {
+      const { error } = await supabase.from("profiles").update({ display_name: displayName.trim() || null, bio: bio.trim() || null }).eq("id", userId);
+      if (error) throw error;
+      setNotice("Profile saved.");
+      await load();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not save your profile.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const signOut = async () => {
     setBusy(true); setNotice("");
-    const { error } = await supabase.auth.signOut();
-    if (error) setNotice(error.message); else { setProfile(null); setUserId(null); setEmail(null); setNotice("You are signed out."); }
-    setBusy(false);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setProfile(null); setUserId(null); setEmail(null); setIsAdmin(false);
+      setNotice("You are signed out.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not sign out. Try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (loading) return <View style={styles.center}><ActivityIndicator color={BLUE} /></View>;
