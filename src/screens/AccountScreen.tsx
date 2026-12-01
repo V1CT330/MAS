@@ -26,29 +26,51 @@ export default function AccountScreen({ authErrorMessage }: { authErrorMessage?:
         setNotice("MAS account services are not configured in this build.");
         return;
       }
-      const { data: auth, error: authError } = await supabase.auth.getUser();
-      if (authError) throw authError;
-      if (!auth.user) {
+
+      // getSession() reads the persisted native session. A profile query failure
+      // must never be mistaken for an authentication failure.
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) {
         setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
         return;
       }
-      const id = auth.user.id;
+
+      const id = user.id;
       setUserId(id);
-      setEmail(auth.user.email ?? null);
+      setEmail(user.email ?? null);
+
       const [profileResult, roleResult] = await Promise.all([
         supabase.from("profiles").select("id,display_name,developer_name,bio,mode,is_developer").eq("id", id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", id).eq("role", "admin").maybeSingle(),
       ]);
-      if (profileResult.error) throw profileResult.error;
-      if (roleResult.error) throw roleResult.error;
-      const result = profileResult.data as Profile | null;
-      setProfile(result);
-      setDisplayName(result?.display_name ?? "");
-      setBio(result?.bio ?? "");
-      setIsAdmin(Boolean(roleResult.data));
+
+      let accountNotice = "";
+      if (profileResult.error) {
+        setProfile(null);
+        setDisplayName("");
+        setBio("");
+        accountNotice = "You are signed in, but MAS could not load your profile. " + profileResult.error.message;
+      } else {
+        const result = profileResult.data as Profile | null;
+        setProfile(result);
+        setDisplayName(result?.display_name ?? "");
+        setBio(result?.bio ?? "");
+      }
+
+      if (roleResult.error) {
+        setIsAdmin(false);
+        if (!accountNotice) accountNotice = "You are signed in, but MAS could not check administrator access.";
+        console.warn("MAS role lookup failed", roleResult.error);
+      } else {
+        setIsAdmin(Boolean(roleResult.data));
+      }
+      if (accountNotice) setNotice(accountNotice);
     } catch (error) {
+      // Only session retrieval errors are authentication-state errors.
       setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
-      setNotice(error instanceof Error ? error.message : "Could not load your MAS account. Check your connection and try again.");
+      setNotice(error instanceof Error ? error.message : "Could not read your MAS sign-in session. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
