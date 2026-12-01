@@ -96,7 +96,7 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F6F7FB" },
+  root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   back: { paddingVertical: 8, marginBottom: 12 },
@@ -104,7 +104,7 @@ const s = StyleSheet.create({
   eyebrow: { color: "#1A73E8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
   title: { color: "#111827", fontSize: 25, fontWeight: "700", marginTop: 4 },
   copy: { color: "#475569", fontSize: 12, lineHeight: 18, marginTop: 6 },
-  panel: { backgroundColor: "#FFF", borderRadius: 12, padding: 16, marginTop: 16, borderWidth: 1, borderColor: "#CBD5E1" },
+  panel: { backgroundColor: "#FFF", borderRadius: 12, padding: 16, marginTop: 16, borderWidth: 1, borderColor: "#E2E8F0" },
   price: { color: "#111827", fontSize: 29, fontWeight: "700" },
   statusPill: { alignSelf: "flex-start", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5, marginTop: 12 },
   active: { backgroundColor: "#E8F0FE" },
