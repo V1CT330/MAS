@@ -217,7 +217,6 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       </View>
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
         <View style={styles.drawerOverlay}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close developer menu" style={styles.drawerScrim} onPress={() => setMenuOpen(false)} />
           <View style={styles.drawerPanel}>
             <View style={styles.drawerHeader}>
               <View><Text style={styles.shellEyebrow}>MALAWIAN APP STORE</Text><Text style={styles.drawerTitle}>Developer menu</Text></View>
@@ -230,6 +229,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
               <TouchableOpacity accessibilityRole="button" onPress={() => { setMenuOpen(false); onExit(); }} style={styles.drawerStoreButton}><Text style={styles.drawerStoreText}>Return to App Store</Text></TouchableOpacity>
             </ScrollView>
           </View>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close developer menu" style={styles.drawerScrim} onPress={() => setMenuOpen(false)} />
         </View>
       </Modal>
     </>
