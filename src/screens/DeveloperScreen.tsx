@@ -11,6 +11,7 @@ import NativeQualityScreen from "./NativeQualityScreen";
 import NativeReviewsScreen from "./NativeReviewsScreen";
 import NotificationsScreen from "./NotificationsScreen";
 import NativeResourcesScreen from "./NativeResourcesScreen";
+import NativeTeamScreen from "./NativeTeamScreen";
 
 type Product = { id: string; name: string; kind: string; status: string; downloads: number | null; rating_avg: number | null; rating_count: number | null; updated_at: string; tagline: string | null; description: string | null; category: string; icon_url: string | null; screenshots: string[] | null; website_url: string | null };
 type Metric = { day: string; views: number; installs: number };
@@ -39,7 +40,7 @@ const LINKS = [
   { title: "Store presence", path: "/console/store", description: "Edit your public developer profile and store presence in the native app." },
   { title: "Resources & support", path: "/console/resources", description: "Open MAS developer guides and support resources." },
   { title: "Developer notifications", path: "/console/notifications", description: "Review publishing, verification and account alerts." },
-  { title: "Team management", path: "/console/manage", description: "Invite collaborators and manage workspace access through the secure MAS workflow." },
+  { title: "Team management", path: "/console/manage", description: "Invite collaborators, manage workspace roles and review activity natively." },
   { title: "Quality review", path: "/console/quality", description: "Review publishing quality guidance and listing requirements." },
 ];
 
@@ -198,6 +199,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     else if (path === "/console/quality") setActiveWorkflow("quality");
     else if (path === "/console/reviews") setActiveWorkflow("reviews");
     else if (path === "/console/resources") setActiveWorkflow("resources");
+    else if (path === "/console/manage") setActiveWorkflow("team");
     else void Linking.openURL(`${WEB}${path}`);
   };
 
@@ -247,6 +249,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   if (activeWorkflow === "settings") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperSettingsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity onPress={() => setActiveWorkflow("dashboard")} style={{padding:14}}><Text style={{color:"#1A73E8",fontWeight:"700"}}>‹ Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
   if (activeWorkflow === "resources") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeResourcesScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (activeWorkflow === "team") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTeamScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "listing" && activeListingId) return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeListingDetailScreen listingId={activeListingId} onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
 
   const actionItems = [
