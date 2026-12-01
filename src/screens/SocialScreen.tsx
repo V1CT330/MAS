@@ -43,7 +43,7 @@ export default function SocialScreen() {
   const [messageDraft, setMessageDraft] = useState("");
   const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
   const [profilePage, setProfilePage] = useState<string | null>(null);
-  const [section, setSection] = useState<"Feed" | "People" | "Messages" | "Notifications" | "Search" | "Find Investors" | "Monetization" | "My profile">("Feed");
+  const [section, setSection] = useState<"Feed" | "Friends" | "Messages" | "Notifications" | "Search" | "Find Investors" | "Monetization" | "My profile">("Feed");
   const [searchTerm,setSearchTerm] = useState("");
   const [investmentProfile,setInvestmentProfile] = useState<InvestmentProfile|null>(null);
   const [investRole,setInvestRole] = useState<"founder"|"investor"|"both">("both");
@@ -369,7 +369,7 @@ export default function SocialScreen() {
   if (!userId) return <View style={s.root}><Text style={s.title}>MAS Social</Text><Text style={s.copy}>{error || "Sign in to access Social."}</Text><Action title="Try again" onPress={() => void load()} /></View>;
   return <View style={s.root}>
     <View style={s.top}><Text style={s.title}>Social</Text><TouchableOpacity onPress={() => void load()}><Text style={s.link}>Refresh</Text></TouchableOpacity></View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabs}>{(["Feed","People","Messages","Notifications","Search","Find Investors","Monetization","My profile"] as const).map(tab => <TouchableOpacity key={tab} onPress={() => {setSection(tab);setProfilePage(null);}} style={[s.tab,section===tab&&s.tabActive]}><Text style={[s.tabText,section===tab&&s.tabTextActive]}>{tab}</Text></TouchableOpacity>)}</ScrollView>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabs}>{(["Feed","Friends","Messages","Notifications","Search","Find Investors","Monetization","My profile"] as const).map(tab => <TouchableOpacity key={tab} onPress={() => {setSection(tab);setProfilePage(null);}} style={[s.tab,section===tab&&s.tabActive]}><Text style={[s.tabText,section===tab&&s.tabTextActive]}>{tab}</Text></TouchableOpacity>)}</ScrollView>
     <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
       {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
       {profilePage ? <><TouchableOpacity onPress={() => setProfilePage(null)}><Text style={s.link}>‹ Back</Text></TouchableOpacity>{renderProfile(profilePage)}</> : section === "My profile" ? renderProfile(userId) : null}
@@ -404,8 +404,8 @@ export default function SocialScreen() {
         })}
         {!posts.length ? <Text style={s.copy}>No posts yet. Start the conversation.</Text> : null}
       </> : null}
-      {section === "People" && !profilePage ? <>
-        <Text style={s.section}>People on MAS</Text>
+      {section === "Friends" && !profilePage ? <>
+        <Text style={s.section}>Friends on MAS</Text>
         {people.map(person => {
           const relation = connections.find(c => (c.requester_id===person.id&&c.recipient_id===userId)||(c.recipient_id===person.id&&c.requester_id===userId));
           return <View key={person.id} style={s.person}>
@@ -494,7 +494,7 @@ export default function SocialScreen() {
           {threadMessages.map(m => <View key={m.id} style={[s.message,m.sender_id===userId?s.myMessage:s.theirMessage]}><Text style={m.sender_id===userId?s.myMessageText:s.copy}>{m.body}</Text><Text style={[s.muted,m.sender_id===userId&&{color:"#EAF2FF"}]}>{new Date(m.created_at).toLocaleString()}</Text></View>)}
           <TextInput value={messageDraft} onChangeText={setMessageDraft} maxLength={4000} placeholder="Write a message…" style={s.input} />
           <Action title={busy ? "Sending…" : "Send message"} disabled={busy} onPress={() => void sendMessage()} />
-        </> : <Text style={s.copy}>Choose a friend to open a conversation. Add friends from the People tab.</Text>}
+        </> : <Text style={s.copy}>Choose a friend to open a conversation. Add friends from the Friends tab.</Text>}
       </> : null}
     </ScrollView>
   </View>;
