@@ -16,12 +16,11 @@ type SearchListing = { id:string; slug:string; name:string; tagline:string|null;
 type PortfolioProject = { id:string; developer_id:string; title:string; description:string|null; project_type:string; url:string; image_url:string|null; created_at:string };
 type PickedMedia = { uri: string; mimeType: string; fileName: string; mediaType: "image" | "video" };
 const BLUE = "#1877F2";
-const WEB_ORIGIN = "https://malawian-app-store.vercel.app";
 const socialDb = supabase as any;
 const MAX_MEDIA = 50 * 1024 * 1024;
 const BUCKET = "social-media";
 
-export default function SocialScreen() {
+export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: string) => void }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [posts, setPosts] = useState<Post[]>([]);
@@ -216,9 +215,8 @@ export default function SocialScreen() {
       setError("This project link is invalid or could not be opened.");
     }
   };
-  const openListing = async (slug: string) => {
-    try { await Linking.openURL(`${WEB_ORIGIN}/apps/${encodeURIComponent(slug)}`); }
-    catch { setError("Could not open this published app."); }
+  const openListing = (slug: string) => {
+    onOpenListing(slug);
   };
 
   const pickMedia = async () => {
@@ -475,7 +473,7 @@ export default function SocialScreen() {
              </View>
            ))}
          </View>
-        <Action title="Open advertising" secondary onPress={()=>void Linking.openURL("https://malawian-app-store.vercel.app/advertise")}/>
+        <Text style={s.muted}>Advertising management is available in the native Developer Mode tools when enabled for your account.</Text>
       </> : null}
       {section === "Notifications" && !profilePage ? <>
         <Text style={s.section}>Social notifications</Text>
