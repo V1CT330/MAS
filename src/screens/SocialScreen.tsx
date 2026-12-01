@@ -473,7 +473,7 @@ export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: 
              </View>
            ))}
          </View>
-        <Text style={s.muted}>Advertising management is available in the native Developer Mode tools when enabled for your account.</Text>
+        <Text style={s.muted}>Advertising management is not yet available in the native app.</Text>
       </> : null}
       {section === "Notifications" && !profilePage ? <>
         <Text style={s.section}>Social notifications</Text>
