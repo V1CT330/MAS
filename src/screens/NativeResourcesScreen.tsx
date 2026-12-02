@@ -192,7 +192,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
         <Text style={styles.backText}>‹ Developer dashboard</Text>
       </TouchableOpacity>
