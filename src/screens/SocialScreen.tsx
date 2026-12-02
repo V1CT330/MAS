@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator, AppState, Image, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
+import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
+import { VideoView, useVideoPlayer } from "expo-video";
 import { supabase } from "../lib/supabase";
 
 type Profile = { id: string; display_name: string | null; developer_name: string | null; bio?: string | null; avatar_url?: string | null; cover_image_url?: string | null; kyc_status?: string | null };
@@ -359,7 +361,7 @@ export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: 
         {acceptedIds.has(id) ? <Action title="Message" onPress={() => void openConversation(id)} /> : <FriendAction onPress={() => void sendConnection(id)} />}
       </View> : null}
       <Text style={s.section}>Recent posts</Text>
-      {posts.filter(post => post.author_id === id).map(post => <View key={post.id} style={s.card}><Text style={s.copy}>{post.body}</Text>{post.media_url ? <Action title="Open media" onPress={() => void Linking.openURL(post.media_url!)} secondary /> : null}</View>)}
+      {posts.filter(post => post.author_id === id).map(post => <View key={post.id} style={s.card}><Text style={s.copy}>{post.body}</Text>{post.media_url && post.media_type === "image" ? <Image source={{uri:post.media_url}} style={s.postImage} resizeMode="cover" /> : null}{post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}</View>)}
     </View>;
   };
 
@@ -384,11 +386,11 @@ export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: 
             <TouchableOpacity style={s.author} onPress={() => {setProfilePage(post.author_id);setSection("Feed");}}><View style={s.verifiedNameRow}><Text style={s.authorName}>{name(post.author_id)}</Text>{profiles[post.author_id]?.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><Text style={s.verifiedBadgeText}>✓</Text></View> : null}</View><Text style={s.muted}>{new Date(post.created_at).toLocaleString()}</Text></TouchableOpacity>
             {post.body ? <Text style={s.copy}>{post.body}</Text> : null}
             {post.media_url && post.media_type === "image" ? <Image source={{uri:post.media_url}} style={s.postImage} resizeMode="cover" /> : null}
-            {post.media_url && post.media_type === "video" ? <Action title="Open video" secondary onPress={() => void Linking.openURL(post.media_url!)} /> : null}
+            {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
             <View style={s.row}><Action title={liked ? "Liked" : "Like"} secondary disabled={busy} onPress={() => void toggleLike(post.id)} /><Action title={"Comment · "+list.length} secondary onPress={() => setCommentTarget({postId:post.id,parentId:null})} /></View>
             {list.map(comment => <View key={comment.id} style={[s.comment,comment.parent_comment_id ? s.reply : null]}>
               <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>{comment.body ? <Text style={s.copy}>{comment.body}</Text> : null}
-              {comment.media_url ? <Action title="▶ Play voice reply" secondary onPress={() => void Linking.openURL(comment.media_url!)} /> : null}
+              {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} /> : null}
               <TouchableOpacity onPress={() => setCommentTarget({postId:post.id,parentId:comment.id})}><Text style={s.link}>Reply</Text></TouchableOpacity>
             </View>)}
             {commentTarget?.postId === post.id ? <View style={s.commentBox}>
@@ -498,10 +500,60 @@ export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: 
   </View>;
 }
 
+function NativeVideoPlayer({uri}:{uri:string}) {
+  const player = useVideoPlayer(uri);
+  return (
+    <View style={s.videoFrame}>
+      <VideoView
+        player={player}
+        style={s.nativeVideo}
+        nativeControls
+        contentFit="contain"
+        fullscreenOptions={{enable:true}}
+      />
+    </View>
+  );
+}
+
+function VoiceReplyPlayer({uri}:{uri:string}) {
+  const player = useAudioPlayer(null);
+  const status = useAudioPlayerStatus(player);
+  const [sourceLoaded,setSourceLoaded] = useState(false);
+  const [loadFailed,setLoadFailed] = useState(false);
+
+  const togglePlayback = () => {
+    if (status.playing) {
+      player.pause();
+      return;
+    }
+    if (!sourceLoaded) {
+      player.replace(uri);
+      setSourceLoaded(true);
+    }
+    if (status.didJustFinish) void player.seekTo(0);
+    setLoadFailed(false);
+    player.play();
+  };
+
+  return (
+    <View style={s.voicePlayer}>
+      <Action
+        title={status.isBuffering ? "Loading…" : status.playing ? "Ⅱ Pause voice" : status.didJustFinish ? "↻ Replay voice" : "▶ Play voice"}
+        secondary
+        disabled={status.isBuffering}
+        onPress={togglePlayback}
+      />
+      <Text style={s.muted}>
+        {status.error || (loadFailed ? "Could not play this recording." : status.isLoaded ? Math.floor(status.currentTime)+"s / "+Math.floor(status.duration)+"s" : "Voice recording")}
+      </Text>
+    </View>
+  );
+}
+
 function Action({title,onPress,disabled,secondary}:{title:string;onPress:()=>void;disabled?:boolean;secondary?:boolean}) {
   return <TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.button,secondary&&s.secondary,disabled&&{opacity:0.5}]}><Text style={[s.buttonText,secondary&&s.secondaryText]}>{title}</Text></TouchableOpacity>;
 }
 function FriendAction({onPress}:{onPress:()=>void}) { return <TouchableOpacity accessibilityRole="button" onPress={onPress} style={s.friendButton}><Text style={s.friendButtonText}>＋ Add Friend</Text></TouchableOpacity>; }
 const s=StyleSheet.create({
- root:{flex:1,backgroundColor:"#FFFFFF"},center:{flex:1,alignItems:"center",justifyContent:"center"},top:{paddingHorizontal:16,paddingTop:12,paddingBottom:4,flexDirection:"row",justifyContent:"space-between",alignItems:"center"},title:{fontSize:22,fontWeight:"800",color:"#111827"},link:{color:BLUE,fontWeight:"700",fontSize:12},tabs:{maxHeight:50,paddingHorizontal:12},tab:{paddingHorizontal:15,paddingVertical:10,borderRadius:8,marginRight:6,backgroundColor:"#FFF",borderWidth:1,borderColor:"#CBD5E1"},tabActive:{backgroundColor:BLUE},tabText:{fontSize:12,color:"#52607A",fontWeight:"700"},tabTextActive:{color:"#FFF"},content:{padding:14,paddingBottom:36},card:{backgroundColor:"transparent",borderRadius:0,padding:0,paddingBottom:14,marginBottom:14,borderBottomWidth:1,borderColor:"#CBD5E1"},section:{fontSize:15,fontWeight:"800",color:"#111827",marginBottom:8},copy:{fontSize:12,color:"#344054",lineHeight:19,marginTop:6},muted:{fontSize:10,color:"#475569",marginTop:3},input:{width:"100%",minHeight:44,borderWidth:1,borderColor:"#CBD5E1",borderRadius:9,paddingHorizontal:12,paddingVertical:9,color:"#111827",marginTop:8,backgroundColor:"#FFFFFF"},searchField:{width:"100%",minHeight:46,flexDirection:"row",alignItems:"center",borderWidth:1,borderColor:"#CBD5E1",borderRadius:9,backgroundColor:"#FFF",paddingHorizontal:12,marginTop:8},searchInput:{flex:1,minWidth:0,minHeight:44,paddingHorizontal:0,paddingVertical:8,marginTop:0,borderWidth:0,backgroundColor:"transparent",color:"#111827"},searchClear:{width:32,minHeight:36,alignItems:"center",justifyContent:"center"},searchClearText:{fontSize:22,color:"#475569"},searchGroup:{fontSize:13,fontWeight:"800",color:"#111827",marginTop:16,marginBottom:4},searchResult:{paddingVertical:11,borderBottomWidth:1,borderBottomColor:"#CBD5E1"},row:{flexDirection:"row",gap:7,alignItems:"center",flexWrap:"wrap",marginTop:8},button:{backgroundColor:BLUE,minHeight:38,paddingHorizontal:12,borderRadius:9,alignItems:"center",justifyContent:"center"},buttonText:{color:"#FFF",fontSize:11,fontWeight:"700"},secondary:{backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#1877F2"},secondaryText:{color:BLUE},author:{marginBottom:8},authorName:{fontSize:13,fontWeight:"800",color:"#111827"},postImage:{width:"100%",height:230,borderRadius:9,marginTop:9},comment:{marginTop:9,padding:10,borderRadius:10,backgroundColor:"#F3F6FA"},reply:{marginLeft:16,backgroundColor:"#F7F8FA"},commentAuthor:{fontSize:11,fontWeight:"800",color:"#344054"},commentBox:{marginTop:10,padding:10,borderRadius:10,backgroundColor:"#F7F9FC"},error:{color:"#9A3412",backgroundColor:"#FFF7ED",padding:10,borderRadius:8,marginBottom:10,fontSize:12},person:{flexDirection:"row",alignItems:"center",gap:8,paddingVertical:12,borderBottomWidth:1,borderBottomColor:"#CBD5E1"},personChip:{padding:10,backgroundColor:"#FFF",borderRadius:8,marginRight:7},message:{maxWidth:"88%",padding:11,borderRadius:15,marginVertical:5},myMessage:{alignSelf:"flex-end",backgroundColor:BLUE},theirMessage:{alignSelf:"flex-start",backgroundColor:"#E4E6EB"},myMessageText:{color:"#FFF",fontSize:12},monetizationList:{borderTopWidth:1,borderBottomWidth:1,borderColor:"#CBD5E1",marginTop:12},monetizationRow:{paddingVertical:14,borderBottomWidth:1,borderBottomColor:"#CBD5E1"},monetizationRowLast:{borderBottomWidth:0},monetizationHeading:{flexDirection:"row",alignItems:"baseline",justifyContent:"space-between",gap:8,flexWrap:"wrap"},verifiedNameRow:{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap"},verifiedBadge:{width:18,height:18,borderRadius:9,backgroundColor:BLUE,alignItems:"center",justifyContent:"center"},verifiedBadgeText:{color:"#FFF",fontSize:12,fontWeight:"900",lineHeight:15},verifiedLabel:{color:"#475569",fontSize:11,fontWeight:"600",marginTop:2},friendButton:{minHeight:40,paddingHorizontal:16,borderRadius:22,borderWidth:1,borderColor:"#CBD5E1",backgroundColor:"#FFF",alignItems:"center",justifyContent:"center"},friendButtonText:{color:BLUE,fontSize:12,fontWeight:"700"},profilePage:{backgroundColor:"#FFF",borderRadius:13,overflow:"hidden",paddingBottom:14,marginTop:10},cover:{width:"100%",height:125},coverPlaceholder:{height:90,backgroundColor:"#EAF2FF"},profileRow:{flexDirection:"row",alignItems:"center",gap:10,padding:12},avatarLarge:{width:58,height:58,borderRadius:29,backgroundColor:"#EAF2FF",alignItems:"center",justifyContent:"center"},avatarText:{fontSize:18,color:BLUE,fontWeight:"800"}
+ root:{flex:1,backgroundColor:"#FFFFFF"},center:{flex:1,alignItems:"center",justifyContent:"center"},top:{paddingHorizontal:16,paddingTop:12,paddingBottom:4,flexDirection:"row",justifyContent:"space-between",alignItems:"center"},title:{fontSize:22,fontWeight:"800",color:"#111827"},link:{color:BLUE,fontWeight:"700",fontSize:12},tabs:{maxHeight:50,paddingHorizontal:12},tab:{paddingHorizontal:15,paddingVertical:10,borderRadius:8,marginRight:6,backgroundColor:"#FFF",borderWidth:1,borderColor:"#CBD5E1"},tabActive:{backgroundColor:BLUE},tabText:{fontSize:12,color:"#52607A",fontWeight:"700"},tabTextActive:{color:"#FFF"},content:{padding:14,paddingBottom:36},card:{backgroundColor:"transparent",borderRadius:0,padding:0,paddingBottom:14,marginBottom:14,borderBottomWidth:1,borderColor:"#CBD5E1"},section:{fontSize:15,fontWeight:"800",color:"#111827",marginBottom:8},copy:{fontSize:12,color:"#344054",lineHeight:19,marginTop:6},muted:{fontSize:10,color:"#475569",marginTop:3},input:{width:"100%",minHeight:44,borderWidth:1,borderColor:"#CBD5E1",borderRadius:9,paddingHorizontal:12,paddingVertical:9,color:"#111827",marginTop:8,backgroundColor:"#FFFFFF"},searchField:{width:"100%",minHeight:46,flexDirection:"row",alignItems:"center",borderWidth:1,borderColor:"#CBD5E1",borderRadius:9,backgroundColor:"#FFF",paddingHorizontal:12,marginTop:8},searchInput:{flex:1,minWidth:0,minHeight:44,paddingHorizontal:0,paddingVertical:8,marginTop:0,borderWidth:0,backgroundColor:"transparent",color:"#111827"},searchClear:{width:32,minHeight:36,alignItems:"center",justifyContent:"center"},searchClearText:{fontSize:22,color:"#475569"},searchGroup:{fontSize:13,fontWeight:"800",color:"#111827",marginTop:16,marginBottom:4},searchResult:{paddingVertical:11,borderBottomWidth:1,borderBottomColor:"#CBD5E1"},row:{flexDirection:"row",gap:7,alignItems:"center",flexWrap:"wrap",marginTop:8},button:{backgroundColor:BLUE,minHeight:38,paddingHorizontal:12,borderRadius:9,alignItems:"center",justifyContent:"center"},buttonText:{color:"#FFF",fontSize:11,fontWeight:"700"},secondary:{backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#1877F2"},secondaryText:{color:BLUE},author:{marginBottom:8},authorName:{fontSize:13,fontWeight:"800",color:"#111827"},postImage:{width:"100%",height:230,borderRadius:9,marginTop:9},videoFrame:{width:"100%",height:230,borderRadius:9,overflow:"hidden",marginTop:9,backgroundColor:"#0B1220"},nativeVideo:{width:"100%",height:"100%"},voicePlayer:{marginTop:8,padding:10,borderRadius:10,backgroundColor:"#F3F6FA",alignSelf:"flex-start",minWidth:150},comment:{marginTop:9,padding:10,borderRadius:10,backgroundColor:"#F3F6FA"},reply:{marginLeft:16,backgroundColor:"#F7F8FA"},commentAuthor:{fontSize:11,fontWeight:"800",color:"#344054"},commentBox:{marginTop:10,padding:10,borderRadius:10,backgroundColor:"#F7F9FC"},error:{color:"#9A3412",backgroundColor:"#FFF7ED",padding:10,borderRadius:8,marginBottom:10,fontSize:12},person:{flexDirection:"row",alignItems:"center",gap:8,paddingVertical:12,borderBottomWidth:1,borderBottomColor:"#CBD5E1"},personChip:{padding:10,backgroundColor:"#FFF",borderRadius:8,marginRight:7},message:{maxWidth:"88%",padding:11,borderRadius:15,marginVertical:5},myMessage:{alignSelf:"flex-end",backgroundColor:BLUE},theirMessage:{alignSelf:"flex-start",backgroundColor:"#E4E6EB"},myMessageText:{color:"#FFF",fontSize:12},monetizationList:{borderTopWidth:1,borderBottomWidth:1,borderColor:"#CBD5E1",marginTop:12},monetizationRow:{paddingVertical:14,borderBottomWidth:1,borderBottomColor:"#CBD5E1"},monetizationRowLast:{borderBottomWidth:0},monetizationHeading:{flexDirection:"row",alignItems:"baseline",justifyContent:"space-between",gap:8,flexWrap:"wrap"},verifiedNameRow:{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap"},verifiedBadge:{width:18,height:18,borderRadius:9,backgroundColor:BLUE,alignItems:"center",justifyContent:"center"},verifiedBadgeText:{color:"#FFF",fontSize:12,fontWeight:"900",lineHeight:15},verifiedLabel:{color:"#475569",fontSize:11,fontWeight:"600",marginTop:2},friendButton:{minHeight:40,paddingHorizontal:16,borderRadius:22,borderWidth:1,borderColor:"#CBD5E1",backgroundColor:"#FFF",alignItems:"center",justifyContent:"center"},friendButtonText:{color:BLUE,fontSize:12,fontWeight:"700"},profilePage:{backgroundColor:"#FFF",borderRadius:13,overflow:"hidden",paddingBottom:14,marginTop:10},cover:{width:"100%",height:125},coverPlaceholder:{height:90,backgroundColor:"#EAF2FF"},profileRow:{flexDirection:"row",alignItems:"center",gap:10,padding:12},avatarLarge:{width:58,height:58,borderRadius:29,backgroundColor:"#EAF2FF",alignItems:"center",justifyContent:"center"},avatarText:{fontSize:18,color:BLUE,fontWeight:"800"}
 });
