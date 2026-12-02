@@ -450,7 +450,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth }: { onOpenL
       <TouchableOpacity onPress={()=>{setSection("My profile");setProfilePage(null);setMenuOpen(false);}}><Text style={s.moreMenuText}>My Profile</Text></TouchableOpacity>
       <TouchableOpacity onPress={()=>{setMenuOpen(false);void load();}}><Text style={s.moreMenuText}>Refresh Social</Text></TouchableOpacity>
     </View>:null}
-    <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
       {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
       {profilePage ? <><TouchableOpacity onPress={() => setProfilePage(null)}><Text style={s.link}>‹ Back</Text></TouchableOpacity>{renderProfile(profilePage)}</> : section === "My profile" ? renderProfile(userId) : null}
       {section === "Feed" && !profilePage ? <>
@@ -591,7 +591,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth }: { onOpenL
       </> : null}
       {section === "Messages" && !profilePage ? <>
         <Text style={s.section}>Private messages</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{maxHeight:58}}>
+        <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} style={{maxHeight:58}}>
           {[...new Set(messages.flatMap(m => [m.sender_id,m.recipient_id]).filter(id => id !== userId))].map(id => <TouchableOpacity key={id} onPress={() => void openConversation(id)} style={[s.personChip,selectedPerson===id&&s.tabActive]}><Text style={[s.tabText,selectedPerson===id&&s.tabTextActive]}>{name(id)}</Text></TouchableOpacity>)}
           {people.filter(p => acceptedIds.has(p.id) && !messages.some(m => m.sender_id===p.id||m.recipient_id===p.id)).map(p => <TouchableOpacity key={p.id} onPress={() => void openConversation(p.id)} style={s.personChip}><Text style={s.tabText}>{name(p.id)}</Text></TouchableOpacity>)}
         </ScrollView>
