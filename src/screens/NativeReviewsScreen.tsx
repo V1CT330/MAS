@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   replyStatus: { fontSize: 11, fontWeight: "700" },
   replied: { color: "#1765CC" },
   pending: { color: "#9A6700" },
-  openButton: { minHeight: 36, justifyContent: "center", paddingHorizontal: 8 },
+  openButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
   openText: { color: "#1765CC", fontSize: 11, fontWeight: "700" },
   error: { backgroundColor: "#FFF7ED", borderColor: "#FED7AA", borderWidth: 1, borderRadius: 10, padding: 12 },
   errorText: { color: "#9A3412", fontSize: 12, lineHeight: 18 },
