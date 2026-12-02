@@ -340,6 +340,7 @@ const styles = StyleSheet.create({
   menuGlyph: { color: "#111827", fontSize: 20 },
   consoleTitle: { fontSize: 17, fontWeight: "800", color: "#111827" },
   notificationGlyph: { color: ACCENT, fontSize: 24, paddingHorizontal: 8 },
+  nativeScreen: { flex: 1, minHeight: 0, marginHorizontal: -16 },
   content: { paddingBottom: 30 },
   heroCard: { backgroundColor: "#FFF", borderWidth: 1, borderColor: "#E7EBF3", borderRadius: 16, padding: 16, marginBottom: 12 },
   eyebrow: { fontSize: 10, fontWeight: "800", letterSpacing: 1.1, color: ACCENT, marginBottom: 7 },
