@@ -26,8 +26,8 @@ const BUCKET = "social-media";
 async function resolveSocialListingIcon(value: string | null | undefined): Promise<string | null> {
   const raw = value?.trim();
   if (!raw) return null;
-  if (/^https?:\\/\\//i.test(raw)) return raw;
-  const objectPath = raw.replace(/^\\/+/, "").replace(/^app-assets\\//i, "");
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const objectPath = raw.replace(/^\/+/, "").replace(/^app-assets\//i, "");
   const { data, error } = await supabase.storage.from("app-assets").createSignedUrl(objectPath, 24 * 60 * 60);
   if (error || !data?.signedUrl) {
     console.warn("MAS Social listing icon could not be resolved.", { value: raw, error });
