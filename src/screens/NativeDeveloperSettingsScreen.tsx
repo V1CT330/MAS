@@ -368,7 +368,7 @@ const s = StyleSheet.create({
   input: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 8, paddingHorizontal: 11, marginTop: 6, color: "#111827", backgroundColor: "#FFF" },
   bio: { minHeight: 96, paddingTop: 10 },
   helper: { color: "#475569", fontSize: 11, marginTop: 5 },
-  button: { minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  button: { alignSelf: "flex-start", marginTop: 12, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   buttonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
   secondary: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#1877F2" },
   secondaryText: { color: "#1A73E8" },
