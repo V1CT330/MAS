@@ -164,6 +164,6 @@ const styles = StyleSheet.create({
   openContent: { flexDirection: "row", alignItems: "center", gap: 4 },
   error: { backgroundColor: "#FFF7ED", borderColor: "#FED7AA", borderWidth: 1, borderRadius: 10, padding: 12 },
   errorText: { color: "#9A3412", fontSize: 12, lineHeight: 18 },
-  action: { backgroundColor: "#1877F2", borderRadius: 8, minHeight: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: 14, marginTop: 10 },
-  actionText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+  action: { minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  actionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
 });
