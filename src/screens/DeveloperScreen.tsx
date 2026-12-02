@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import NativePublishingScreen from "./NativePublishingScreen";
 import NativeListingDetailScreen from "./NativeListingDetailScreen";
@@ -32,19 +33,19 @@ const isIncompleteDraft = (product: Product) => {
     || (website && !/^https?:\/\/.+\..+/.test(product.website_url ?? ""));
 };
 const LINKS = [
-  { title: "Publishing", path: "/upload", description: "Create drafts and submit products for review." },
-  { title: "Developer Pro", path: "/console/subscription", description: "View plan status and use secure PayChangu checkout." },
-  { title: "Verification", path: "/console/verification", description: "Continue the existing identity verification process." },
-  { title: "Analytics", path: "/console/analytics", description: "Open the existing developer analytics workflow." },
-  { title: "Reviews", path: "/console/reviews", description: "Read product ratings and open listings to reply to customers." },
-  { title: "Account settings", path: "/console/settings", description: "Manage your developer profile, security and store presence." },
-  { title: "Store presence", path: "/console/store", description: "Edit your public developer profile and store presence in the native app." },
-  { title: "Resources & support", path: "/console/resources", description: "Open MAS developer guides and support resources." },
-  { title: "Developer notifications", path: "/console/notifications", description: "Review publishing, verification and account alerts." },
-  { title: "Team management", path: "/console/manage", description: "Invite collaborators, manage workspace roles and review activity natively." },
-  { title: "Wallet & earnings", path: "/console/wallet", description: "View ledger readiness and verified earnings information." },
-  { title: "Beta testing", path: "/console/testing", description: "Review invited testers and testing channels." },
-  { title: "Quality review", path: "/console/quality", description: "Review publishing quality guidance and listing requirements." },
+  { title: "Publishing", path: "/upload", description: "Create drafts and submit products for review.", icon: "cloud-upload-outline" },
+  { title: "Developer Pro", path: "/console/subscription", description: "View plan status and use secure PayChangu checkout.", icon: "rocket-outline" },
+  { title: "Verification", path: "/console/verification", description: "Continue the existing identity verification process.", icon: "shield-checkmark-outline" },
+  { title: "Analytics", path: "/console/analytics", description: "Open the existing developer analytics workflow.", icon: "analytics-outline" },
+  { title: "Reviews", path: "/console/reviews", description: "Read product ratings and open listings to reply to customers.", icon: "chatbox-ellipses-outline" },
+  { title: "Account settings", path: "/console/settings", description: "Manage your developer profile, security and store presence.", icon: "settings-outline" },
+  { title: "Store presence", path: "/console/store", description: "Edit your public developer profile and store presence in the native app.", icon: "storefront-outline" },
+  { title: "Resources & support", path: "/console/resources", description: "Open MAS developer guides and support resources.", icon: "help-circle-outline" },
+  { title: "Developer notifications", path: "/console/notifications", description: "Review publishing, verification and account alerts.", icon: "notifications-outline" },
+  { title: "Team management", path: "/console/manage", description: "Invite collaborators, manage workspace roles and review activity natively.", icon: "people-outline" },
+  { title: "Wallet & earnings", path: "/console/wallet", description: "View ledger readiness and verified earnings information.", icon: "wallet-outline" },
+  { title: "Beta testing", path: "/console/testing", description: "Review invited testers and testing channels.", icon: "flask-outline" },
+  { title: "Quality review", path: "/console/quality", description: "Review publishing quality guidance and listing requirements.", icon: "clipboard-outline" },
 ];
 
 export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
@@ -258,7 +259,9 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.drawerItems}>
               {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => openTool(item.path)} style={styles.drawerItem}>
-                <View style={styles.drawerItemCopy}><Text style={styles.drawerItemTitle}>{item.title}</Text><Text style={styles.drawerItemDescription}>{item.description}</Text></View><Text style={styles.chevron}>›</Text>
+                <View style={styles.drawerItemIcon}><Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>["name"]} size={21} color="#1765CC" /></View>
+                <View style={styles.drawerItemCopy}><Text style={styles.drawerItemTitle}>{item.title}</Text><Text style={styles.drawerItemDescription}>{item.description}</Text></View>
+                <Ionicons name="chevron-forward" size={18} color="#64748B" />
               </TouchableOpacity>)}
               <TouchableOpacity accessibilityRole="button" disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.drawerStoreButton}><Text style={styles.drawerStoreText}>{switchingMode ? "Switching…" : "Switch to User Mode"}</Text></TouchableOpacity>
             </ScrollView>
@@ -471,7 +474,8 @@ const styles = StyleSheet.create({
   drawerClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   drawerCloseText: { color: "#475569", fontSize: 30, lineHeight: 34 },
   drawerItems: { paddingBottom: 24 },
-  drawerItem: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
+  drawerItem: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
+  drawerItemIcon: { width: 34, height: 34, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "#EAF2FF", flexShrink: 0 },
   drawerItemCopy: { flex: 1, minWidth: 0 },
   drawerItemTitle: { color: "#27364A", fontSize: 14, fontWeight: "700" },
   drawerItemDescription: { color: "#475569", fontSize: 11, lineHeight: 16, marginTop: 3 },
