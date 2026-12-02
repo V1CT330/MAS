@@ -309,7 +309,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <TextInput
           accessibilityLabel="Search apps and websites"
           value={search}
@@ -323,7 +323,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
         <View style={styles.kindTabs}>
           {kinds.map((item) => <TouchableOpacity key={item.value} accessibilityRole="tab" accessibilityState={{ selected: kind === item.value }} onPress={() => setKind(item.value)} style={[styles.kindTab, kind === item.value && styles.kindTabActive]}><Text style={[styles.kindTabText, kind === item.value && styles.kindTabTextActive]}>{item.label}</Text></TouchableOpacity>)}
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
           {["All", ...CATEGORIES].map((item) => <TouchableOpacity key={item} onPress={() => setCategory(item)} style={[styles.chip, category === item && styles.chipActive]}><Text style={[styles.chipText, category === item && styles.chipTextActive]}>{item}</Text></TouchableOpacity>)}
         </ScrollView>
         {loading ? <ActivityIndicator style={styles.loading} color={ACCENT} /> : null}
@@ -370,7 +370,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
               <Text style={styles.meta}>{item.kind === "website" ? "Website" : item.kind === "ai_agent" ? "AI agent" : item.kind === "extension" ? "Browser extension" : "App"} · {item.category} · {Number(item.downloads ?? 0).toLocaleString()} {item.kind === "website" ? "visits" : "installs"}</Text>
             </View>
           </TouchableOpacity>
-          {!!item.screenshotDisplayUrls?.some(Boolean) ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.previewRow}>
+          {!!item.screenshotDisplayUrls?.some(Boolean) ? <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.previewRow}>
             {item.screenshotDisplayUrls.slice(0, 8).map((url, index) => url ? <TouchableOpacity key={`${item.id}-preview-${index}`} accessibilityRole="button" accessibilityLabel={`View ${item.name} screenshot ${index + 1}`} onPress={() => setSelected(item)} style={[styles.previewFrame, item.kind === "website" && styles.websitePreviewFrame]}>
               <PreviewImage uri={url} style={[styles.previewImage, item.kind === "website" && styles.websitePreviewImage]} resizeMode="contain" />
             </TouchableOpacity> : null)}
@@ -380,11 +380,11 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
       </ScrollView>
       <Modal visible={Boolean(selected)} animationType="slide" onRequestClose={() => setSelected(null)}>
         {selected ? <View style={styles.modalRoot}>
-          <ScrollView contentContainerStyle={styles.modalContent}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalContent}>
             <TouchableOpacity onPress={() => setSelected(null)} accessibilityLabel="Close product details" style={styles.close}><Text style={styles.closeText}>×</Text></TouchableOpacity>
             <View style={styles.detailHeader}>{selected.iconDisplayUrl ? <PreviewImage uri={selected.iconDisplayUrl} style={styles.detailIcon} /> : <View style={[styles.detailIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{selected.name.slice(0, 1).toUpperCase()}</Text></View>}<View style={styles.cardText}><Text style={styles.heading}>{selected.name}</Text><Text style={styles.body}>{selected.developer?.developer_name || selected.developer?.display_name || "MAS developer"}</Text><Text style={styles.meta}>{selected.kind} · {selected.category} · ★ {Number(selected.rating_avg ?? 0).toFixed(1)} ({selected.rating_count ?? 0})</Text></View></View>
             {selected.description ? <View style={styles.detailSection}><Text style={styles.title}>About</Text><Text style={styles.body}>{selected.description}</Text></View> : null}
-            {selected.screenshotDisplayUrls?.some(Boolean) ? <><Text style={styles.sectionTitle}>Screenshots</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.detailPreviewRow}>{selected.screenshotDisplayUrls.map((url, index) => url ? <View key={`${selected.id}-${index}`} style={[styles.screenshotFrame, selected.kind === "website" && styles.websiteScreenshotFrame]}><PreviewImage uri={url} style={styles.screenshot} resizeMode="contain" /></View> : null)}</ScrollView></> : null}
+            {selected.screenshotDisplayUrls?.some(Boolean) ? <><Text style={styles.sectionTitle}>Screenshots</Text><ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.detailPreviewRow}>{selected.screenshotDisplayUrls.map((url, index) => url ? <View key={`${selected.id}-${index}`} style={[styles.screenshotFrame, selected.kind === "website" && styles.websiteScreenshotFrame]}><PreviewImage uri={url} style={styles.screenshot} resizeMode="contain" /></View> : null)}</ScrollView></> : null}
             {notice ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
             <TouchableOpacity disabled={busy} style={styles.primaryButton} onPress={() => void perform(() => runInstall(selected))}><Text style={styles.primaryText}>{busy ? "Please wait…" : selected.kind === "website" ? "Open website" : selected.kind === "ai_agent" ? "Download AI agent" : selected.kind === "extension" ? "Download extension" : "Download app"}</Text></TouchableOpacity>
             <TouchableOpacity disabled={busy} style={styles.secondaryButton} onPress={() => void perform(() => toggleSaved(selected))}><Text style={styles.secondaryText}>Save / remove from library</Text></TouchableOpacity>
@@ -401,7 +401,7 @@ function DiscoveryShelf({ title, subtitle, items, onSelect }: { title: string; s
   return <View style={styles.shelf}>
     <Text style={styles.shelfTitle}>{title}</Text>
     <Text style={styles.shelfSubtitle}>{subtitle}</Text>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelfRow}>
+    <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelfRow}>
       {items.map((item) => <TouchableOpacity key={item.id} accessibilityRole="button" onPress={() => onSelect(item)} style={styles.shelfTile}>
         {item.iconDisplayUrl ? <PreviewImage uri={item.iconDisplayUrl} style={styles.shelfIcon} /> : <View style={[styles.shelfIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
         <Text numberOfLines={1} style={styles.shelfName}>{item.name}</Text>
