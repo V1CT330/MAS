@@ -116,12 +116,12 @@ export default function NativeTeamScreen({ onBack, onUpgrade }: Props) {
     }
   };
 
-  const updateMember = async (id: string, patch: { role?: string; status?: string }) => {
+  const updateMember = async (id: string, role: string) => {
     setBusy(true);
     try {
-      const { error: updateError } = await supabase.from("team_members").update(patch).eq("id", id);
+      const { error: updateError } = await supabase.from("team_members").update({ role }).eq("id", id);
       if (updateError) throw updateError;
-      await recordActivity(patch.role ? `Changed team member role to ${patch.role}` : "Activated team member");
+      await recordActivity(`Changed team member role to ${role}`);
       await load();
     } catch (e) {
       Alert.alert("Update failed", e instanceof Error ? e.message : "Could not update member.");
@@ -165,9 +165,8 @@ export default function NativeTeamScreen({ onBack, onUpgrade }: Props) {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Members <Text style={styles.count}>{members.length}</Text></Text>
           {!members.length ? <Text style={styles.muted}>No team members yet.</Text> : members.map(member => <View key={member.id} style={styles.member}>
-            <View style={styles.memberInfo}><Text style={styles.memberEmail}>{member.email}</Text><Text style={styles.mutedSmall}>Added {new Date(member.created_at).toLocaleDateString()} · {member.status}</Text></View>
-            <View style={styles.roleRow}>{ROLES.map(item => <TouchableOpacity key={item.value} onPress={() => void updateMember(member.id, { role: item.value })} style={[styles.smallRole, member.role === item.value && styles.roleSelected]}><Text style={[styles.smallRoleText, member.role === item.value && styles.roleTextSelected]}>{item.label}</Text></TouchableOpacity>)}</View>
-            {member.status !== "active" ? <TouchableOpacity disabled={busy} onPress={() => void updateMember(member.id, { status: "active" })} style={styles.textAction}><Text style={styles.actionText}>Activate</Text></TouchableOpacity> : null}
+            <View style={styles.memberInfo}><Text style={styles.memberEmail}>{member.email}</Text><Text style={styles.mutedSmall}>Added {new Date(member.created_at).toLocaleDateString()} · {member.status === "invited" ? "Awaiting email acceptance" : member.status === "active" ? "Active" : member.status}</Text></View>
+            <View style={styles.roleRow}>{ROLES.map(item => <TouchableOpacity key={item.value} onPress={() => void updateMember(member.id, item.value)} style={[styles.smallRole, member.role === item.value && styles.roleSelected]}><Text style={[styles.smallRoleText, member.role === item.value && styles.roleTextSelected]}>{item.label}</Text></TouchableOpacity>)}</View>
             <TouchableOpacity disabled={busy} onPress={() => removeMember(member)} style={styles.remove}><Text style={styles.removeText}>Remove member</Text></TouchableOpacity>
           </View>)}
         </View>

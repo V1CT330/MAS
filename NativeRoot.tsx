@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Image, Linking, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import StoreScreen from "./src/screens/StoreScreen";
 import LibraryScreen from "./src/screens/LibraryScreen";
@@ -18,9 +18,27 @@ export default function NativeRoot() {
   const [pendingListingSlug, setPendingListingSlug] = useState<string | null>(null);
   const [authErrorMessage, setAuthErrorMessage] = useState<string | null>(null);
   const [hasSession, setHasSession] = useState(false);
+  const invitationCheckUserId = useRef<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
+    const attemptInvitationAcceptance = async (session: { user: { id: string } } | null) => {
+      const sessionUserId = session?.user.id ?? null;
+      if (!sessionUserId) {
+        invitationCheckUserId.current = null;
+        return;
+      }
+      if (invitationCheckUserId.current === sessionUserId) return;
+
+      invitationCheckUserId.current = sessionUserId;
+      try {
+        const { error } = await supabase.rpc("accept_team_invitation");
+        if (error) throw error;
+      } catch (error) {
+        if (invitationCheckUserId.current === sessionUserId) invitationCheckUserId.current = null;
+        console.warn("MAS workspace invitation acceptance check failed", error);
+      }
+    };
     const refreshUser = async () => {
       try {
         // Read the persisted native session first. getUser() requires a network
@@ -30,6 +48,7 @@ export default function NativeRoot() {
         if (mounted) {
           setHasSession(Boolean(data.session));
           setAuthErrorMessage(null);
+          void attemptInvitationAcceptance(data.session);
         }
       } catch (error) {
         if (mounted) {
@@ -42,6 +61,14 @@ export default function NativeRoot() {
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       setHasSession(Boolean(session));
       setAuthErrorMessage(null);
+      if (!session) {
+        invitationCheckUserId.current = null;
+      } else {
+        // Defer Supabase RPC work until the auth callback has released its lock.
+        setTimeout(() => {
+          if (mounted) void attemptInvitationAcceptance(session);
+        }, 0);
+      }
     });
 
     const handledCallbacks = new Set<string>();
