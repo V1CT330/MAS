@@ -21,6 +21,7 @@ import NativePublishingScreen from "./src/screens/NativePublishingScreen";
 import NativeListingDetailScreen from "./src/screens/NativeListingDetailScreen";
 import StoreScreen from "./src/screens/StoreScreen";
 import SocialScreen from "./src/screens/SocialScreen";
+import DeveloperScreen from "./src/screens/DeveloperScreen";
 
 const MAS_API_ORIGIN = "https://malawian-app-store.vercel.app";
 const ACCENT = "#1877F2";
@@ -291,7 +292,7 @@ export default function App() {
   };
 
   const renderContent = () => {
-    if (mode === "developer") return renderDeveloperContent();
+    if (mode === "developer") return <DeveloperScreen onExit={() => setMode("user")} />;
     if (mode === "social") return <SocialScreen onRequireAuth={() => void signIn()} onOpenListing={(slug) => {
       setInitialListingSlug(slug);
       setMode("user");
@@ -311,13 +312,13 @@ export default function App() {
       <StatusBar style="dark" />
       <NativeStatusBar barStyle="dark-content" backgroundColor="#F6F7FB" />
       <View style={styles.container}>
-        <View style={styles.topBar}><View><Text style={styles.overline}>Malawian App Store</Text><Text style={styles.title}>{mode === "developer" ? "Developer console" : mode === "social" ? "Social" : "MAS storefront"}</Text></View><Text style={styles.liveBadge}>{isSupabaseConfigured ? "Live" : "Preview"}</Text></View>
-        <View style={styles.modeRow}>{(["user", "developer", "social"] as Mode[]).map((item) => <TouchableOpacity key={item} style={[styles.modeButton, mode === item && styles.modeButtonActive]} onPress={() => { setMode(item); setSidebarOpen(false); }}><Text style={[styles.modeButtonText, mode === item && styles.modeButtonTextActive]}>{item === "user" ? "User" : item === "developer" ? "Developer" : "Social"}</Text></TouchableOpacity>)}</View>
-        {mode === "developer" ? <View style={styles.consoleHeader}><TouchableOpacity onPress={() => setSidebarOpen(true)} style={styles.menuButton}><Text style={styles.menuGlyph}>☰</Text></TouchableOpacity><View style={styles.flexOne}><Text style={styles.consoleTitle}>{title}</Text><Text style={styles.muted}>{profile?.developer_name || profile?.display_name || userEmail || "Developer account"} · KYC {kycStatus}</Text></View><Text style={styles.notificationGlyph}>♧</Text></View> : null}
-        {mode === "developer" ? <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>{renderContent()}<View style={styles.statusBanner}><Text style={styles.statusText}>{notice}</Text></View></ScrollView> : <View style={styles.nativeScreen}>{renderContent()}</View>}
-        <Modal visible={sidebarOpen} transparent animationType="slide" onRequestClose={() => setSidebarOpen(false)}>
-          <View style={styles.drawerRoot}><View style={styles.drawerPanel}><View style={styles.drawerHeader}><Text style={styles.drawerBrand}>Developer · MAS</Text><TouchableOpacity accessibilityLabel="Close developer menu" onPress={() => setSidebarOpen(false)}><Text style={styles.closeGlyph}>×</Text></TouchableOpacity></View><ScrollView contentContainerStyle={styles.drawerLinks}>{CONSOLE_ROUTES.map((route) => <TouchableOpacity key={route.path} style={[styles.drawerItem, activeRoute === route.path && styles.drawerItemActive]} onPress={() => openRoute(route)}><Text style={styles.drawerIcon}>{route.icon}</Text><Text style={[styles.drawerLabel, activeRoute === route.path && styles.drawerLabelActive]}>{route.label}</Text></TouchableOpacity>)}<View style={styles.drawerSeparator} /><TouchableOpacity style={styles.drawerItem} onPress={() => openRoute({ label: "Help and resources", path: "/console/resources", icon: "?" })}><Text style={styles.drawerIcon}>?</Text><Text style={styles.drawerLabel}>Help and resources</Text></TouchableOpacity>{isAdmin ? <TouchableOpacity style={styles.drawerItem} onPress={() => openRoute({ label: "Administration dashboard", path: "/admin", icon: "盾" })}><Text style={styles.drawerIcon}>盾</Text><Text style={styles.drawerLabel}>Administration dashboard</Text></TouchableOpacity> : null}<TouchableOpacity style={styles.drawerItem} onPress={() => { setSidebarOpen(false); setMode("user"); }}><Text style={styles.drawerIcon}>←</Text><Text style={styles.drawerLabel}>Switch to user mode</Text></TouchableOpacity></ScrollView><Text style={styles.drawerFootnote}>AI assistant intentionally omitted from the APK.</Text></View><TouchableOpacity style={styles.drawerScrim} onPress={() => setSidebarOpen(false)} /></View>
-        </Modal>
+        {mode === "developer" ? <DeveloperScreen onExit={() => setMode("user")} /> : <>
+          <View style={styles.topBar}><View><Text style={styles.overline}>Malawian App Store</Text><Text style={styles.title}>{mode === "social" ? "Social" : "MAS storefront"}</Text></View><Text style={styles.liveBadge}>{isSupabaseConfigured ? "Live" : "Preview"}</Text></View>
+          <View style={styles.modeRow}>{(["user", "developer", "social"] as Mode[]).filter((item) => item !== "developer").map((item) => <TouchableOpacity key={item} style={[styles.modeButton, mode === item && styles.modeButtonActive]} onPress={() => setMode(item)}><Text style={[styles.modeButtonText, mode === item && styles.modeButtonTextActive]}>{item === "user" ? "App Store" : "Social"}</Text></TouchableOpacity>)}
+            <TouchableOpacity style={styles.modeButton} onPress={() => setMode("developer")}><Text style={styles.modeButtonText}>Developer Mode</Text></TouchableOpacity>
+          </View>
+          <View style={styles.nativeScreen}>{renderContent()}</View>
+        </>}
       </View>
     </SafeAreaView>
   );
