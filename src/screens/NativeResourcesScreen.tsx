@@ -298,7 +298,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 onPress={() => void castVote(request.id)}
                 style={[styles.voteButton, (voted || Boolean(votingId) || Boolean(voteError)) && styles.voteButtonDisabled]}
               >
-                <View style={styles.voteContent}>{voting ? <ActivityIndicator size="small" color="#1A73E8" /> : voted ? <Ionicons name="checkmark-circle" size={15} color="#1765CC" /> : <Ionicons name="thumb-up-outline" size={15} color="#53657D" />}<Text style={[styles.voteText, voted && styles.voteTextActive]}>{voted ? "Voted" : request.vote_count}</Text></View>
+                <View style={styles.voteContent}>{voting ? <ActivityIndicator size="small" color="#1A73E8" /> : voted ? <Ionicons name="checkmark-circle" size={15} color="#1765CC" /> : <Ionicons name="thumbs-up-outline" size={15} color="#53657D" />}<Text style={[styles.voteText, voted && styles.voteTextActive]}>{voted ? "Voted" : request.vote_count}</Text></View>
               </TouchableOpacity>
               <View style={styles.requestCopy}>
                 <Text style={styles.requestTitle}>{request.title}</Text>
