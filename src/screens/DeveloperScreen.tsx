@@ -282,7 +282,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   if (activeWorkflow === "verification") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeVerificationScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "subscription") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSubscriptionScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "settings") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperSettingsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity onPress={() => setActiveWorkflow("dashboard")} style={{padding:14}}><Text style={{color:"#1A73E8",fontWeight:"700"}}>‹ Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
+  if (activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("dashboard")} style={styles.workflowBack}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.workflowBackText}>Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
   if (activeWorkflow === "resources") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeResourcesScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "team") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTeamScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onUpgrade={() => setActiveWorkflow("subscription")} /></View></View>;
   if (activeWorkflow === "wallet") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeWalletScreen onBack={() => setActiveWorkflow("dashboard")} onOpenSubscription={() => setActiveWorkflow("subscription")} /></View></View>;
@@ -454,7 +454,7 @@ function Button({ title, onPress }: { title: string; onPress: () => void }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#F3F6FC" },
   childScreen: { flex: 1, backgroundColor: "#FFFFFF" },
-  childContent: { flex: 1, minHeight: 0 },
+  childContent: { flex: 1, minHeight: 0 },\n  workflowBack: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 14 },\n  workflowBackText: { color: "#1A73E8", fontWeight: "700" },
   shellHeader: { minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 9, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
   shellHeaderCopy: { flex: 1, minWidth: 0 },
   shellEyebrow: { color: "#475569", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
