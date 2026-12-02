@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Image, Linking, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import StoreScreen from "./src/screens/StoreScreen";
 import LibraryScreen from "./src/screens/LibraryScreen";
 import NotificationsScreen from "./src/screens/NotificationsScreen";
@@ -155,23 +156,10 @@ const styles = StyleSheet.create({
 
 function BottomTabIcon({ tab, active }: { tab: StoreTab; active: boolean }) {
   const color = active ? "#1877F2" : "#64748B";
-  if (tab === "apps") return <View style={iconStyles.grid}>{[0, 1, 2, 3].map((n) => <View key={n} style={[iconStyles.gridCell, { backgroundColor: color }]} />)}</View>;
-  if (tab === "library") return <View style={[iconStyles.book, { borderColor: color }]}><View style={[iconStyles.bookLine, { backgroundColor: color }]} /><View style={[iconStyles.bookLineShort, { backgroundColor: color }]} /></View>;
-  if (tab === "alerts") return <View style={iconStyles.bellWrap}><View style={[iconStyles.bell, { backgroundColor: color }]} /><View style={[iconStyles.bellBase, { backgroundColor: color }]} /><View style={[iconStyles.bellDot, { backgroundColor: color }]} /></View>;
-  return <View style={iconStyles.userWrap}><View style={[iconStyles.userHead, { backgroundColor: color }]} /><View style={[iconStyles.userBody, { backgroundColor: color }]} /></View>;
+  const iconName =
+    tab === "apps" ? "game-controller-outline" :
+    tab === "library" ? "grid-outline" :
+    tab === "alerts" ? "notifications-outline" :
+    "person-outline";
+  return <Ionicons name={iconName} size={21} color={color} />;
 }
-
-const iconStyles = StyleSheet.create({
-  grid: { width: 18, height: 18, flexDirection: "row", flexWrap: "wrap", gap: 3, alignContent: "center", justifyContent: "center" },
-  gridCell: { width: 6.5, height: 6.5, borderRadius: 2 },
-  book: { width: 15, height: 17, borderWidth: 2, borderRadius: 3, justifyContent: "center", alignItems: "center", gap: 3 },
-  bookLine: { width: 8, height: 2, borderRadius: 1 },
-  bookLineShort: { width: 6, height: 2, borderRadius: 1 },
-  bellWrap: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
-  bell: { width: 13, height: 13, borderTopLeftRadius: 7, borderTopRightRadius: 7, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 },
-  bellBase: { width: 17, height: 2, borderRadius: 1, marginTop: 1 },
-  bellDot: { width: 3, height: 3, borderRadius: 2, position: "absolute", top: 1 },
-  userWrap: { width: 20, height: 20, alignItems: "center", justifyContent: "center", gap: 2 },
-  userHead: { width: 7, height: 7, borderRadius: 4 },
-  userBody: { width: 15, height: 8, borderTopLeftRadius: 9, borderTopRightRadius: 9 },
-});
