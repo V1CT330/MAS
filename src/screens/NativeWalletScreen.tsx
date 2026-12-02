@@ -1,4 +1,5 @@
 import React from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 type Props = { onBack: () => void; onOpenSubscription: () => void };
@@ -7,7 +8,7 @@ export default function NativeWalletScreen({ onBack, onOpenSubscription }: Props
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Text style={styles.backText}>‹  Developer dashboard</Text>
+        <Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text>
       </TouchableOpacity>
       <View style={styles.intro}>
         <Text style={styles.eyebrow}>WALLET STATUS · SETUP PENDING</Text>
@@ -23,7 +24,7 @@ export default function NativeWalletScreen({ onBack, onOpenSubscription }: Props
       <View style={styles.infoRow}>
         <Text style={styles.infoTitle}>Payments</Text>
         <Text style={styles.body}>Developer Pro checkout is supported. Marketplace purchases and Social creator payments still need their own verified transaction flows.</Text>
-        <TouchableOpacity onPress={onOpenSubscription}><Text style={styles.link}>View Developer Pro</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={onOpenSubscription} style={styles.subscriptionLink}><Text style={styles.link}>View Developer Pro</Text><Ionicons name="chevron-forward" size={17} color="#1A73E8" /></TouchableOpacity>
       </View>
       <View style={styles.infoRow}>
         <Text style={styles.infoTitle}>Payout protection</Text>
