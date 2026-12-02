@@ -315,7 +315,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
         <Text style={styles.subtitle}>Product performance from your MAS developer account.</Text>
       </View>
       {!loading && !error && pro ? <TouchableOpacity onPress={() => void exportCsv()} disabled={exporting || productRows.length === 0} style={[styles.exportButton, (exporting || productRows.length === 0) && styles.disabled]}>
-        <Text style={styles.exportText}>{exporting ? "Preparing…" : "Export CSV"}</Text>
+        <Ionicons name="download-outline" size={16} color="#1A73E8" /><Text style={styles.exportText}>{exporting ? "Preparing…" : "Export CSV"}</Text>
       </TouchableOpacity> : null}
     </View>
     {loading ? <ActivityIndicator color="#1A73E8" style={{ marginTop: 28 }} /> : null}
@@ -414,7 +414,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
         <Text style={styles.footnote}>Only recorded events are included. Unique users, retention, revenue, search attribution and crash rates are not estimated.</Text>
       </View>
     </> : null}
-    <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Text style={styles.refreshText}>Refresh analytics</Text></TouchableOpacity>
+    <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Ionicons name="refresh-outline" size={16} color="#1A73E8" /><Text style={styles.refreshText}>Refresh analytics</Text></TouchableOpacity>
   </ScrollView>;
 }
 
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   backText: { color: "#1A73E8", fontSize: 13, fontWeight: "600" },
   headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginTop: 12 },
   headerCopy: { flex: 1, minWidth: 0 },
-  exportButton: { minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: "#E2E8F0", alignItems: "center", justifyContent: "center", marginTop: 2 },
+  exportButton: { flexDirection: "row", gap: 6, minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: "#E2E8F0", alignItems: "center", justifyContent: "center", marginTop: 2 },
   exportText: { color: "#1A73E8", fontSize: 11, fontWeight: "700" },
   kicker: { color: "#1A73E8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
   heading: { color: "#202124", fontSize: 25, fontWeight: "700", marginTop: 4 },
@@ -488,6 +488,6 @@ const styles = StyleSheet.create({
   footnote: { color: "#475569", fontSize: 10, lineHeight: 16, marginTop: 9 },
   primary: { minHeight: 44, backgroundColor: "#1A73E8", alignItems: "center", justifyContent: "center", marginTop: 16, paddingHorizontal: 16 },
   primaryText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
-  refresh: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 6 },
+  refresh: { minHeight: 44, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 6 },
   refreshText: { color: "#1A73E8", fontSize: 12, fontWeight: "700" },
 });
