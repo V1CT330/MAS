@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, minWidth: 0, padding: 0, color: "#202124", fontSize: 14, backgroundColor: "transparent" },
   socialHeader: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
   socialTitle: { color: "#172B4D", fontSize: 18, fontWeight: "800" },
-  socialBack: { minHeight: 38, justifyContent: "center", paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: "#1877F2", backgroundColor: "#FFFFFF" },
+  socialBack: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: "#1877F2", backgroundColor: "#FFFFFF" },
   socialBackText: { color: "#1765CC", fontSize: 12, fontWeight: "700" },
   tabsFrame: { width: "100%", maxWidth: 1024, alignSelf: "center", flexDirection: "row" },
   body: { flex: 1, width: "100%" },
