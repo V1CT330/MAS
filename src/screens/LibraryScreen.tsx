@@ -90,7 +90,7 @@ export default function LibraryScreen() {
     setBusyId(null);
   };
 
-  return <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+  return <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
     <Text style={styles.heading}>My library</Text>
     <Text style={styles.subtitle}>Manage installed apps, saved listings and your download history.</Text>
     <View style={styles.tabs}>{(["installed", "saved", "history"] as Tab[]).map((value) => <TouchableOpacity key={value} onPress={() => setTab(value)} style={[styles.tab, tab === value && styles.tabActive]}><Text style={[styles.tabText, tab === value && styles.tabTextActive]}>{value === "installed" ? "Installed" : value === "saved" ? "Saved" : "History"}</Text></TouchableOpacity>)}</View>
