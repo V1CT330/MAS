@@ -9,6 +9,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -309,6 +310,16 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <TextInput
+          accessibilityLabel="Search apps and websites"
+          value={search}
+          onChangeText={onSearchChange}
+          placeholder="Search apps, websites and developers"
+          placeholderTextColor="#64748B"
+          returnKeyType="search"
+          autoCapitalize="none"
+          style={styles.search}
+        />
         <View style={styles.kindTabs}>
           {kinds.map((item) => <TouchableOpacity key={item.value} accessibilityRole="tab" accessibilityState={{ selected: kind === item.value }} onPress={() => setKind(item.value)} style={[styles.kindTab, kind === item.value && styles.kindTabActive]}><Text style={[styles.kindTabText, kind === item.value && styles.kindTabTextActive]}>{item.label}</Text></TouchableOpacity>)}
         </View>
