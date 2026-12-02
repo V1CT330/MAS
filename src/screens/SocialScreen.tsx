@@ -36,7 +36,7 @@ async function resolveSocialListingIcon(value: string | null | undefined): Promi
   return data.signedUrl;
 }
 
-export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: string) => void }) {
+export default function SocialScreen({ onOpenListing, onRequireAuth }: { onOpenListing: (slug: string) => void; onRequireAuth: () => void }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [posts, setPosts] = useState<Post[]>([]);
@@ -420,7 +420,7 @@ export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: 
   };
 
   if (loading) return <View style={s.center}><ActivityIndicator color={BLUE} /></View>;
-  if (!userId) return <View style={s.root}><Text style={s.title}>MAS Social</Text><Text style={s.copy}>{error || "Sign in to access Social."}</Text><Action title="Try again" onPress={() => void load()} /></View>;
+  if (!userId) return <View style={s.root}><View style={{padding:20}}><Text style={s.title}>MAS Social</Text><Text style={s.copy}>{error || "Sign in to access Social."}</Text><Action title="Continue with Google" onPress={onRequireAuth} /><Action title="Try again" secondary onPress={() => void load()} /></View></View>;
   const navItems = [
     {key:"Feed",glyph:"home-outline",label:"Home"},
     {key:"Friends",glyph:"account-multiple-outline",label:"Friends"},
