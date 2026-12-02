@@ -244,7 +244,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           </View>
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open developer menu" accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen(true)} style={styles.menuButton}>
-          <View style={styles.menuGlyph}><View style={styles.menuGlyphLine} /><View style={styles.menuGlyphLine} /><View style={styles.menuGlyphLine} /></View>
+          <Ionicons name="menu" size={25} color="#1765CC" />
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Switch to User Mode" accessibilityState={{ disabled: switchingMode }} disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.switchSpaceButton}>
           <Text style={styles.switchSpaceText}>{switchingMode ? "Switching…" : "User Mode"}</Text>
@@ -255,7 +255,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           <View style={styles.drawerPanel}>
             <View style={styles.drawerHeader}>
               <View><Text style={styles.shellEyebrow}>MALAWIAN APP STORE</Text><Text style={styles.drawerTitle}>Developer menu</Text></View>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Text style={styles.drawerCloseText}>×</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Ionicons name="close" size={25} color="#475569" /></TouchableOpacity>
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.drawerItems}>
               {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => openTool(item.path)} style={styles.drawerItem}>
@@ -472,7 +472,6 @@ const styles = StyleSheet.create({
   drawerHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 18, borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
   drawerTitle: { color: "#172B4D", fontSize: 20, fontWeight: "800", marginTop: 3 },
   drawerClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  drawerCloseText: { color: "#475569", fontSize: 30, lineHeight: 34 },
   drawerItems: { paddingBottom: 24 },
   drawerItem: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
   drawerItemIcon: { width: 34, height: 34, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "#EAF2FF", flexShrink: 0 },
