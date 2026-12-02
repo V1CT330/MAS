@@ -519,9 +519,7 @@ function VoiceReplyPlayer({uri}:{uri:string}) {
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
   const [sourceLoaded,setSourceLoaded] = useState(false);
-  const [loadFailed,setLoadFailed] = useState(false);
-
-  const togglePlayback = () => {
+  const togglePlayback = async () => {
     if (status.playing) {
       player.pause();
       return;
@@ -530,8 +528,7 @@ function VoiceReplyPlayer({uri}:{uri:string}) {
       player.replace(uri);
       setSourceLoaded(true);
     }
-    if (status.didJustFinish) void player.seekTo(0);
-    setLoadFailed(false);
+    if (status.didJustFinish) await player.seekTo(0);
     player.play();
   };
 
@@ -544,7 +541,7 @@ function VoiceReplyPlayer({uri}:{uri:string}) {
         onPress={togglePlayback}
       />
       <Text style={s.muted}>
-        {status.error || (loadFailed ? "Could not play this recording." : status.isLoaded ? Math.floor(status.currentTime)+"s / "+Math.floor(status.duration)+"s" : "Voice recording")}
+        {status.error || (status.isLoaded ? Math.floor(status.currentTime)+"s / "+Math.floor(status.duration)+"s" : "Voice recording")}
       </Text>
     </View>
   );
