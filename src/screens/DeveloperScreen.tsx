@@ -256,7 +256,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
               <View><Text style={styles.shellEyebrow}>MALAWIAN APP STORE</Text><Text style={styles.drawerTitle}>Developer menu</Text></View>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Text style={styles.drawerCloseText}>×</Text></TouchableOpacity>
             </View>
-            <ScrollView contentContainerStyle={styles.drawerItems}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.drawerItems}>
               {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => openTool(item.path)} style={styles.drawerItem}>
                 <View style={styles.drawerItemCopy}><Text style={styles.drawerItemTitle}>{item.title}</Text><Text style={styles.drawerItemDescription}>{item.description}</Text></View><Text style={styles.chevron}>›</Text>
               </TouchableOpacity>)}
@@ -301,7 +301,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
 
   return <>
     {shellHeader}
-    <ScrollView style={styles.root} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.welcome}>
         <View style={styles.welcomeCopy}>
           <Text style={styles.kicker}>DEVELOPER WORKSPACE</Text>
@@ -394,7 +394,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           returnKeyType="search"
           style={styles.search}
         />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {STATUS_FILTERS.map((status) => <TouchableOpacity key={status} accessibilityRole="button" accessibilityState={{ selected: statusFilter === status }} onPress={() => setStatusFilter(status)} style={[styles.filter, statusFilter === status && styles.filterActive]}>
             <Text style={[styles.filterText, statusFilter === status && styles.filterTextActive]}>{status === "all" ? "All" : displayStatus(status)}</Text>
           </TouchableOpacity>)}
