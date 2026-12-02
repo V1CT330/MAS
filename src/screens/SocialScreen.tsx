@@ -369,7 +369,7 @@ export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: 
       <Text style={s.copy}>{p.bio || "No biography added yet."}</Text>
       <View style={s.profileStats}>
         <View style={s.profileStat}><Text style={s.profileStatValue}>{posts.filter(post=>post.author_id===id).length}</Text><Text style={s.profileStatLabel}>Posts</Text></View>
-        <View style={s.profileStat}><Text style={s.profileStatValue}>{acceptedIds.has(id)?1:0}</Text><Text style={s.profileStatLabel}>Connection</Text></View>
+        <View style={s.profileStat}><Text style={s.profileStatValue}>{id===userId?acceptedIds.size:acceptedIds.has(id)?"Yes":"No"}</Text><Text style={s.profileStatLabel}>{id===userId?"Friends":"Connected"}</Text></View>
         <View style={s.profileStat}><Text style={s.profileStatValue}>{searchListings.filter(listing=>listing.developer_id===id).length}</Text><Text style={s.profileStatLabel}>Published listings</Text></View>
       </View>
       {id !== userId ? <View style={s.row}>
