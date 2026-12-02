@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 
@@ -56,7 +57,7 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
 
   if (loading) return <View style={s.center}><ActivityIndicator color="#1A73E8" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content}>
-    <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>‹  Developer dashboard</Text></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Developer Pro</Text>
     <Text style={s.copy}>Professional tools for developers building in Malawi's digital ecosystem.</Text>
@@ -99,7 +100,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  back: { paddingVertical: 8, marginBottom: 12 },
+  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
   backText: { color: "#1A73E8", fontSize: 13, fontWeight: "600" },
   eyebrow: { color: "#1A73E8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
   title: { color: "#111827", fontSize: 25, fontWeight: "700", marginTop: 4 },
@@ -120,7 +121,7 @@ const s = StyleSheet.create({
   benefit: { flexDirection: "row", alignItems: "flex-start", gap: 9, marginTop: 12 },
   check: { color: "#1877F2", fontWeight: "800" },
   benefitText: { color: "#334155", fontSize: 12, flex: 1 },
-  refresh: { alignItems: "center", paddingVertical: 16 },
+  refresh: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   refreshText: { color: "#1A73E8", fontSize: 12, fontWeight: "700" },
   message: { color: "#334155", fontSize: 12, lineHeight: 18, marginTop: 8 },
 });
