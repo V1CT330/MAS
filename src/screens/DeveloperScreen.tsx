@@ -12,6 +12,8 @@ import NativeReviewsScreen from "./NativeReviewsScreen";
 import NotificationsScreen from "./NotificationsScreen";
 import NativeResourcesScreen from "./NativeResourcesScreen";
 import NativeTeamScreen from "./NativeTeamScreen";
+import NativeWalletScreen from "./NativeWalletScreen";
+import NativeTestingScreen from "./NativeTestingScreen";
 
 type Product = { id: string; name: string; kind: string; status: string; downloads: number | null; rating_avg: number | null; rating_count: number | null; updated_at: string; tagline: string | null; description: string | null; category: string; icon_url: string | null; screenshots: string[] | null; website_url: string | null };
 type Metric = { day: string; views: number; installs: number };
@@ -40,6 +42,8 @@ const LINKS = [
   { title: "Resources & support", path: "/console/resources", description: "Open MAS developer guides and support resources." },
   { title: "Developer notifications", path: "/console/notifications", description: "Review publishing, verification and account alerts." },
   { title: "Team management", path: "/console/manage", description: "Invite collaborators, manage workspace roles and review activity natively." },
+  { title: "Wallet & earnings", path: "/console/wallet", description: "View ledger readiness and verified earnings information." },
+  { title: "Beta testing", path: "/console/testing", description: "Review invited testers and testing channels." },
   { title: "Quality review", path: "/console/quality", description: "Review publishing quality guidance and listing requirements." },
 ];
 
@@ -59,7 +63,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProductStatus>("all");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources" | "team">("dashboard");
+  const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources" | "team" | "wallet" | "testing">("dashboard");
   const [activeListingId, setActiveListingId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [switchingMode, setSwitchingMode] = useState(false);
@@ -222,6 +226,8 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       case "/console/reviews": setActiveWorkflow("reviews"); break;
       case "/console/resources": setActiveWorkflow("resources"); break;
       case "/console/manage": setActiveWorkflow("team"); break;
+      case "/console/wallet": setActiveWorkflow("wallet"); break;
+      case "/console/testing": setActiveWorkflow("testing"); break;
       default: setError("This developer tool is not available in the native app yet."); break;
     }
   };
@@ -276,6 +282,8 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   if (activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity onPress={() => setActiveWorkflow("dashboard")} style={{padding:14}}><Text style={{color:"#1A73E8",fontWeight:"700"}}>‹ Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
   if (activeWorkflow === "resources") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeResourcesScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "team") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTeamScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onUpgrade={() => setActiveWorkflow("subscription")} /></View></View>;
+  if (activeWorkflow === "wallet") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeWalletScreen onBack={() => setActiveWorkflow("dashboard")} onOpenSubscription={() => setActiveWorkflow("subscription")} /></View></View>;
+  if (activeWorkflow === "testing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTestingScreen onBack={() => setActiveWorkflow("dashboard")} onUpgrade={() => setActiveWorkflow("subscription")} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
   if (activeWorkflow === "listing" && activeListingId) return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeListingDetailScreen listingId={activeListingId} onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
 
   const actionItems = [
