@@ -23,7 +23,8 @@
     "react-native": "0.81.5",
     "react-native-url-polyfill": "^2.0.0",
     "expo-audio": "~1.1.1",
-    "expo-video": "~3.0.16"
+    "expo-video": "~3.0.16",
+    "@expo/vector-icons": "^15.0.3"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",
