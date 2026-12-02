@@ -144,8 +144,8 @@ const styles = StyleSheet.create({
   body: { flex: 1, width: "100%" },
   contentFrame: { flex: 1, width: "100%", maxWidth: 1024, alignSelf: "center" },
   bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
-  bottomTab: { flex: 1, minHeight: 58, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
-  bottomIconPill: { width: 58, height: 29, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  bottomTab: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
+  bottomIconPill: { width: 64, height: 28, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   bottomIconPillActive: { backgroundColor: "#E8F0FE" },
   bottomText: { color: "#475569", fontSize: 11, fontWeight: "600" },
   bottomTextActive: { color: "#202124", fontWeight: "700" },
@@ -158,5 +158,5 @@ function BottomTabIcon({ tab, active }: { tab: StoreTab; active: boolean }) {
     tab === "library" ? "grid-outline" :
     tab === "alerts" ? "notifications-outline" :
     "person-outline";
-  return <Ionicons name={iconName} size={21} color={color} />;
+  return <Ionicons name={iconName} size={20} color={color} />;
 }
