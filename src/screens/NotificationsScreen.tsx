@@ -3,46 +3,196 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 type Notification = { id: string; title: string; body: string | null; read: boolean; created_at: string };
+
 export default function NotificationsScreen({ scope = "user" }: { scope?: "user" | "developer" }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [items, setItems] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const unreadCount = items.filter((item) => !item.read).length;
+
   const load = useCallback(async () => {
-    setLoading(true); setError("");
-    if (!isSupabaseConfigured) { setLoading(false); setError("MAS account services are not configured in this build."); return; }
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) { setUserId(null); setItems([]); setLoading(false); return; }
+    setLoading(true);
+    setError("");
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      setError("MAS account services are not configured in this build.");
+      return;
+    }
+    const { data: auth, error: authError } = await supabase.auth.getUser();
+    if (authError) {
+      setError(authError.message);
+      setLoading(false);
+      return;
+    }
+    if (!auth.user) {
+      setUserId(null);
+      setItems([]);
+      setLoading(false);
+      return;
+    }
     setUserId(auth.user.id);
-    const { data, error: requestError } = await supabase.from("notifications").select("id,title,body,read,created_at").eq("user_id", auth.user.id).eq("scope", scope).order("created_at", { ascending: false }).limit(50);
-    if (requestError) setError(requestError.message); else setItems((data ?? []) as Notification[]);
+    const { data, error: requestError } = await supabase
+      .from("notifications")
+      .select("id,title,body,read,created_at")
+      .eq("user_id", auth.user.id)
+      .eq("scope", scope)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (requestError) setError(requestError.message);
+    else setItems((data ?? []) as Notification[]);
     setLoading(false);
-  }, []);
+  }, [scope]);
+
   useEffect(() => { void load(); }, [load]);
+
   const markAllRead = async () => {
-    if (!userId) return;
-    setBusy(true); setError("");
-    const { error: requestError } = await supabase.from("notifications").update({ read: true }).eq("user_id", userId).eq("scope", scope).eq("read", false);
-    if (requestError) setError(requestError.message); else await load();
+    if (!userId || !unreadCount) return;
+    setBusy(true);
+    setError("");
+    const { error: requestError } = await supabase
+      .from("notifications")
+      .update({ read: true })
+      .eq("user_id", userId)
+      .eq("scope", scope)
+      .eq("read", false);
+    if (requestError) setError(requestError.message);
+    else setItems((current) => current.map((item) => ({ ...item, read: true })));
     setBusy(false);
   };
+
   const dismiss = async (id: string) => {
     if (!userId) return;
-    setBusy(true); setError("");
-    const { error: requestError } = await supabase.from("notifications").delete().eq("id", id).eq("user_id", userId).eq("scope", scope);
-    if (requestError) setError(requestError.message); else setItems((current) => current.filter((item) => item.id !== id));
+    setBusy(true);
+    setError("");
+    const { error: requestError } = await supabase
+      .from("notifications")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", userId)
+      .eq("scope", scope);
+    if (requestError) setError(requestError.message);
+    else setItems((current) => current.filter((item) => item.id !== id));
     setBusy(false);
   };
-  return <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
-    <View style={styles.headingRow}><View><Text style={styles.heading}>Notifications</Text><Text style={styles.subtitle}>Store updates, review decisions and messages from MAS.</Text></View><TouchableOpacity disabled={busy || !items.some((item) => !item.read)} onPress={() => void markAllRead()} style={[styles.markButton, (busy || !items.some((item) => !item.read)) && styles.disabled]}><Text style={styles.markText}>Mark all read</Text></TouchableOpacity></View>
-    {loading ? <ActivityIndicator style={{ marginTop: 24 }} color="#1877F2" /> : null}
-    {error ? <View><Text accessibilityRole="alert" style={styles.error}>{error}</Text><TouchableOpacity onPress={() => void load()}><Text style={styles.markText}>Try again</Text></TouchableOpacity></View> : null}
-    {!loading && !userId ? <Empty text="Sign in to view notifications for your account." /> : null}
-    {!loading && userId && !items.length ? <Empty text="Nothing here yet." /> : null}
-    {!loading && items.map((item) => <View key={item.id} style={[styles.card, !item.read && styles.unread]}><View style={styles.cardBody}><Text style={styles.title}>{item.title}</Text>{item.body ? <Text style={styles.body}>{item.body}</Text> : null}<Text style={styles.date}>{new Date(item.created_at).toLocaleString()}{!item.read ? " · new" : ""}</Text></View><TouchableOpacity disabled={busy} onPress={() => void dismiss(item.id)} style={styles.dismiss}><Text style={styles.dismissText}>Dismiss</Text></TouchableOpacity></View>)}
-    <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Text style={styles.markText}>Refresh</Text></TouchableOpacity>
-  </ScrollView>;
+
+  const heading = scope === "developer" ? "Developer notifications" : "Notifications";
+  const subtitle = scope === "developer"
+    ? "Publishing, verification, product reviews and developer account alerts."
+    : "Store, account and marketplace alerts.";
+
+  return (
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      style={styles.root}
+      contentContainerStyle={styles.content}
+    >
+      <View style={styles.headingRow}>
+        <View style={styles.headingCopy}>
+          <Text style={styles.heading}>{heading}</Text>
+          <Text style={styles.subtitle}>{subtitle}</Text>
+          {unreadCount > 0 && !loading ? (
+            <Text style={styles.unreadSummary}>{unreadCount} unread {unreadCount === 1 ? "notification" : "notifications"}</Text>
+          ) : null}
+        </View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          disabled={busy || unreadCount === 0}
+          onPress={() => void markAllRead()}
+          style={[styles.markButton, (busy || unreadCount === 0) && styles.disabled]}
+        >
+          <Text style={styles.markText}>{busy ? "Please wait…" : "Mark all read"}</Text>
+        </TouchableOpacity>
+      </View>
+
+      {loading ? (
+        <View style={styles.loading}><ActivityIndicator color="#1877F2" /><Text style={styles.stateText}>Loading notifications…</Text></View>
+      ) : null}
+
+      {error ? (
+        <View style={styles.errorCard}>
+          <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+          <TouchableOpacity accessibilityRole="button" disabled={loading} onPress={() => void load()} style={styles.retryButton}>
+            <Text style={styles.retryText}>Try again</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
+      {!loading && !error && !userId ? <Empty text="Sign in to view notifications for your account." /> : null}
+      {!loading && !error && userId && !items.length ? <Empty text="Nothing here yet." /> : null}
+
+      {!loading && items.map((item) => (
+        <View key={item.id} style={[styles.card, !item.read && styles.unreadCard]}>
+          <View style={styles.cardBody}>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>{item.title}</Text>
+              {!item.read ? <View style={styles.newBadge}><Text style={styles.newBadgeText}>NEW</Text></View> : null}
+            </View>
+            {item.body ? <Text style={styles.body}>{item.body}</Text> : null}
+            <Text style={styles.date}>{new Date(item.created_at).toLocaleString()}</Text>
+          </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Dismiss notification: ${item.title}`}
+            disabled={busy}
+            onPress={() => void dismiss(item.id)}
+            style={styles.dismiss}
+          >
+            <Text style={styles.dismissText}>Dismiss</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
+      <TouchableOpacity accessibilityRole="button" disabled={loading || busy} onPress={() => void load()} style={styles.refresh}>
+        <Text style={styles.refreshText}>Refresh notifications</Text>
+      </TouchableOpacity>
+    </ScrollView>
+  );
 }
-function Empty({ text }: { text: string }) { return <View style={styles.empty}><Text style={styles.body}>{text}</Text></View>; }
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: "#FFFFFF" }, content: { padding: 16, paddingBottom: 32 }, headingRow: { flexDirection: "row", alignItems: "center", gap: 8, justifyContent: "space-between" }, heading: { color: "#111827", fontSize: 23, fontWeight: "800" }, subtitle: { color: "#475569", fontSize: 11, marginTop: 4, flexShrink: 1 }, markButton: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#1877F2", paddingHorizontal: 9, paddingVertical: 9, borderRadius: 8 }, markText: { color: "#1877F2", fontSize: 11, fontWeight: "700" }, card: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#FFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 12, padding: 13, marginTop: 10 }, unread: { borderLeftWidth: 3, borderLeftColor: "#1877F2" }, cardBody: { flex: 1 }, title: { color: "#111827", fontSize: 13, fontWeight: "700" }, body: { color: "#52607A", fontSize: 12, lineHeight: 18, marginTop: 5 }, date: { color: "#475569", fontSize: 10, marginTop: 6 }, dismiss: { padding: 5 }, dismissText: { color: "#1877F2", fontSize: 10, fontWeight: "700" }, empty: { backgroundColor: "#FFF", borderRadius: 12, padding: 24, alignItems: "center", marginTop: 14 }, error: { color: "#9A3412", backgroundColor: "#FFF7ED", padding: 10, borderRadius: 8, marginTop: 12, fontSize: 12 }, disabled: { opacity: 0.72 }, refresh: { padding: 14, alignItems: "center" } });
+
+function Empty({ text }: { text: string }) {
+  return (
+    <View style={styles.empty}>
+      <View style={styles.emptyIcon}><Text style={styles.emptyIconText}>✓</Text></View>
+      <Text style={styles.emptyTitle}>You're all caught up</Text>
+      <Text style={styles.emptyText}>{text}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#F7F9FC" },
+  content: { padding: 16, paddingBottom: 32 },
+  headingRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, justifyContent: "space-between", marginBottom: 18 },
+  headingCopy: { flex: 1, minWidth: 0 },
+  heading: { color: "#111827", fontSize: 24, lineHeight: 30, fontWeight: "800", letterSpacing: -0.4 },
+  subtitle: { color: "#475569", fontSize: 12, lineHeight: 18, marginTop: 5 },
+  unreadSummary: { color: "#1877F2", fontSize: 11, fontWeight: "700", marginTop: 8 },
+  markButton: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#1877F2", paddingHorizontal: 11, paddingVertical: 10, borderRadius: 9, minHeight: 40, justifyContent: "center" },
+  markText: { color: "#1877F2", fontSize: 11, fontWeight: "800" },
+  loading: { minHeight: 130, alignItems: "center", justifyContent: "center", gap: 10, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 14 },
+  stateText: { color: "#475569", fontSize: 12 },
+  card: { flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DCE3ED", borderRadius: 14, padding: 15, marginBottom: 11 },
+  unreadCard: { borderColor: "#8BB9FF", backgroundColor: "#F8FBFF" },
+  cardBody: { flex: 1, minWidth: 0 },
+  titleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 7 },
+  title: { color: "#111827", fontSize: 14, lineHeight: 20, fontWeight: "800", flexShrink: 1 },
+  newBadge: { backgroundColor: "#E8F1FF", borderRadius: 5, paddingHorizontal: 6, paddingVertical: 3 },
+  newBadgeText: { color: "#1769D2", fontSize: 9, fontWeight: "900", letterSpacing: 0.4 },
+  body: { color: "#344054", fontSize: 12, lineHeight: 19, marginTop: 7 },
+  date: { color: "#64748B", fontSize: 10, lineHeight: 15, marginTop: 8 },
+  dismiss: { paddingHorizontal: 4, paddingVertical: 7 },
+  dismissText: { color: "#1769D2", fontSize: 11, fontWeight: "800" },
+  empty: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 16, paddingHorizontal: 24, paddingVertical: 34, alignItems: "center", marginTop: 4 },
+  emptyIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF2FF", alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  emptyIconText: { color: "#1877F2", fontSize: 21, fontWeight: "900" },
+  emptyTitle: { color: "#111827", fontSize: 15, fontWeight: "800" },
+  emptyText: { color: "#64748B", fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 6 },
+  errorCard: { backgroundColor: "#FFF7ED", borderWidth: 1, borderColor: "#FED7AA", borderRadius: 12, padding: 13, marginBottom: 12 },
+  error: { color: "#9A3412", fontSize: 12, lineHeight: 18 },
+  retryButton: { alignSelf: "flex-start", marginTop: 10, paddingVertical: 7, paddingHorizontal: 11, borderRadius: 8, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#1877F2" },
+  retryText: { color: "#1877F2", fontSize: 11, fontWeight: "800" },
+  disabled: { opacity: 0.45 },
+  refresh: { padding: 15, alignItems: "center" },
+  refreshText: { color: "#1769D2", fontSize: 11, fontWeight: "700" },
+});
