@@ -292,7 +292,7 @@ export default function App() {
 
   const renderContent = () => {
     if (mode === "developer") return renderDeveloperContent();
-    if (mode === "social") return <SocialScreen onOpenListing={(slug) => {
+    if (mode === "social") return <SocialScreen onRequireAuth={() => void signIn()} onOpenListing={(slug) => {
       setInitialListingSlug(slug);
       setMode("user");
     }} />;
