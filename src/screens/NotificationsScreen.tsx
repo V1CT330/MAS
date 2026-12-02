@@ -153,7 +153,6 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
 function Empty({ text }: { text: string }) {
   return (
     <View style={styles.empty}>
-      <View style={styles.emptyIcon}><Text style={styles.emptyIconText}>✓</Text></View>
       <Text style={styles.emptyTitle}>You're all caught up</Text>
       <Text style={styles.emptyText}>{text}</Text>
     </View>
@@ -184,8 +183,6 @@ const styles = StyleSheet.create({
   dismiss: { paddingHorizontal: 4, paddingVertical: 7 },
   dismissText: { color: "#1769D2", fontSize: 11, fontWeight: "800" },
   empty: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 16, paddingHorizontal: 24, paddingVertical: 34, alignItems: "center", marginTop: 4 },
-  emptyIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF2FF", alignItems: "center", justifyContent: "center", marginBottom: 12 },
-  emptyIconText: { color: "#1877F2", fontSize: 21, fontWeight: "900" },
   emptyTitle: { color: "#111827", fontSize: 15, fontWeight: "800" },
   emptyText: { color: "#64748B", fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 6 },
   errorCard: { backgroundColor: "#FFF7ED", borderWidth: 1, borderColor: "#FED7AA", borderRadius: 12, padding: 13, marginBottom: 12 },
