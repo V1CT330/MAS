@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 
@@ -144,7 +145,7 @@ export default function NativeTeamScreen({ onBack, onUpgrade }: Props) {
 
   return <View style={styles.root}>
     <View style={styles.header}>
-      <TouchableOpacity onPress={onBack} style={styles.back}><Text style={styles.backText}>‹ Developer dashboard</Text></TouchableOpacity>
+      <TouchableOpacity onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color={BLUE} /><Text style={styles.backText}>Developer dashboard</Text></TouchableOpacity>
       <Text style={styles.eyebrow}>WORKSPACE MANAGEMENT</Text>
       <Text style={styles.title}>Team collaboration</Text>
       <Text style={styles.subtitle}>Invite collaborators, manage access and review workspace activity.</Text>
@@ -185,7 +186,7 @@ function Action({ label, onPress, disabled }: { label: string; onPress: () => vo
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#F7F9FC" },
   header: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 16, backgroundColor: "#FFF", borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
-  back: { paddingVertical: 8, alignSelf: "flex-start" }, backText: { color: BLUE, fontSize: 13, fontWeight: "700" },
+  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, alignSelf: "flex-start" }, backText: { color: BLUE, fontSize: 13, fontWeight: "700" },
   eyebrow: { color: "#475569", fontSize: 10, fontWeight: "800", letterSpacing: 1, marginTop: 7 },
   title: { color: "#182230", fontSize: 24, fontWeight: "800", marginTop: 5 },
   subtitle: { color: "#66758A", fontSize: 13, lineHeight: 19, marginTop: 5 },
