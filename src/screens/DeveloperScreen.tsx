@@ -239,7 +239,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         <View style={styles.shellHeaderCopy}>
           <Text style={styles.shellTitle}>{developerName}</Text>
           <View style={styles.identityRow}>
-            <Text style={styles.identityCheck}>{kyc === "approved" ? "✓" : "•"}</Text>
+            <Text style={styles.identityCheck}>{kyc === "approved" ? <Ionicons name="checkmark-circle" size={16} color="#0284C7" /> : <Ionicons name="shield-checkmark-outline" size={15} color="#64748B" />}</Text>
             <Text style={styles.identityHeaderText}>{kyc === "approved" ? "Verified developer" : `Verification ${kyc}`}</Text>
           </View>
         </View>
@@ -317,7 +317,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             <Text style={styles.identityText}>KYC · {kyc}</Text>
           </View>
         </View>
-        <Button title="＋ Publish a product" onPress={() => setActiveWorkflow("publishing")} />
+        <Button title="Publish a product" onPress={() => setActiveWorkflow("publishing")} />
       </View>
 
       <View style={styles.sectionHeadingRow}>
@@ -345,7 +345,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             <Text style={styles.body}>Views and installs recorded across your products.</Text>
           </View>
           <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("analytics")} style={styles.textAction}>
-            <Text style={styles.textActionLabel}>Full report ›</Text>
+            <View style={styles.textActionContent}><Text style={styles.textActionLabel}>Full report</Text><Ionicons name="arrow-forward" size={14} color="#1A73E8" /></View>
           </TouchableOpacity>
         </View>
         <View style={styles.performanceGrid}>
@@ -372,7 +372,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         {actionItems.length ? actionItems.slice(0, 5).map((item) => <TouchableOpacity key={item.key} accessibilityRole="button" onPress={item.action} style={styles.actionRow}>
           <View style={[styles.actionMark, item.tone === "warning" ? styles.actionMarkWarning : styles.actionMarkInfo]} />
           <View style={styles.actionCopy}><Text style={styles.actionTitle}>{item.title}</Text><Text style={styles.body}>{item.description}</Text></View>
-          <Text style={styles.chevron}>›</Text>
+          <Ionicons name="chevron-forward" size={18} color="#64748B" />
         </TouchableOpacity>) : <View style={styles.allCaughtUp}>
           <Text style={styles.allCaughtUpTitle}>✓  You are all caught up</Text>
           <Text style={styles.body}>Nothing is blocked. Keep your listings complete and up to date.</Text>
@@ -380,7 +380,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         {kyc !== "approved" ? <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("verification")} style={styles.actionRow}>
           <View style={[styles.actionMark, styles.actionMarkInfo]} />
           <View style={styles.actionCopy}><Text style={styles.actionTitle}>Developer verification</Text><Text style={styles.body}>Current status: {kyc}. Open verification to review the next step.</Text></View>
-          <Text style={styles.chevron}>›</Text>
+          <Ionicons name="chevron-forward" size={18} color="#64748B" />
         </TouchableOpacity> : null}
       </View>
 
@@ -405,7 +405,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         {loading ? <ActivityIndicator color="#1A73E8" style={styles.inlineLoader} /> : filteredProducts.length ? filteredProducts.map((product) => <TouchableOpacity key={product.id} accessibilityRole="button" onPress={() => setSelectedProduct(product)} style={styles.filteredProduct}>
           <View style={styles.productInfo}><Text numberOfLines={1} style={styles.productName}>{product.name}</Text><Text style={styles.body}>{product.kind} · {Number(product.downloads ?? 0).toLocaleString()} installs</Text></View>
           <Text style={[styles.status, product.status === "published" ? styles.statusLive : product.status === "rejected" ? styles.statusRejected : product.status === "pending" ? styles.statusPending : styles.statusNeutral]}>{displayStatus(product.status)}</Text>
-          <Text style={styles.chevron}>›</Text>
+          <Ionicons name="chevron-forward" size={18} color="#64748B" />
         </TouchableOpacity>) : products.length ? <Text style={styles.body}>No products match this search or status.</Text> : <View style={styles.emptyState}>
           <Text style={styles.emptyTitle}>No products yet</Text>
           <Text style={styles.body}>Publish an app, website or digital product to build your catalogue.</Text>
@@ -417,7 +417,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       <View style={styles.panel}>
         <Text style={styles.kicker}>WORKSPACE</Text><Text style={styles.panelTitle}>Developer tools</Text>
         {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => openTool(item.path)} style={styles.toolRow}>
-          <View style={styles.toolCopy}><Text style={styles.linkTitle}>{item.title}</Text><Text style={styles.body}>{item.description}</Text></View><Text style={styles.chevron}>›</Text>
+          <View style={styles.toolCopy}><Text style={styles.linkTitle}>{item.title}</Text><Text style={styles.body}>{item.description}</Text></View><Ionicons name="chevron-forward" size={18} color="#64748B" />
         </TouchableOpacity>)}
       </View>
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
@@ -428,7 +428,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         <View style={styles.modalCard}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Product overview</Text>
-            <TouchableOpacity onPress={() => setSelectedProduct(null)} accessibilityRole="button" accessibilityLabel="Close product overview"><Text style={styles.close}>×</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setSelectedProduct(null)} accessibilityRole="button" accessibilityLabel="Close product overview" style={styles.modalClose}><Ionicons name="close" size={23} color="#526174" /></TouchableOpacity>
           </View>
           <Text style={styles.productHeading}>{selectedProduct.name}</Text>
           <Text style={styles.body}>{selectedProduct.kind} · Updated {selectedProduct.updated_at ? new Date(selectedProduct.updated_at).toLocaleDateString() : "date unavailable"}</Text>
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
   panelTitle: { color: "#27364A", fontSize: 17, fontWeight: "700", marginTop: 3 },
   count: { color: "#526174", fontSize: 11, fontWeight: "700" },
   textAction: { alignSelf: "flex-start", paddingVertical: 5 },
-  textActionLabel: { color: "#1A73E8", fontSize: 11, fontWeight: "700" },
+  textActionLabel: { color: "#1A73E8", fontSize: 11, fontWeight: "700" },\n  textActionContent: { flexDirection: "row", alignItems: "center", gap: 4 },
   performanceGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 16, paddingTop: 6 },
   performanceItem: { width: "50%", paddingRight: 8 },
   performanceLabel: { color: "#526174", fontSize: 13 },
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
   filterText: { color: "#596A80", fontSize: 12, fontWeight: "600" }, filterTextActive: { color: "#174EA6" },
   inlineLoader: { marginVertical: 14 },
   filteredProduct: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 11, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
-  button: { alignSelf: "flex-start", backgroundColor: "#1877F2", minHeight: 42, alignItems: "center", justifyContent: "center", borderRadius: 8, paddingHorizontal: 18, marginTop: 5 },
+  button: { alignSelf: "flex-start", backgroundColor: "#1877F2", minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, paddingHorizontal: 18, marginTop: 5 },
   buttonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   toolRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
   toolCopy: { flex: 1, minWidth: 0 }, linkTitle: { color: "#2869B7", fontSize: 14, fontWeight: "700" },
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   modalCard: { backgroundColor: "#FFFFFF", borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 28 },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   modalTitle: { color: "#526174", fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8 },
-  close: { color: "#526174", fontSize: 28, paddingHorizontal: 5 },
+  modalClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   productHeading: { color: "#202A3A", fontSize: 21, fontWeight: "700", marginTop: 12 },
   detailStatus: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 18, paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1, borderColor: "#CBD5E1" },
   detailLabel: { color: "#526174", fontSize: 12 },
