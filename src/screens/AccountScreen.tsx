@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";\nimport { Ionicons } from "@expo/vector-icons";
+import React, { useEffect, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
