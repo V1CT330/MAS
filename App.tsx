@@ -39,17 +39,6 @@ type FeedPost = { id: string; name: string; tag: string; text: string; createdAt
 type SelectedMedia = { uri: string; type: "image" | "video"; fileName: string; mimeType: string };
 type UtilityScreen = "none" | "library" | "notifications" | "settings";
 
-const sampleApps: StoreApp[] = [
-  { id: "sample-redbot", name: "RedBot", category: "Education", description: "Explore Malawian laws with an AI learning assistant.", mark: "R", color: "#D84D55" },
-  { id: "sample-malawi-market", name: "Malawi Market", category: "Business", description: "Discover local products and growing businesses.", mark: "M", color: "#2B9D80" },
-  { id: "sample-cloud-pay", name: "Cloud Pay", category: "Finance", description: "A future-ready digital payments experience.", mark: "C", color: "#4C82E8" },
-];
-
-const samplePosts: FeedPost[] = [
-  { id: "sample-mas-community", name: "MAS Community", tag: "Community update", text: "Welcome to the native MAS community. Connect with builders, share ideas and discover projects across Malawi." },
-  { id: "sample-startup-circle", name: "Startup Circle Malawi", tag: "Collaboration", text: "What problem in your community would you love to solve with technology? Share your idea and find collaborators." },
-];
-
 const getListingQualityReport = (listing: any) => {
   const checks = [
     { label: "Name between 3 and 30 characters", ok: (listing.name?.length ?? 0) >= 3 && (listing.name?.length ?? 0) <= 30, weight: 10 },
@@ -186,8 +175,8 @@ export default function App() {
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [messageSending, setMessageSending] = useState(false);
   const [notice, setNotice] = useState("");
-  const [apps, setApps] = useState<StoreApp[]>(sampleApps);
-  const [posts, setPosts] = useState<FeedPost[]>(samplePosts);
+  const [apps, setApps] = useState<StoreApp[]>([]);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
   const [catalogueLoading, setCatalogueLoading] = useState(false);
   const [catalogueSource, setCatalogueSource] = useState<"preview" | "live">("preview");
   const [feedLoading, setFeedLoading] = useState(false);
@@ -284,7 +273,13 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    if (!isSupabaseConfigured) return () => { active = false; };
+    if (!isSupabaseConfigured) {
+      setApps([]);
+      setPosts([]);
+      setCatalogueLoading(false);
+      setFeedLoading(false);
+      return () => { active = false; };
+    }
     setCatalogueLoading(true);
     Promise.resolve(supabase
       .from("listings")
@@ -1651,7 +1646,7 @@ export default function App() {
                 </View>
               )) : null}
 
-              {catalogueLoading && apps === sampleApps ? <ActivityIndicator color={COLORS.accent} style={{ marginVertical: 16 }} /> : null}
+              {catalogueLoading ? <ActivityIndicator color={COLORS.accent} style={{ marginVertical: 16 }} /> : null}
               {filteredApps.length ? filteredApps.map((app) => (
                 <TouchableOpacity key={app.id || app.name} style={styles.appCard} onPress={() => setSelectedApp(app)}>
                   <View style={[styles.appIcon, { backgroundColor: app.color }]}>{app.iconUrl ? <Image source={{ uri: app.iconUrl }} style={styles.appIconImage} resizeMode="contain" /> : <Text style={styles.appIconText}>{app.mark}</Text>}</View>
