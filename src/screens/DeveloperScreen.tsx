@@ -244,7 +244,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           </View>
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open developer menu" accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen(true)} style={styles.menuButton}>
-          <Ionicons name="menu" size={25} color="#1765CC" />
+          <Ionicons name="menu" size={32} color="#1765CC" />
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Switch to User Mode" accessibilityState={{ disabled: switchingMode }} disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.switchSpaceButton}>
           <Text style={styles.switchSpaceText}>{switchingMode ? "Switching…" : "User Mode"}</Text>
@@ -255,11 +255,11 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           <View style={styles.drawerPanel}>
             <View style={styles.drawerHeader}>
               <View><Text style={styles.shellEyebrow}>MALAWIAN APP STORE</Text><Text style={styles.drawerTitle}>Developer menu</Text></View>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Ionicons name="close" size={25} color="#475569" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Ionicons name="close" size={18} color="#475569" /></TouchableOpacity>
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.drawerItems}>
               {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => openTool(item.path)} style={styles.drawerItem}>
-                <View style={styles.drawerItemIcon}><Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>["name"]} size={21} color="#1765CC" /></View>
+                <View style={styles.drawerItemIcon}><Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>["name"]} size={18} color="#64748B" /></View>
                 <View style={styles.drawerItemCopy}><Text style={styles.drawerItemTitle}>{item.title}</Text><Text style={styles.drawerItemDescription}>{item.description}</Text></View>
                 <Ionicons name="chevron-forward" size={18} color="#64748B" />
               </TouchableOpacity>)}
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   drawerClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   drawerItems: { paddingBottom: 24 },
   drawerItem: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
-  drawerItemIcon: { width: 34, height: 34, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "#EAF2FF", flexShrink: 0 },
+  drawerItemIcon: { width: 18, height: 18, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   drawerItemCopy: { flex: 1, minWidth: 0 },
   drawerItemTitle: { color: "#27364A", fontSize: 14, fontWeight: "700" },
   drawerItemDescription: { color: "#475569", fontSize: 11, lineHeight: 16, marginTop: 3 },
