@@ -152,7 +152,7 @@ export default function NativeTeamScreen({ onBack, onUpgrade }: Props) {
     {loading ? <View style={styles.center}><ActivityIndicator color={BLUE} /><Text style={styles.muted}>Checking Developer Pro access…</Text></View> :
       error ? <View style={styles.card}><Text style={styles.cardTitle}>Unable to load workspace</Text><Text style={styles.muted}>{error}</Text><Action label="Retry" onPress={() => void load()} /></View> :
       !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team collaboration requires Developer Pro</Text><Text style={styles.muted}>An active paid subscription is required to invite collaborators and manage workspace activity.</Text><Action label="View subscription" onPress={onUpgrade} /></View> :
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Invite a member</Text>
           <Text style={styles.label}>Email address</Text>
