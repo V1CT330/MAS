@@ -32,7 +32,12 @@ const GUIDES = [
   },
   {
     title: "Tutorial: your first release",
-    body: "1. Switch to developer mode in Account settings.\n2. Verify your phone over WhatsApp and submit KYC.\n3. Open Products and choose New product.\n4. Fill in the listing, upload an icon and screenshots, add tags and keywords.\n5. Use the AI publishing assistant to check quality and fix anything missing.\n6. Save as a draft, then publish when the score is above 75.",
+    body: "1. Switch to developer mode in Account settings.
+2. Verify your phone over WhatsApp and submit KYC.
+3. Open Products and choose New product.
+4. Fill in the listing, upload an icon and screenshots, add tags and keywords.
+5. Use the AI publishing assistant to check quality and fix anything missing.
+6. Save as a draft, then publish when the score is above 75.",
   },
 ];
 
@@ -293,7 +298,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 onPress={() => void castVote(request.id)}
                 style={[styles.voteButton, (voted || Boolean(votingId) || Boolean(voteError)) && styles.voteButtonDisabled]}
               >
-                <Text style={[styles.voteText, voted && styles.voteTextActive]}>{voting ? "…" : voted ? "✓ Voted" : `▲ ${request.vote_count}`}</Text>
+                <View style={styles.voteContent}>{voting ? <ActivityIndicator size="small" color="#1A73E8" /> : voted ? <Ionicons name="checkmark-circle" size={15} color="#1765CC" /> : <Ionicons name="thumb-up-outline" size={15} color="#53657D" />}<Text style={[styles.voteText, voted && styles.voteTextActive]}>{voted ? "Voted" : request.vote_count}</Text></View>
               </TouchableOpacity>
               <View style={styles.requestCopy}>
                 <Text style={styles.requestTitle}>{request.title}</Text>
@@ -350,6 +355,7 @@ const styles = StyleSheet.create({
   requestRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   voteButton: { minWidth: 76, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 9, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 7, backgroundColor: "#FFFFFF" },
   voteButtonDisabled: { backgroundColor: "#F1F5F9" },
+  voteContent: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
   voteText: { color: "#53657D", fontSize: 12, fontWeight: "700" },
   voteTextActive: { color: "#1765CC" },
   requestCopy: { flex: 1, minWidth: 0 },
