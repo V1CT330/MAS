@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
@@ -194,7 +195,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Text style={styles.backText}>‹ Developer dashboard</Text>
+        <Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text>
       </TouchableOpacity>
 
       <View style={styles.header}>
@@ -327,7 +328,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
 
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40, gap: 16, backgroundColor: "#FFFFFF" },
-  back: { alignSelf: "flex-start", minHeight: 40, justifyContent: "center", paddingVertical: 8, paddingRight: 12 },
+  back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingRight: 12 },
   backText: { color: "#1A73E8", fontSize: 14, fontWeight: "600" },
   header: { gap: 3, marginBottom: 4 },
   eyebrow: { color: "#5F78A0", fontSize: 11, fontWeight: "800", letterSpacing: 1 },
@@ -358,5 +359,5 @@ const styles = StyleSheet.create({
   errorBlock: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: "#F2D4CC" },
   errorText: { color: "#9A3412", fontSize: 13, lineHeight: 19 },
   retry: { alignSelf: "flex-start", paddingVertical: 8 },
-  refresh: { alignSelf: "flex-start", paddingVertical: 8 },
+  refresh: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
 });
