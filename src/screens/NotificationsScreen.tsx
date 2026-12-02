@@ -154,6 +154,7 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
 function Empty({ text }: { text: string }) {
   return (
     <View style={styles.empty}>
+      <Ionicons name="notifications-off-outline" size={22} color="#64748B" />
       <Text style={styles.emptyTitle}>You're all caught up</Text>
       <Text style={styles.emptyText}>{text}</Text>
     </View>
