@@ -374,7 +374,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           <View style={styles.actionCopy}><Text style={styles.actionTitle}>{item.title}</Text><Text style={styles.body}>{item.description}</Text></View>
           <Ionicons name="chevron-forward" size={18} color="#64748B" />
         </TouchableOpacity>) : <View style={styles.allCaughtUp}>
-          <Text style={styles.allCaughtUpTitle}>✓  You are all caught up</Text>
+          <View style={styles.allCaughtUpRow}><Ionicons name="checkmark-circle" size={17} color="#1765CC" /><Text style={styles.allCaughtUpTitle}>You are all caught up</Text></View>
           <Text style={styles.body}>Nothing is blocked. Keep your listings complete and up to date.</Text>
         </View>}
         {kyc !== "approved" ? <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("verification")} style={styles.actionRow}>
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
   actionMarkWarning: { backgroundColor: "#D97757" }, actionMarkInfo: { backgroundColor: "#4285E8" },
   actionCopy: { flex: 1, minWidth: 0 }, actionTitle: { color: "#334257", fontSize: 14, fontWeight: "700" },
   allCaughtUp: { backgroundColor: "transparent", borderRadius: 0, paddingVertical: 10, paddingHorizontal: 0 },
-  allCaughtUpTitle: { color: "#1765CC", fontSize: 12, fontWeight: "700" },
+  allCaughtUpTitle: { color: "#1765CC", fontSize: 12, fontWeight: "700" },\n  allCaughtUpRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   product: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 11, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
   productIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#EAF1FC", alignItems: "center", justifyContent: "center" },
   productIconText: { color: "#2767B7", fontSize: 16, fontWeight: "700" },
