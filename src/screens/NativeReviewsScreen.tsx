@@ -77,7 +77,7 @@ export default function NativeReviewsScreen({ onBack, onSelectListing }: Props) 
   const nameOf = (id: string) => listings.find((listing) => listing.id === id)?.name ?? "Product";
 
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+    <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
         <Text style={styles.backText}>‹ Developer dashboard</Text>
       </TouchableOpacity>
