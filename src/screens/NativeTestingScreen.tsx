@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 
@@ -62,11 +63,11 @@ export default function NativeTestingScreen({ onBack, onUpgrade, onSelectListing
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
-      <TouchableOpacity onPress={onBack} style={styles.back}><Text style={styles.link}>‹  Developer dashboard</Text></TouchableOpacity>
+      <TouchableOpacity onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.link}>Developer dashboard</Text></TouchableOpacity>
       <Text style={styles.heading}>Beta testing</Text>
       <Text style={styles.body}>Invite testers per product, then track who is on each testing channel.</Text>
       {loading ? <ActivityIndicator color="#1877F2" style={{ marginTop: 24 }} /> : null}
-      {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity onPress={() => void load()}><Text style={styles.link}>Retry</Text></TouchableOpacity></View> : null}
+      {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.retry}><Text style={styles.link}>Retry</Text></TouchableOpacity></View> : null}
       {!loading && !error && !hasPro ? <View style={styles.card}>
         <Text style={styles.cardTitle}>Beta testing requires Developer Pro</Text>
         <Text style={styles.body}>Upgrade to an active paid subscription to invite beta testers and manage testing channels.</Text>
