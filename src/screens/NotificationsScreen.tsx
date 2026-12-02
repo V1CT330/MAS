@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
@@ -102,7 +103,7 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
           onPress={() => void markAllRead()}
           style={[styles.markButton, (busy || unreadCount === 0) && styles.disabled]}
         >
-          <Text style={styles.markText}>{busy ? "Please wait…" : "Mark all read"}</Text>
+          <Ionicons name="checkmark-done-outline" size={15} color="#1877F2" /><Text style={styles.markText}>{busy ? "Please wait…" : "Mark all read"}</Text>
         </TouchableOpacity>
       </View>
 
@@ -139,12 +140,12 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
             onPress={() => void dismiss(item.id)}
             style={styles.dismiss}
           >
-            <Text style={styles.dismissText}>Dismiss</Text>
+            <Ionicons name="close" size={18} color="#1769D2" />
           </TouchableOpacity>
         </View>
       ))}
       <TouchableOpacity accessibilityRole="button" disabled={loading || busy} onPress={() => void load()} style={styles.refresh}>
-        <Text style={styles.refreshText}>Refresh notifications</Text>
+        <Ionicons name="refresh-outline" size={16} color="#1769D2" /><Text style={styles.refreshText}>Refresh notifications</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -167,7 +168,7 @@ const styles = StyleSheet.create({
   heading: { color: "#111827", fontSize: 24, lineHeight: 30, fontWeight: "800", letterSpacing: -0.4 },
   subtitle: { color: "#475569", fontSize: 12, lineHeight: 18, marginTop: 5 },
   unreadSummary: { color: "#1877F2", fontSize: 11, fontWeight: "700", marginTop: 8 },
-  markButton: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#1877F2", paddingHorizontal: 11, paddingVertical: 10, borderRadius: 9, minHeight: 44, justifyContent: "center" },
+  markButton: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#1877F2", paddingHorizontal: 11, paddingVertical: 10, borderRadius: 9, minHeight: 44, justifyContent: "center" },
   markText: { color: "#1877F2", fontSize: 11, fontWeight: "800" },
   loading: { minHeight: 130, alignItems: "center", justifyContent: "center", gap: 10, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 14 },
   stateText: { color: "#475569", fontSize: 12 },
@@ -190,6 +191,6 @@ const styles = StyleSheet.create({
   retryButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 10, paddingVertical: 7, paddingHorizontal: 11, borderRadius: 8, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#1877F2" },
   retryText: { color: "#1877F2", fontSize: 11, fontWeight: "800" },
   disabled: { opacity: 0.45 },
-  refresh: { minHeight: 44, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  refresh: { minHeight: 44, flexDirection: "row", gap: 6, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
   refreshText: { color: "#1769D2", fontSize: 11, fontWeight: "700" },
 });
