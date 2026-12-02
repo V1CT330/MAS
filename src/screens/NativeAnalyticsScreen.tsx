@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -306,7 +307,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
   };
 
   return <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
-    <TouchableOpacity onPress={onBack} style={styles.back}><Text style={styles.backText}>‹  Developer dashboard</Text></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text></TouchableOpacity>
     <View style={styles.headerRow}>
       <View style={styles.headerCopy}>
         <Text style={styles.kicker}>DEVELOPER MODE</Text>
@@ -420,7 +421,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#F8F9FA" },
   content: { padding: 16, paddingBottom: 36 },
-  back: { alignSelf: "flex-start", paddingVertical: 8, paddingRight: 12 },
+  back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingRight: 12 },
   backText: { color: "#1A73E8", fontSize: 13, fontWeight: "600" },
   headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginTop: 12 },
   headerCopy: { flex: 1, minWidth: 0 },
@@ -437,7 +438,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: "#202124", fontSize: 16, fontWeight: "700" },
   sectionLabel: { color: "#475569", fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 8 },
   ranges: { flexDirection: "row", gap: 8, paddingRight: 8 },
-  range: { paddingVertical: 8, paddingHorizontal: 13, backgroundColor: "#FFF", borderWidth: 1, borderColor: "#E2E8F0" },
+  range: { minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 13, backgroundColor: "#FFF", borderWidth: 1, borderColor: "#E2E8F0" },
   rangeActive: { backgroundColor: "#E8F0FE", borderColor: "#AECBFA" },
   rangeText: { color: "#475569", fontSize: 11, fontWeight: "600" },
   rangeTextActive: { color: "#174EA6" },
@@ -487,6 +488,6 @@ const styles = StyleSheet.create({
   footnote: { color: "#475569", fontSize: 10, lineHeight: 16, marginTop: 9 },
   primary: { minHeight: 44, backgroundColor: "#1A73E8", alignItems: "center", justifyContent: "center", marginTop: 16, paddingHorizontal: 16 },
   primaryText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
-  refresh: { alignItems: "center", padding: 14, marginTop: 6 },
+  refresh: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 6 },
   refreshText: { color: "#1A73E8", fontSize: 12, fontWeight: "700" },
 });
