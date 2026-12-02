@@ -160,6 +160,7 @@ const styles = StyleSheet.create({
   pending: { color: "#9A6700" },
   openButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
   openText: { color: "#1765CC", fontSize: 11, fontWeight: "700" },
+  openContent: { flexDirection: "row", alignItems: "center", gap: 4 },
   error: { backgroundColor: "#FFF7ED", borderColor: "#FED7AA", borderWidth: 1, borderRadius: 10, padding: 12 },
   errorText: { color: "#9A3412", fontSize: 12, lineHeight: 18 },
   action: { backgroundColor: "#1877F2", borderRadius: 8, minHeight: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: 14, marginTop: 10 },
