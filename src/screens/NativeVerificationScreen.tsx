@@ -160,7 +160,7 @@ export default function NativeVerificationScreen({ onBack }: Props) {
   const statusLabel = status === "approved" ? "Verified" : status === "pending" ? "Pending review" : status === "rejected" ? "Needs attention" : "Not started";
 
   if (loading) return <View style={s.center}><ActivityIndicator color="#1A73E8" /></View>;
-  return <ScrollView style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+  return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
     <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>‹  Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Verification</Text>
