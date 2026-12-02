@@ -1,0 +1,113 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { supabase } from "../lib/supabase";
+
+type Props = { onBack: () => void; onUpgrade: () => void; onSelectListing: (listingId: string) => void };
+type Listing = { id: string; name: string; status: string; icon_url: string | null };
+type Tester = { id: string; email: string; channel: string; status: string; listing_id: string; created_at: string };
+type Subscription = { plan: string | null; status: string | null; current_period_end: string | null } | null;
+
+function hasProAccess(value: Subscription) {
+  if (!value || value.plan !== "pro" || !["active", "cancelled", "trialing"].includes(value.status ?? "")) return false;
+  const end = value.current_period_end ? Date.parse(value.current_period_end) : Number.NaN;
+  return Number.isFinite(end) && end > Date.now();
+}
+const statusLabel = (value: string) => value === "published" ? "Live" : value === "pending" ? "In review" : value.charAt(0).toUpperCase() + value.slice(1);
+
+export default function NativeTestingScreen({ onBack, onUpgrade, onSelectListing }: Props) {
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [testers, setTesters] = useState<Tester[]>([]);
+  const [hasPro, setHasPro] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError || !auth.user) throw new Error(authError?.message || "Sign in to access beta testing.");
+      const [subscriptionResult, listingsResult] = await Promise.all([
+        supabase.from("subscriptions").select("plan,status,current_period_end").eq("user_id", auth.user.id).maybeSingle(),
+        supabase.from("listings").select("id,name,status,icon_url").eq("developer_id", auth.user.id).order("updated_at", { ascending: false }),
+      ]);
+      if (subscriptionResult.error) throw subscriptionResult.error;
+      if (listingsResult.error) throw listingsResult.error;
+      const subscription = subscriptionResult.data as Subscription;
+      const activePro = hasProAccess(subscription);
+      setHasPro(activePro);
+      const ownedListings = (listingsResult.data ?? []) as Listing[];
+      setListings(ownedListings);
+      if (!activePro) {
+        setTesters([]);
+        return;
+      }
+      const { data, error: testerError } = await supabase.from("beta_testers")
+        .select("id,email,channel,status,listing_id,created_at")
+        .eq("owner_id", auth.user.id)
+        .order("created_at", { ascending: false });
+      if (testerError) throw testerError;
+      setTesters((data ?? []) as Tester[]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load beta testing data.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const productName = (id: string) => listings.find((item) => item.id === id)?.name ?? "Product";
+  const countFor = (id: string) => testers.filter((item) => item.listing_id === id).length;
+
+  return (
+    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+      <TouchableOpacity onPress={onBack} style={styles.back}><Text style={styles.link}>‹  Developer dashboard</Text></TouchableOpacity>
+      <Text style={styles.heading}>Beta testing</Text>
+      <Text style={styles.body}>Invite testers per product, then track who is on each testing channel.</Text>
+      {loading ? <ActivityIndicator color="#1877F2" style={{ marginTop: 24 }} /> : null}
+      {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity onPress={() => void load()}><Text style={styles.link}>Retry</Text></TouchableOpacity></View> : null}
+      {!loading && !error && !hasPro ? <View style={styles.card}>
+        <Text style={styles.cardTitle}>Beta testing requires Developer Pro</Text>
+        <Text style={styles.body}>Upgrade to an active paid subscription to invite beta testers and manage testing channels.</Text>
+        <TouchableOpacity style={styles.primary} onPress={onUpgrade}><Text style={styles.primaryText}>Upgrade to Developer Pro</Text></TouchableOpacity>
+      </View> : null}
+      {!loading && !error && hasPro ? <>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Testers ({testers.length})</Text>
+          {!testers.length ? <Text style={styles.body}>No testers invited yet. Open a product and invite testers to an internal or closed channel.</Text> : testers.map((tester) => <View key={tester.id} style={styles.row}>
+            <View style={styles.flex}><Text style={styles.name}>{tester.email}</Text><Text style={styles.meta}>{productName(tester.listing_id)} · {tester.channel} channel</Text></View>
+            <Text style={styles.status}>{statusLabel(tester.status)}</Text>
+          </View>)}
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Products open for testing</Text>
+          {!listings.length ? <Text style={styles.body}>Publish a product to start testing.</Text> : listings.map((listing) => <TouchableOpacity key={listing.id} onPress={() => onSelectListing(listing.id)} style={styles.row}>
+            <View style={styles.flex}><Text style={styles.name}>{listing.name}</Text><Text style={styles.meta}>{countFor(listing.id)} testers</Text></View>
+            <Text style={styles.status}>{statusLabel(listing.status)}</Text>
+          </TouchableOpacity>)}
+        </View>
+      </> : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#FFFFFF" },
+  content: { padding: 18, paddingBottom: 36 },
+  back: { paddingVertical: 10, marginBottom: 8 },
+  link: { color: "#1877F2", fontSize: 13, fontWeight: "700" },
+  heading: { color: "#111827", fontSize: 23, fontWeight: "800" },
+  body: { color: "#475569", fontSize: 13, lineHeight: 20, marginTop: 7 },
+  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 13, padding: 15, marginTop: 16 },
+  cardTitle: { color: "#111827", fontSize: 16, fontWeight: "800" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
+  flex: { flex: 1, minWidth: 0 },
+  name: { color: "#111827", fontSize: 13, fontWeight: "700" },
+  meta: { color: "#64748B", fontSize: 11, marginTop: 4 },
+  status: { color: "#35506F", backgroundColor: "#EFF4FA", borderRadius: 30, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700" },
+  primary: { backgroundColor: "#1877F2", minHeight: 44, borderRadius: 9, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 14 },
+  primaryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  error: { backgroundColor: "#FFF7ED", borderRadius: 10, padding: 12, marginTop: 14 },
+  errorText: { color: "#9A3412", fontSize: 12, marginBottom: 8 },
+});
