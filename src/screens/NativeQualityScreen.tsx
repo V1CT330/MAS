@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 import { asoReport } from "../shared/mas-core";
@@ -100,7 +101,7 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Text style={styles.backText}>‹ Developer dashboard</Text>
+        <Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text>
       </TouchableOpacity>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>DEVELOPER WORKSPACE</Text>
@@ -136,7 +137,7 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
                 <Text style={styles.copy}>{listing.kind.replace("_", " ")} · {statusLabel(listing.status)}</Text>
               </View>
               <TouchableOpacity accessibilityRole="button" onPress={() => onSelectListing(listing.id)} style={styles.open}>
-                <Text style={styles.openText}>Open ›</Text>
+                <View style={styles.openContent}><Text style={styles.openText}>Open</Text><Ionicons name="chevron-forward" size={16} color="#1A73E8" /></View>
               </TouchableOpacity>
             </View>
 
@@ -162,7 +163,7 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
 
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 36, gap: 14 },
-  back: { alignSelf: "flex-start", minHeight: 40, justifyContent: "center", paddingVertical: 8, paddingRight: 12 },
+  back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingRight: 12 },
   backText: { color: "#1A73E8", fontSize: 14, fontWeight: "600" },
   header: { gap: 3, marginBottom: 4 },
   eyebrow: { color: "#5F78A0", fontSize: 11, fontWeight: "800", letterSpacing: 1 },
@@ -173,7 +174,8 @@ const styles = StyleSheet.create({
   listingHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
   listingCopy: { flex: 1, minWidth: 0 },
   listingTitle: { color: "#27364A", fontSize: 15, fontWeight: "700" },
-  open: { minHeight: 40, justifyContent: "center", paddingVertical: 7, paddingHorizontal: 12 },
+  open: { minHeight: 44, justifyContent: "center", paddingVertical: 7, paddingHorizontal: 12 },
+  openContent: { flexDirection: "row", alignItems: "center", gap: 4 },
   openText: { color: "#1A73E8", fontSize: 13, fontWeight: "700" },
   scoreBlock: { gap: 6 },
   scoreHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
