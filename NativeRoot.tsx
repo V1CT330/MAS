@@ -109,7 +109,7 @@ export default function NativeRoot() {
       <View style={styles.headerFrame}>
         <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
         {storeTab === "apps" ? <View style={styles.searchShell}>
-          <Ionicons name="search" size={18} color="#64748B" />
+          <Ionicons name="search" size={16} color="#64748B" />
           <TextInput value={storeSearch} onChangeText={(value) => setStoreSearch(value.slice(0, 120))} maxLength={120} placeholder="Search apps & websites" accessibilityLabel="Search apps and websites" returnKeyType="search" style={styles.searchInput} />
         </View> : null}
       </View>
