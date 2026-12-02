@@ -109,7 +109,7 @@ export default function NativeRoot() {
       <View style={styles.headerFrame}>
         <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
         {storeTab === "apps" ? <View style={styles.searchShell}>
-          <View style={styles.searchIconWrap}><View style={styles.searchCircle} /><View style={styles.searchHandle} /></View>
+          <Ionicons name="search" size={18} color="#64748B" />
           <TextInput value={storeSearch} onChangeText={(value) => setStoreSearch(value.slice(0, 120))} maxLength={120} placeholder="Search apps & websites" accessibilityLabel="Search apps and websites" returnKeyType="search" style={styles.searchInput} />
         </View> : null}
       </View>
@@ -135,9 +135,6 @@ const styles = StyleSheet.create({
   headerFrame: { width: "100%", maxWidth: 1024, minHeight: 44, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 12 },
   brandLogo: { width: 28, height: 28 },
   searchShell: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
-  searchIconWrap: { width: 17, height: 17, justifyContent: "center" },
-  searchCircle: { width: 11, height: 11, borderWidth: 1.8, borderColor: "#64748B", borderRadius: 7 },
-  searchHandle: { position: "absolute", width: 6, height: 1.8, backgroundColor: "#64748B", right: 0, bottom: 1, transform: [{ rotate: "45deg" }] },
   searchInput: { flex: 1, minWidth: 0, padding: 0, color: "#202124", fontSize: 14, backgroundColor: "transparent" },
   socialHeader: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
   socialTitle: { color: "#172B4D", fontSize: 18, fontWeight: "800" },
