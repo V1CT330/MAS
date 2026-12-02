@@ -305,7 +305,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
     setAppliedEnd(customEnd);
   };
 
-  return <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+  return <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
     <TouchableOpacity onPress={onBack} style={styles.back}><Text style={styles.backText}>‹  Developer dashboard</Text></TouchableOpacity>
     <View style={styles.headerRow}>
       <View style={styles.headerCopy}>
@@ -329,7 +329,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
     {!loading && !error && pro ? <>
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>REPORTING PERIOD</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ranges}>
+        <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ranges}>
           {(["7d", "30d", "90d", "custom"] as RangeKey[]).map((item) => <TouchableOpacity key={item} onPress={() => { setRange(item); setError(""); }} style={[styles.range, range === item && styles.rangeActive]}><Text style={[styles.rangeText, range === item && styles.rangeTextActive]}>{item === "custom" ? "Custom" : item.toUpperCase()}</Text></TouchableOpacity>)}
         </ScrollView>
         {range === "custom" ? <View style={styles.dateRow}>
@@ -344,7 +344,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>PRODUCT FILTER</Text>
         <TextInput value={productSearch} onChangeText={setProductSearch} placeholder="Search your products" autoCapitalize="none" style={styles.searchInput} accessibilityLabel="Search analytics products" />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.productFilters}>
+        <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.productFilters}>
           <TouchableOpacity onPress={() => setSelectedProduct("all")} style={[styles.productFilter, selectedProduct === "all" && styles.productFilterActive]}><Text style={[styles.productFilterText, selectedProduct === "all" && styles.productFilterTextActive]}>All products</Text></TouchableOpacity>
           {filteredProducts.map((item) => <TouchableOpacity key={item.id} onPress={() => setSelectedProduct(item.id)} style={[styles.productFilter, selectedProduct === item.id && styles.productFilterActive]}><Text numberOfLines={1} style={[styles.productFilterText, selectedProduct === item.id && styles.productFilterTextActive]}>{item.name}</Text></TouchableOpacity>)}
         </ScrollView>
