@@ -61,7 +61,7 @@ export default function NativeTestingScreen({ onBack, onUpgrade, onSelectListing
   const countFor = (id: string) => testers.filter((item) => item.listing_id === id).length;
 
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+    <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
       <TouchableOpacity onPress={onBack} style={styles.back}><Text style={styles.link}>‹  Developer dashboard</Text></TouchableOpacity>
       <Text style={styles.heading}>Beta testing</Text>
       <Text style={styles.body}>Invite testers per product, then track who is on each testing channel.</Text>
