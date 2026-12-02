@@ -83,7 +83,7 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
         "Advanced analytics and growth insights",
         "Priority Spotlight consideration",
         "Eligible local Kwacha payment support",
-      ].map((item) => <View key={item} style={s.benefit}><Text style={s.check}>✓</Text><Text style={s.benefitText}>{item}</Text></View>)}
+      ].map((item) => <View key={item} style={s.benefit}><Ionicons name="checkmark-circle" size={16} color="#188038" /><Text style={s.benefitText}>{item}</Text></View>)}
     </View>
 
     <View style={s.section}>
