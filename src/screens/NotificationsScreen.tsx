@@ -34,7 +34,7 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
     if (requestError) setError(requestError.message); else setItems((current) => current.filter((item) => item.id !== id));
     setBusy(false);
   };
-  return <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+  return <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
     <View style={styles.headingRow}><View><Text style={styles.heading}>Notifications</Text><Text style={styles.subtitle}>Store updates, review decisions and messages from MAS.</Text></View><TouchableOpacity disabled={busy || !items.some((item) => !item.read)} onPress={() => void markAllRead()} style={[styles.markButton, (busy || !items.some((item) => !item.read)) && styles.disabled]}><Text style={styles.markText}>Mark all read</Text></TouchableOpacity></View>
     {loading ? <ActivityIndicator style={{ marginTop: 24 }} color="#1877F2" /> : null}
     {error ? <View><Text accessibilityRole="alert" style={styles.error}>{error}</Text><TouchableOpacity onPress={() => void load()}><Text style={styles.markText}>Try again</Text></TouchableOpacity></View> : null}
