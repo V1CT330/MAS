@@ -5,7 +5,7 @@ type Props = { onBack: () => void; onOpenSubscription: () => void };
 
 export default function NativeWalletScreen({ onBack, onOpenSubscription }: Props) {
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+    <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
         <Text style={styles.backText}>‹  Developer dashboard</Text>
       </TouchableOpacity>
