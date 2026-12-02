@@ -5,6 +5,7 @@ import {
   Alert,
   Linking,
   Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
   StatusBar as NativeStatusBar,
@@ -192,7 +193,7 @@ export default function App() {
     if (error) { setAuthLoading(false); setNotice(error.message); return; }
     const { data, error: sessionError } = await supabase.auth.getSession();
     if (sessionError || !data.session) {
-      setNotice("Starting Google sign-in… If the browser did not open, retry or use the MAS website.");
+      setNotice("Starting Google sign-in… If the browser did not open, retry sign-in.");
       setAuthLoading(false);
       return;
     }
@@ -283,7 +284,7 @@ export default function App() {
     if (activeRoute === "/console/settings") {
       return <View style={styles.panel}><Text style={styles.sectionTitle}>Developer settings</Text><Text style={styles.bodyText}>Account, security and subscription changes stay in the existing authenticated MAS workflows.</Text><Text style={styles.muted}>These settings must be implemented as native screens before they can be opened here.</Text></View>;
     }
-    return <View style={styles.panel}><Text style={styles.sectionTitle}>{title}</Text><Text style={styles.bodyText}>This feature uses the existing MAS authenticated web workflow. Your account permissions and backend validation remain in force.</Text><Text style={styles.muted}>This feature is not available in the native APK yet.</Text></View>;
+    return <View style={styles.panel}><Text style={styles.sectionTitle}>{title}</Text><Text style={styles.bodyText}>This feature is not implemented in this native APK screen yet. No website handoff will be opened from here.</Text></View>;
   };
 
   const renderContent = () => {
