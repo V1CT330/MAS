@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ActivityIndicator, AppState, Image, Linking, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
@@ -253,7 +254,7 @@ export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: 
       const mediaUrl = picked ? await uploadFile(picked.uri,picked.fileName,picked.mimeType,userId) : null;
       const { error: insertError } = await supabase.from("social_posts").insert({ author_id:userId, body:draft.trim(), media_url:mediaUrl, media_type:picked?.mediaType ?? null });
       if (insertError) throw insertError;
-      setDraft(""); setPicked(null); await load();
+      setDraft(""); setPicked(null); setComposerOpen(false); await load();
     } catch(e) { setError(e instanceof Error ? e.message : "Could not publish post."); }
     finally { setBusy(false); }
   };
@@ -371,23 +372,23 @@ export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: 
   if (loading) return <View style={s.center}><ActivityIndicator color={BLUE} /></View>;
   if (!userId) return <View style={s.root}><Text style={s.title}>MAS Social</Text><Text style={s.copy}>{error || "Sign in to access Social."}</Text><Action title="Try again" onPress={() => void load()} /></View>;
   const navItems = [
-    {key:"Feed",glyph:"⌂",label:"Home"},
-    {key:"Friends",glyph:"♧",label:"Friends"},
-    {key:"Messages",glyph:"▱",label:"Messages"},
-    {key:"Notifications",glyph:"♧",label:"Alerts"},
-    {key:"Search",glyph:"⌕",label:"Search"},
-    {key:"My profile",glyph:"◎",label:"Profile"},
+    {key:"Feed",glyph:"home-outline",label:"Home"},
+    {key:"Friends",glyph:"account-multiple-outline",label:"Friends"},
+    {key:"Messages",glyph:"message-outline",label:"Messages"},
+    {key:"Notifications",glyph:"bell-outline",label:"Alerts"},
+    {key:"Search",glyph:"magnify",label:"Search"},
+    {key:"My profile",glyph:"account-circle-outline",label:"Profile"},
   ] as const;
   const unreadAlerts = socialAlerts.filter(alert=>!alert.read).length;
   const ownAvatar = profiles[userId]?.avatar_url;
   return <View style={s.root}>
     <View style={s.header}>
       <Text style={s.headerTitle}>Social</Text>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><Text style={s.menuGlyph}>☰</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="menu" size={30} color="#666666" /></TouchableOpacity>
     </View>
     <View style={s.iconNav}>
       {navItems.map(item=><TouchableOpacity key={item.key} accessibilityRole="button" accessibilityLabel={item.label} onPress={()=>{setSection(item.key);setProfilePage(null);setMenuOpen(false);}} style={[s.iconNavItem,section===item.key&&!profilePage&&s.iconNavItemActive]}>
-        <Text style={[s.navGlyph,section===item.key&&!profilePage&&s.navGlyphActive]}>{item.glyph}</Text>
+        <MaterialCommunityIcons name={item.glyph} size={31} color={section===item.key&&!profilePage?BLUE:"#666666"} />
         {item.key==="Notifications"&&unreadAlerts>0?<View style={s.navBadge}><Text style={s.navBadgeText}>{unreadAlerts>9?"9+":unreadAlerts}</Text></View>:null}
       </TouchableOpacity>)}
     </View>
@@ -428,16 +429,16 @@ export default function SocialScreen({ onOpenListing }: { onOpenListing: (slug: 
                   <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()}</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>setActivePostMenu(activePostMenu===post.id?null:post.id)} style={s.postMore}><Text style={s.postMoreGlyph}>•••</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>setActivePostMenu(activePostMenu===post.id?null:post.id)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity>
             </View>
             {activePostMenu===post.id?<View style={s.postMenu}><TouchableOpacity onPress={()=>{setProfilePage(post.author_id);setSection("Feed");setActivePostMenu(null);}}><Text style={s.postMenuText}>View profile</Text></TouchableOpacity><TouchableOpacity onPress={()=>setActivePostMenu(null)}><Text style={s.postMenuText}>Close</Text></TouchableOpacity></View>:null}
             {post.body ? <Text style={s.postBody}>{post.body}</Text> : null}
             {post.media_url && post.media_type === "image" ? <Image source={{uri:post.media_url}} style={s.postImage} resizeMode="cover" /> : null}
             {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
             <View style={s.reactionBar}>
-              <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><Text style={[s.reactionGlyph,liked&&s.reactionGlyphActive]}>♧</Text><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{liked?"1":"0"}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={()=>setCommentTarget({postId:post.id,parentId:null})} style={s.reactionButton}><Text style={s.reactionGlyph}>◯</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={()=>void Share.share({message:post.body+(post.media_url?"\n"+post.media_url:"")})} style={s.reactionButton}><Text style={s.reactionGlyph}>➦</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={29} color={liked?BLUE:"#666666"} /><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{liked?"1":"0"}</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={()=>setCommentTarget({postId:post.id,parentId:null})} style={s.reactionButton}><MaterialCommunityIcons name="comment-outline" size={29} color="#666666" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={()=>void Share.share({message:post.body+(post.media_url?"\n"+post.media_url:"")})} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={29} color="#666666" /></TouchableOpacity>
             </View>
             {list.map(comment => <View key={comment.id} style={[s.comment,comment.parent_comment_id ? s.reply : null]}>
               <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>{comment.body ? <Text style={s.copy}>{comment.body}</Text> : null}
