@@ -182,7 +182,7 @@ export default function NativeListingDetailScreen({listingId,onBack}:Props){
  };
  if(loading)return <View style={s.center}><ActivityIndicator color="#1A73E8"/></View>;
  if(!listing)return <View style={s.panel}><Text style={s.title}>Listing unavailable</Text><Text style={s.copy}>{message}</Text><TouchableOpacity onPress={onBack} style={s.button}><Text style={s.buttonText}>Back to products</Text></TouchableOpacity></View>;
- return <ScrollView contentContainerStyle={s.content}>
+ return <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
   <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>‹  All products</Text></TouchableOpacity>
   <View style={s.header}><Text style={s.eyebrow}>LISTING OVERVIEW</Text><Text style={s.title}>{listing.name}</Text><Text style={s.copy}>{listing.kind.replace("_"," ")} · {listing.category}</Text><View style={s.status}><Text style={s.statusText}>{listing.status==="published"?"Live":listing.status==="pending"?"In review":listing.status}</Text></View></View>
   {listing.rejection_reason?<View style={s.panel}><Text style={s.panelTitle}>Review feedback</Text><Text style={s.copy}>{listing.rejection_reason}</Text></View>:null}
