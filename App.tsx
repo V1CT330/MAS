@@ -19,6 +19,8 @@ import {
 import { isSupabaseConfigured, supabase } from "./src/lib/supabase";
 import NativePublishingScreen from "./src/screens/NativePublishingScreen";
 import NativeListingDetailScreen from "./src/screens/NativeListingDetailScreen";
+import StoreScreen from "./src/screens/StoreScreen";
+import SocialScreen from "./src/screens/SocialScreen";
 
 const MAS_API_ORIGIN = "https://malawian-app-store.vercel.app";
 const ACCENT = "#1877F2";
@@ -77,6 +79,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [search, setSearch] = useState("");
+  const [initialListingSlug, setInitialListingSlug] = useState<string | null>(null);
   const [filter, setFilter] = useState("all");
   const [notice, setNotice] = useState("AI is intentionally not included in this APK.");
 
@@ -289,8 +292,17 @@ export default function App() {
 
   const renderContent = () => {
     if (mode === "developer") return renderDeveloperContent();
-    if (mode === "social") return <View style={styles.panel}><Text style={styles.sectionTitle}>MAS Social</Text><Text style={styles.bodyText}>Social is a community feed with profiles, friend requests, private messages, notifications, search, reactions and comments. Open the existing authenticated Social workflow to use live features.</Text></View>;
-    if (mode === "user") return <View style={styles.panel}><Text style={styles.sectionTitle}>Malawian App Store</Text><Text style={styles.bodyText}>Browse live apps and websites, sign in, and manage your library through the existing MAS store.</Text><TouchableOpacity style={styles.secondaryButton} disabled={authLoading} onPress={() => void signIn()}><Text style={styles.secondaryButtonText}>{authLoading ? "Starting sign-in…" : userEmail || "Continue with Google"}</Text></TouchableOpacity></View>;
+    if (mode === "social") return <SocialScreen onOpenListing={(slug) => {
+      setInitialListingSlug(slug);
+      setMode("user");
+    }} />;
+    if (mode === "user") return <StoreScreen
+      search={search}
+      onSearchChange={setSearch}
+      onRequireAuth={() => void signIn()}
+      initialListingSlug={initialListingSlug}
+      onListingOpened={() => setInitialListingSlug(null)}
+    />;
     return null;
   };
 
@@ -302,7 +314,7 @@ export default function App() {
         <View style={styles.topBar}><View><Text style={styles.overline}>Malawian App Store</Text><Text style={styles.title}>{mode === "developer" ? "Developer console" : mode === "social" ? "Social" : "MAS storefront"}</Text></View><Text style={styles.liveBadge}>{isSupabaseConfigured ? "Live" : "Preview"}</Text></View>
         <View style={styles.modeRow}>{(["user", "developer", "social"] as Mode[]).map((item) => <TouchableOpacity key={item} style={[styles.modeButton, mode === item && styles.modeButtonActive]} onPress={() => { setMode(item); setSidebarOpen(false); }}><Text style={[styles.modeButtonText, mode === item && styles.modeButtonTextActive]}>{item === "user" ? "User" : item === "developer" ? "Developer" : "Social"}</Text></TouchableOpacity>)}</View>
         {mode === "developer" ? <View style={styles.consoleHeader}><TouchableOpacity onPress={() => setSidebarOpen(true)} style={styles.menuButton}><Text style={styles.menuGlyph}>☰</Text></TouchableOpacity><View style={styles.flexOne}><Text style={styles.consoleTitle}>{title}</Text><Text style={styles.muted}>{profile?.developer_name || profile?.display_name || userEmail || "Developer account"} · KYC {kycStatus}</Text></View><Text style={styles.notificationGlyph}>♧</Text></View> : null}
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>{renderContent()}<View style={styles.statusBanner}><Text style={styles.statusText}>{notice}</Text></View></ScrollView>
+        {mode === "developer" ? <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>{renderContent()}<View style={styles.statusBanner}><Text style={styles.statusText}>{notice}</Text></View></ScrollView> : <View style={styles.nativeScreen}>{renderContent()}</View>}
         <Modal visible={sidebarOpen} transparent animationType="slide" onRequestClose={() => setSidebarOpen(false)}>
           <View style={styles.drawerRoot}><View style={styles.drawerPanel}><View style={styles.drawerHeader}><Text style={styles.drawerBrand}>Developer · MAS</Text><TouchableOpacity accessibilityLabel="Close developer menu" onPress={() => setSidebarOpen(false)}><Text style={styles.closeGlyph}>×</Text></TouchableOpacity></View><ScrollView contentContainerStyle={styles.drawerLinks}>{CONSOLE_ROUTES.map((route) => <TouchableOpacity key={route.path} style={[styles.drawerItem, activeRoute === route.path && styles.drawerItemActive]} onPress={() => openRoute(route)}><Text style={styles.drawerIcon}>{route.icon}</Text><Text style={[styles.drawerLabel, activeRoute === route.path && styles.drawerLabelActive]}>{route.label}</Text></TouchableOpacity>)}<View style={styles.drawerSeparator} /><TouchableOpacity style={styles.drawerItem} onPress={() => openRoute({ label: "Help and resources", path: "/console/resources", icon: "?" })}><Text style={styles.drawerIcon}>?</Text><Text style={styles.drawerLabel}>Help and resources</Text></TouchableOpacity>{isAdmin ? <TouchableOpacity style={styles.drawerItem} onPress={() => openRoute({ label: "Administration dashboard", path: "/admin", icon: "盾" })}><Text style={styles.drawerIcon}>盾</Text><Text style={styles.drawerLabel}>Administration dashboard</Text></TouchableOpacity> : null}<TouchableOpacity style={styles.drawerItem} onPress={() => { setSidebarOpen(false); setMode("user"); }}><Text style={styles.drawerIcon}>←</Text><Text style={styles.drawerLabel}>Switch to user mode</Text></TouchableOpacity></ScrollView><Text style={styles.drawerFootnote}>AI assistant intentionally omitted from the APK.</Text></View><TouchableOpacity style={styles.drawerScrim} onPress={() => setSidebarOpen(false)} /></View>
         </Modal>
