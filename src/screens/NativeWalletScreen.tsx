@@ -51,5 +51,6 @@ const styles = StyleSheet.create({
   infoRow: { paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   infoTitle: { color: "#111827", fontSize: 15, fontWeight: "700" },
   link: { color: "#1877F2", fontSize: 13, fontWeight: "700", marginTop: 9 },
+  subscriptionLink: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   warning: { color: "#A16207", fontSize: 12, fontWeight: "700", marginTop: 9 },
 });
