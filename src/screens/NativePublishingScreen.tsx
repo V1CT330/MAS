@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   fileButton: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 18, paddingHorizontal: 18, paddingVertical: 12, backgroundColor: "#FFFFFF", minHeight: 60, justifyContent: "center" },
   fileTitle: { color: "#202124", fontSize: 13, fontWeight: "600" },
   helper: { color: "#475569", fontSize: 11, marginTop: 4 },
-  primaryButton: { minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  primaryButton: { marginTop: 18, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
   disabled: { opacity: 0.72 },
   message: { color: "#3C4043", fontSize: 12, lineHeight: 18, marginTop: 12 },
