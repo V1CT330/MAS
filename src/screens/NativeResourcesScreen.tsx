@@ -217,7 +217,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 style={styles.accordionTrigger}
               >
                 <Text style={styles.accordionTitle}>{guide.title}</Text>
-                <Text style={styles.accordionMark}>{open ? "−" : "+"}</Text>
+                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#1A73E8" />
               </TouchableOpacity>
               {open ? <Text style={styles.guideBody}>{guide.body}</Text> : null}
             </View>
@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
   accordionItem: { borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   accordionTrigger: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingVertical: 9 },
   accordionTitle: { flex: 1, color: "#334257", fontSize: 14, fontWeight: "600" },
-  accordionMark: { color: "#1A73E8", fontSize: 20, fontWeight: "500" },
+
   guideBody: { color: "#475569", fontSize: 13, lineHeight: 20, paddingBottom: 13 },
   input: { width: "100%", minHeight: 46, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 8, backgroundColor: "#FBFCFE", paddingHorizontal: 12, color: "#263448", fontSize: 14, marginTop: 3 },
   textarea: { minHeight: 96, paddingTop: 12 },
