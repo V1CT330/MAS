@@ -243,7 +243,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 style={styles.accordionTrigger}
               >
                 <Text style={styles.accordionTitle}>{faq.question}</Text>
-                <Text style={styles.accordionMark}>{open ? "−" : "+"}</Text>
+                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#1A73E8" />
               </TouchableOpacity>
               {open ? <Text style={styles.guideBody}>{faq.answer}</Text> : null}
             </View>
