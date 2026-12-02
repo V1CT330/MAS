@@ -2550,27 +2550,6 @@ export default function App() {
               <Text style={styles.pageIntro}>Manage listings, releases, reviews, analytics, team access, Spotlight applications and developer verification. Payment checkout and selected advanced tools hand off to the secure MAS web console.</Text>
               <View style={styles.developerStatus}><View style={styles.statusDot}/><Text style={styles.statusText}>Secure integration links enabled</Text></View>
               {[
-                ["▣", "Developer dashboard", "Publishing readiness, installs, views and performance.", "https://malawian-app-store-j6pm.vercel.app/console"],
-                ["＋", "Publish a product", "Create a new app, website or digital product.", "https://malawian-app-store-j6pm.vercel.app/upload"],
-                ["▣", "My applications", "Manage listings, versions and release details.", "https://malawian-app-store-j6pm.vercel.app/console/products/"],
-                ["↗", "Analytics", "Review product views, installs and conversion.", "https://malawian-app-store-j6pm.vercel.app/console/analytics"],
-                ["✓", "Publishing checklist", "Check store readiness and publishing requirements.", "https://malawian-app-store-j6pm.vercel.app/console/publishing"],
-                ["◇", "Quality checks", "Review product quality and submission requirements.", "https://malawian-app-store-j6pm.vercel.app/console/quality"],
-                ["★", "Reviews", "Read and manage customer feedback.", "https://malawian-app-store-j6pm.vercel.app/console/reviews"],
-                ["▤", "Developer resources", "Guides and tools for building and publishing.", "https://malawian-app-store-j6pm.vercel.app/console/resources"],
-                ["▷", "Testing", "Open product testing and release tools.", "https://malawian-app-store-j6pm.vercel.app/console/testing"],
-                ["✓", "Developer verification", "Start or review identity verification.", "https://malawian-app-store-j6pm.vercel.app/console/verification"],
-                ["◇", "Developer Pro", "Manage subscription and PayChangu checkout.", "https://malawian-app-store-j6pm.vercel.app/console/subscription"],
-                ["↗", "Collaboration & funding", "Open collaboration, investor, grant and crowdfunding tools.", "https://malawian-app-store-j6pm.vercel.app/console/social"],
-                ["▤", "Developer wallet", "View wallet and earnings information.", "https://malawian-app-store-j6pm.vercel.app/console/wallet"],
-                ["⚙", "Console settings", "Manage developer console preferences.", "https://malawian-app-store-j6pm.vercel.app/console/settings"],
-                ["⌑", "Security", "Review account security settings.", "https://malawian-app-store-j6pm.vercel.app/console/security"],
-                ["▦", "Store management", "Open store and product management tools.", "https://malawian-app-store-j6pm.vercel.app/console/store"],
-                ["✦", "Developer assistant", "Get help with developer workflows.", "https://malawian-app-store-j6pm.vercel.app/console/assistant"],
-                ["◎", "Team management", "Manage your developer team.", "https://malawian-app-store-j6pm.vercel.app/team"],
-                ["↗", "Promote a product", "Explore advertising and product promotion.", "https://malawian-app-store-j6pm.vercel.app/advertise"],
-                ["✦", "Spotlight", "Explore featured visibility opportunities.", "https://malawian-app-store-j6pm.vercel.app/spotlight"],
-                ["♧", "My public profile", "View and update your public MAS profile.", "https://malawian-app-store-j6pm.vercel.app/profile"],
               ].map(([icon, title, description, url]) => (
                 <TouchableOpacity key={title} style={styles.toolCard} accessibilityRole="link" onPress={() => { if (title === "Collaboration & funding") { setSocialSection("Collabo"); setDeveloperScreen(null); setSpace("social"); setTab("Social"); } else if (title === "Developer resources") setDeveloperScreen("Developer resources"); else if (title === "Store management") setDeveloperScreen("My applications"); else if (["Developer assistant", "Promote a product", "Security"].includes(title)) setDeveloperScreen(title); else if (title === "Developer wallet") setDeveloperScreen("Developer wallet"); else if (title === "Console settings") setDeveloperScreen("Console settings"); else if (title === "Developer verification") setDeveloperScreen("Verification"); else if (title === "Developer Pro") setDeveloperScreen("Developer Pro"); else if (["Developer dashboard", "Publish a product", "My applications", "Analytics", "Reviews", "Publishing checklist", ...Object.keys(nativeDeveloperPreviews)].includes(title)) setDeveloperScreen(title); else void Linking.openURL(url).catch(() => showNotice("Could not open the MAS web console. Please check your connection and try again.")); }}>
                   <View style={styles.toolIcon}><Text style={styles.toolIconText}>{icon}</Text></View>
@@ -2634,7 +2613,6 @@ export default function App() {
                 ["▤", "My library", "Your saved apps and library.", "native:library"],
                 ["♧", "Notifications", "Account and platform alerts.", "native:notifications"],
                 ["⚙", "Account settings", "Manage your account preferences.", "native:settings"],
-                ["↗", "Open MAS website", "Access every web feature and console page.", "https://malawian-app-store-j6pm.vercel.app/"],
               ].map(([icon, title, description, url]) => (
                 <TouchableOpacity key={title} style={styles.toolCard} accessibilityRole="link" onPress={() => { if (url === "native:library") setUtilityScreen("library"); else if (url === "native:notifications") setUtilityScreen("notifications"); else if (url === "native:settings") setUtilityScreen("settings"); else if (url === "native:social") { setUtilityScreen("none"); setDeveloperScreen(null); setSpace("social"); setTab("Social"); } else if (url === "native:develop") { void openDeveloperWorkspace(); } else void Linking.openURL(url).catch(() => showNotice("Could not open this MAS page. Check your connection and try again.")); }}>
                   <View style={styles.toolIcon}><Text style={styles.toolIconText}>{icon}</Text></View>
@@ -2887,7 +2865,6 @@ export default function App() {
                       <Text style={styles.toolTitle}>{proLoading ? "Checking subscription…" : proSubscription?.status === "active" ? "Subscription active" : proSubscription?.status === "cancelled" ? "Subscription cancelled" : "Free plan"}</Text>
                       <Text style={styles.toolDescription}>{proSubscription?.current_period_end ? (proSubscription.status === "cancelled" ? "Access ends " : "Current period ends ") + new Date(proSubscription.current_period_end).toLocaleDateString() : proSubscription?.status === "active" ? "Your active plan is recorded in MAS." : "Activate Developer Pro to access paid developer features."}</Text>
                     </View>
-                    <TouchableOpacity onPress={() => void Linking.openURL("https://malawian-app-store-j6pm.vercel.app/console/subscription").catch(() => showNotice("Could not open Developer Pro checkout."))}><Text style={styles.secondaryButtonText}>Manage plan →</Text></TouchableOpacity>
                   </View>
                   <View style={styles.composeCard}>
                     <Text style={styles.sectionTitle}>Included tools</Text>
@@ -2898,7 +2875,6 @@ export default function App() {
                       "Product promotion and Spotlight application tools",
                       "Kwacha checkout through the existing PayChangu workflow",
                     ].map((item) => <Text key={item} style={styles.postTag}>✓  {item}</Text>)}
-                    <TouchableOpacity style={[styles.primaryButton, { backgroundColor: accentColor }]} onPress={() => void Linking.openURL("https://malawian-app-store-j6pm.vercel.app/console/subscription").catch(() => showNotice("Could not open secure checkout."))}><Text style={styles.primaryButtonText}>{proSubscription?.status === "active" ? "Open subscription management" : "Continue to secure checkout"}</Text></TouchableOpacity>
                     <Text style={styles.disclaimer}>The hosted checkout and cancellation actions remain on the MAS web service so payment validation and subscription changes stay server-side. If prompted, sign in to your MAS account in the browser.</Text>
                   </View>
                 </>
@@ -3105,10 +3081,7 @@ export default function App() {
                         <Text style={styles.postTag}>{item.status}</Text>
                       </View>
                       <TouchableOpacity accessibilityRole="button" onPress={() => {
-                        if (item.action === "Open assistant console") void Linking.openURL("https://malawian-app-store-j6pm.vercel.app/console/assistant").catch(() => showNotice("Could not open the MAS assistant. Check your connection and try again."));
-                        else if (item.action === "Open promotion console") void Linking.openURL("https://malawian-app-store-j6pm.vercel.app/advertise").catch(() => showNotice("Could not open the promotion console. Check your connection and try again."));
                         else if (item.action === "Open promotion campaign manager") setDeveloperScreen("Promote a product");
-                        else if (item.action === "Open security console") void Linking.openURL("https://malawian-app-store-j6pm.vercel.app/console/security").catch(() => showNotice("Could not open the security console. Check your connection and try again."));
                         else if (item.action === "Open Social") { setDeveloperScreen(null); setSpace("social"); setTab("Social"); }
                         else if (item.action === "Open Explore") { setDeveloperScreen(null); setSpace("user"); setTab("Explore"); }
                         else if (item.action === "Open notifications") { setDeveloperScreen(null); setUtilityScreen("notifications"); }
@@ -3125,7 +3098,6 @@ export default function App() {
                         else if (item.action === "Open Social" || item.action === "Review Social test") { setDeveloperScreen(null); setSocialSection("Feed"); setSpace("social"); setTab("Social"); }
                         else if (item.action === "Open notifications") { setDeveloperScreen(null); setUtilityScreen("notifications"); }
                         else if (item.action === "Record test status" || item.action === "Review account test") setDeveloperScreen("Testing");
-                        else if (item.action === "Review analytics requirements") void Linking.openURL("https://malawian-app-store-j6pm.vercel.app/advertise").catch(() => showNotice("Could not open campaign analytics. Check your connection and try again."));
                         else showNotice(item.status === "Integration pending" || item.status === "Backend check" || item.status === "Integration test" ? "This action needs its backend integration and device testing before it can be marked complete." : "Review the checklist above and verify it during native app testing.");
                       }}><Text style={styles.secondaryButtonText}>Review →</Text></TouchableOpacity>
                     </View>
