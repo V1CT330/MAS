@@ -38,7 +38,7 @@ export default function NativeWalletScreen({ onBack, onOpenSubscription }: Props
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 18, paddingBottom: 36 },
-  back: { paddingVertical: 10, marginBottom: 8 },
+  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 10, marginBottom: 8 },
   backText: { color: "#1877F2", fontSize: 13, fontWeight: "700" },
   intro: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#D7DEE8" },
   eyebrow: { color: "#A16207", fontSize: 11, fontWeight: "800", letterSpacing: 0.6 },
