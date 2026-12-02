@@ -111,4 +111,5 @@ const styles = StyleSheet.create({
   primaryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   error: { backgroundColor: "#FFF7ED", borderRadius: 10, padding: 12, marginTop: 14 },
   errorText: { color: "#9A3412", fontSize: 12, marginBottom: 8 },
+  retry: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
 });
