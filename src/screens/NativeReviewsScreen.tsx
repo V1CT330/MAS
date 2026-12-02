@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { supabase } from "../lib/supabase";
 
@@ -79,7 +80,7 @@ export default function NativeReviewsScreen({ onBack, onSelectListing }: Props) 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Text style={styles.backText}>‹ Developer dashboard</Text>
+        <Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text>
       </TouchableOpacity>
       <Text style={styles.eyebrow}>PRODUCT FEEDBACK</Text>
       <Text style={styles.title}>Reviews</Text>
@@ -112,7 +113,7 @@ export default function NativeReviewsScreen({ onBack, onSelectListing }: Props) 
                   {review.developer_reply?.trim() ? "Replied" : "Awaiting reply"}
                 </Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => onSelectListing(review.listing_id)} style={styles.openButton}>
-                  <Text style={styles.openText}>Open product to reply ›</Text>
+                  <View style={styles.openContent}><Text style={styles.openText}>Open product to reply</Text><Ionicons name="chevron-forward" size={16} color="#1A73E8" /></View>
                 </TouchableOpacity>
               </View>
             </View>
@@ -133,7 +134,7 @@ function Action({ title, onPress }: { title: string; onPress: () => void }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 16, paddingBottom: 36 },
-  back: { paddingVertical: 8, marginBottom: 12 },
+  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
   backText: { color: "#1765CC", fontSize: 13, fontWeight: "700" },
   eyebrow: { color: "#1765CC", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
   title: { color: "#172B4D", fontSize: 26, fontWeight: "800", marginTop: 4 },
@@ -161,6 +162,6 @@ const styles = StyleSheet.create({
   openText: { color: "#1765CC", fontSize: 11, fontWeight: "700" },
   error: { backgroundColor: "#FFF7ED", borderColor: "#FED7AA", borderWidth: 1, borderRadius: 10, padding: 12 },
   errorText: { color: "#9A3412", fontSize: 12, lineHeight: 18 },
-  action: { backgroundColor: "#1877F2", borderRadius: 8, minHeight: 40, justifyContent: "center", alignItems: "center", paddingHorizontal: 14, marginTop: 10 },
+  action: { backgroundColor: "#1877F2", borderRadius: 8, minHeight: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: 14, marginTop: 10 },
   actionText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
 });
