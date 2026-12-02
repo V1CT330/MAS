@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { supabase } from "../lib/supabase";
@@ -161,7 +162,7 @@ export default function NativeVerificationScreen({ onBack }: Props) {
 
   if (loading) return <View style={s.center}><ActivityIndicator color="#1A73E8" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-    <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>‹  Developer dashboard</Text></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Verification</Text>
     <Text style={s.copy}>Verify your identity to build trust with users and meet MAS publishing requirements.</Text>
@@ -216,7 +217,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  back: { paddingVertical: 8, marginBottom: 12 },
+  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
   backText: { color: "#1A73E8", fontSize: 13, fontWeight: "600" },
   eyebrow: { color: "#1A73E8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
   title: { color: "#111827", fontSize: 25, fontWeight: "700", marginTop: 4 },
@@ -241,10 +242,10 @@ const s = StyleSheet.create({
   input: { minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 9, paddingHorizontal: 11, marginTop: 10, color: "#111827", backgroundColor: "#FFF" },
   file: { minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 9, paddingHorizontal: 11, justifyContent: "center", marginTop: 10 },
   fileText: { color: "#475569", fontSize: 12 },
-  button: { backgroundColor: "#1A73E8", minHeight: 42, borderRadius: 9, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 12 },
+  button: { backgroundColor: "#1A73E8", minHeight: 44, borderRadius: 9, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 12 },
   buttonText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
   disabled: { opacity: 0.55 },
-  refresh: { paddingVertical: 15, alignItems: "center" },
+  refresh: { minHeight: 44, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
   refreshText: { color: "#1A73E8", fontSize: 12, fontWeight: "700" },
   message: { color: "#334155", fontSize: 12, lineHeight: 18, marginTop: 8 },
   note: { color: "#475569", fontSize: 11, lineHeight: 17, marginTop: 8 },
