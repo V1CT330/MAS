@@ -53,4 +53,5 @@ const styles = StyleSheet.create({
   link: { color: "#1877F2", fontSize: 13, fontWeight: "700", marginTop: 9 },
   subscriptionLink: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   warning: { color: "#A16207", fontSize: 12, fontWeight: "700", marginTop: 9 },
+  subscriptionLink: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 });
