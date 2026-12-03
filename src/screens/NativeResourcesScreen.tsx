@@ -32,12 +32,12 @@ const GUIDES = [
   },
   {
     title: "Tutorial: your first release",
-    body: "1. Switch to developer mode in Account settings.
+    body: `1. Switch to developer mode in Account settings.
 2. Verify your phone over WhatsApp and submit KYC.
 3. Open Products and choose New product.
 4. Fill in the listing, upload an icon and screenshots, add tags and keywords.
 5. Use the AI publishing assistant to check quality and fix anything missing.
-6. Save as a draft, then publish when the score is above 75.",
+6. Save as a draft, then publish when the score is above 75.`,
   },
 ];
 
