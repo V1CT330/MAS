@@ -33,5 +33,11 @@
   "devDependencies": {
     "@types/react": "~19.1.10",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "image-size": "2.0.3",
+    "postcss": "8.5.23",
+    "tar": "8.0.2",
+    "minimatch": "11.0.8"
   }
 }
