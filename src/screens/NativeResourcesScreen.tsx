@@ -47,8 +47,8 @@ const FAQS = [
     answer: "Most products are reviewed within two working days. Subscribers go into the priority queue.",
   },
   {
-    question: "What does Developer Pro cost and include?",
-    answer: "Developer Pro costs MK5,000 per month and includes one active published listing. Additional listings cost MK1,000 per listing per month. Developer accounts remain free. One published listing included. Additional published listings at MK1,000 per listing/month. Priority review queue. Advanced analytics. AI publishing assistant. Featured developer profile opportunities. Beta testing tools. Team collaboration. Priority support. Early access to new platform features.",
+    question: "What premium developer tools are available?",
+    answer: "Developer Pro is postponed and is not currently available for purchase or trial. Developer accounts remain free. Each published app or website costs MK1,000 per month or MK12,000 per year, billed separately per listing. Drafts and rejected listings are not billed. Advanced analytics, beta testing and team collaboration are planned for a future release.",
   },
   {
     question: "Do I need KYC to publish?",
