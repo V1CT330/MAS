@@ -34,7 +34,7 @@ const isIncompleteDraft = (product: Product) => {
 };
 const LINKS = [
   { title: "Publishing", path: "/upload", description: "Create drafts and submit products for review.", icon: "cloud-upload-outline" },
-  { title: "Developer Pro", path: "/console/subscription", description: "View plan status and use secure PayChangu checkout.", icon: "rocket-outline" },
+  { title: "Premium tools", path: "/console/subscription", description: "Developer Pro is postponed. View existing access and future premium tools.", icon: "rocket-outline" },
   { title: "Verification", path: "/console/verification", description: "Continue the existing identity verification process.", icon: "shield-checkmark-outline" },
   { title: "Analytics", path: "/console/analytics", description: "Open the existing developer analytics workflow.", icon: "analytics-outline" },
   { title: "Reviews", path: "/console/reviews", description: "Read product ratings and open listings to reply to customers.", icon: "chatbox-ellipses-outline" },
