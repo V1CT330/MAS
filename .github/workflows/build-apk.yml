@@ -93,15 +93,12 @@ jobs:
       - name: Type-check the native app
         run: npm run typecheck
 
-      - name: Inspect Expo archive extraction compatibility
-        shell: bash
+      - name: Verify Expo CLI tar v8 compatibility patch
         run: |
-          set -euo pipefail
-          node -p '"Installed tar: " + require("tar/package.json").version'
-          sed -n '170,215p' node_modules/expo/node_modules/@expo/cli/build/src/utils/npm.js
+          node -e 'const fs=require("node:fs"); const p="node_modules/expo/node_modules/@expo/cli/build/src/utils/npm.js"; const s=fs.readFileSync(p,"utf8"); if (!s.includes("input: stream.pipe(transformStream)")) throw new Error("Expo CLI tar v8 compatibility patch was not applied.");'
 
       - name: Generate native Android project
-        run: npx expo prebuild --platform android --non-interactive
+        run: CI=1 npx expo prebuild --platform android
 
       - name: Install required Android NDK
         shell: bash
