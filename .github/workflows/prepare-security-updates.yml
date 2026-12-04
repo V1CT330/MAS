@@ -32,7 +32,7 @@ jobs:
 
       - name: Pin patched Metro release for React Native 0.81
         run: |
-          node -e 'const fs=require("node:fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...(p.overrides||{}), metro:"0.83.8"}; fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\\n");'
+          node -e 'const fs=require("node:fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...(p.overrides||{}), metro:"0.83.8"}; fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");'
 
       - name: Synchronize package metadata
         run: npm install --package-lock-only --ignore-scripts --no-audit
