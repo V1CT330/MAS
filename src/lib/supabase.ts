@@ -1,5 +1,5 @@
 import "react-native-url-polyfill/auto";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { secureAuthStorage } from "./secure-auth-storage";
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
@@ -46,7 +46,7 @@ export const supabase = createClient(
       fetch: createSupabaseFetch(isSupabaseConfigured ? supabaseKey : "placeholder-publishable-key"),
     },
     auth: {
-      storage: AsyncStorage,
+      storage: secureAuthStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
