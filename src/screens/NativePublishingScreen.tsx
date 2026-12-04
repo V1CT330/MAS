@@ -196,7 +196,7 @@ export default function NativePublishingScreen({ onSaved }: Props) {
     <View style={styles.intro}>
       <Text style={styles.eyebrow}>PUBLISHING</Text>
       <Text style={styles.heading}>Create a listing</Text>
-      <Text style={styles.subheading}>Start with a draft. Each published app or website costs MK1,000 per month or MK12,000 per year. Draft and rejected listings are not billed. Payment and publishing coverage are managed in the MAS WebApp.</Text>
+      <Text style={styles.subheading}>Start with a draft. Each published app or website costs MK1,000 per month or MK12,000 per year. Payment is available after submission for review; the paid period begins when published. Drafts and rejected listings do not incur a publishing period. Payment is managed in the MAS WebApp.</Text>
     </View>
     <View style={styles.panel}>
       <Text style={styles.label}>Listing type</Text>
