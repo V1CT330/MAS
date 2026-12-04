@@ -97,7 +97,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e 'const fs=require("node:fs"); const p="node_modules/expo/node_modules/@expo/cli/build/src/utils/npm.js"; const lines=fs.readFileSync(p,"utf8").split("\\n"); console.log("Installed tar:",require("tar/package.json").version); console.log(lines.slice(165,215).map((line,i)=>String(i+166).padStart(4)+": "+line).join("\\n"));'
+          node -p '"Installed tar: " + require("tar/package.json").version'
+          sed -n '170,215p' node_modules/expo/node_modules/@expo/cli/build/src/utils/npm.js
 
       - name: Generate native Android project
         run: npx expo prebuild --platform android --non-interactive
