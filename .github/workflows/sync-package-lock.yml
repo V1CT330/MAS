@@ -1,0 +1,54 @@
+name: Sync native MAS npm lockfile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-package-lock.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mas-native-lock-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Regenerate npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit
+
+      - name: Verify clean locked installation
+        run: npm ci
+
+      - name: Type-check native MAS
+        run: npm run typecheck
+
+      - name: Commit verified lockfile
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Native npm lockfile is already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: synchronize native MAS npm lockfile"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
