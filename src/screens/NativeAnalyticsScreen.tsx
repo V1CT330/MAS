@@ -323,9 +323,9 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
     {exportError ? <Text accessibilityRole="alert" style={styles.inlineError}>{exportError}</Text> : null}
     {!loading && !error && !pro ? <View style={styles.proSection}>
       <Text style={styles.proTag}>DEVELOPER PRO</Text>
-      <Text style={styles.sectionTitle}>Advanced analytics is a Pro feature</Text>
-      <Text style={styles.subtitle}>Upgrade to view performance trends, audience breakdowns and product comparisons. Access is based on your confirmed Pro entitlement, including an active trial or paid period.</Text>
-      <Text style={styles.subtitle}>Developer Pro management is available in the native Developer Mode subscription screen. No website will be opened.</Text>
+      <Text style={styles.sectionTitle}>Advanced analytics is planned for a future premium release</Text>
+      <Text style={styles.subtitle}>Performance trends, audience breakdowns and product comparisons are postponed until MAS is ready to launch its premium tools. They are not required for basic publishing.</Text>
+      <Text style={styles.subtitle}>No new Developer Pro subscriptions or trials are currently available.</Text>
     </View> : null}
     {!loading && !error && pro ? <>
       <View style={styles.section}>
