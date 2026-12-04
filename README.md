@@ -34,3 +34,8 @@ The production build workflow and the active Expo project configuration must be 
 - Existing MAS Supabase backend, subject to deployed schema and row-level security.
 - Provider credentials and privileged operations remain server-side.
 - The native client must never mark a payment as paid or a developer as verified without server confirmation.
+
+
+## Dependency and release verification
+
+The production Android workflow uses `npm ci` against `package-lock.json`. The repository includes a controlled lockfile synchronization workflow that verifies a clean installation and native TypeScript checks before committing lockfile updates. Production APK builds remain separate from development previews.
