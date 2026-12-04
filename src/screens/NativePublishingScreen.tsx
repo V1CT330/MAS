@@ -196,7 +196,7 @@ export default function NativePublishingScreen({ onSaved }: Props) {
     <View style={styles.intro}>
       <Text style={styles.eyebrow}>PUBLISHING</Text>
       <Text style={styles.heading}>Create a listing</Text>
-      <Text style={styles.subheading}>Start with a draft. You can complete the checklist and request review after saving.</Text>
+      <Text style={styles.subheading}>Start with a draft. Each published app or website costs MK1,000 per month or MK12,000 per year. Draft and rejected listings are not billed.</Text>
     </View>
     <View style={styles.panel}>
       <Text style={styles.label}>Listing type</Text>
