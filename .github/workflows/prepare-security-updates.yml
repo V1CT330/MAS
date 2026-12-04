@@ -1,0 +1,50 @@
+name: Prepare compatible Android dependency security updates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/prepare-security-updates.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install current locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Apply only compatible security fixes
+        continue-on-error: true
+        run: npm audit fix --ignore-scripts
+      - name: Install the updated lockfile
+        run: npm ci --ignore-scripts
+      - name: Verify Expo SDK dependency compatibility
+        run: npx expo install --check
+      - name: Type check native app
+        run: npm run typecheck
+      - name: Export Android bundle
+        run: npx expo export --platform android
+      - name: Capture remaining vulnerability report
+        if: always()
+        continue-on-error: true
+        run: npm audit --json > audit-after.json
+      - name: Upload reviewed dependency changes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mas-android-security-update-candidate
+          path: |
+            package.json
+            package-lock.json
+            audit-after.json
+          if-no-files-found: error
+          retention-days: 3
