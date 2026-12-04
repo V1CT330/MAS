@@ -13,7 +13,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/mas-adaptive-foreground.png",
         "backgroundColor": "#FFFFFF"
-      }
+      },
+      "allowBackup": false
     },
     "ios": {
       "supportsTablet": true,
