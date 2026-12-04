@@ -8,7 +8,8 @@
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
     "build:preview": "eas build --platform android --profile preview",
-    "build:production": "eas build --platform android --profile production"
+    "build:production": "eas build --platform android --profile production",
+    "postinstall": "node scripts/patch-expo-cli-tar.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
