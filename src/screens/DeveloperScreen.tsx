@@ -33,7 +33,7 @@ const isIncompleteDraft = (product: Product) => {
     || (website && !/^https?:\/\/.+\..+/.test(product.website_url ?? ""));
 };
 const LINKS = [
-  { title: "Publishing", path: "/upload", description: "Create drafts and submit products for review.", icon: "cloud-upload-outline" },
+  { title: "Publishing", path: "/upload", description: "Create drafts and submit products for review. Publishing payments are managed in the MAS WebApp.", icon: "cloud-upload-outline" },
   { title: "Premium tools", path: "/console/subscription", description: "Developer Pro is postponed. View existing access and future premium tools.", icon: "rocket-outline" },
   { title: "Verification", path: "/console/verification", description: "Continue the existing identity verification process.", icon: "shield-checkmark-outline" },
   { title: "Analytics", path: "/console/analytics", description: "Open the existing developer analytics workflow.", icon: "analytics-outline" },
