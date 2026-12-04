@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   prepare:
@@ -16,17 +16,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: Install current locked dependencies
+      - name: Resolve security overrides into the lockfile
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Install locked dependencies
         run: npm ci --ignore-scripts
-      - name: Apply only compatible security fixes
+      - name: Apply remaining compatible security fixes
         continue-on-error: true
         run: npm audit fix --ignore-scripts
-      - name: Install the updated lockfile
-        run: npm ci --ignore-scripts
+      - name: Refresh and install the final lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm ci --ignore-scripts
       - name: Verify Expo SDK dependency compatibility
         run: npx expo install --check
       - name: Type check native app
@@ -37,6 +43,22 @@ jobs:
         if: always()
         continue-on-error: true
         run: npm audit --json > audit-after.json
+      - name: Block critical and unexpected high severity vulnerabilities
+        run: |
+          node -e 'const a=require("./audit-after.json"); const v=Object.entries(a.vulnerabilities||{}); const bad=v.filter(([name,item])=>item.severity==="critical"||(item.severity==="high"&&name!=="image-size")); if(bad.length){console.error(bad.map(([name,item])=>name+": "+item.severity).join("\n")); process.exit(1)}'
+      - name: Commit verified lockfile security fixes
+        run: |
+          git fetch origin main
+          git rebase origin/main
+          if git diff --quiet -- package-lock.json; then
+            echo "No lockfile changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "security: update compatible Android dependencies"
+          git push origin HEAD:main
       - name: Upload reviewed dependency changes
         if: always()
         uses: actions/upload-artifact@v4
