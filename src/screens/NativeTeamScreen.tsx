@@ -152,7 +152,7 @@ export default function NativeTeamScreen({ onBack, onUpgrade }: Props) {
     </View>
     {loading ? <View style={styles.center}><ActivityIndicator color={BLUE} /><Text style={styles.muted}>Checking Developer Pro access…</Text></View> :
       error ? <View style={styles.card}><Text style={styles.cardTitle}>Unable to load workspace</Text><Text style={styles.muted}>{error}</Text><Action label="Retry" onPress={() => void load()} /></View> :
-      !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team collaboration requires Developer Pro</Text><Text style={styles.muted}>An active paid subscription is required to invite collaborators and manage workspace activity.</Text><Action label="View subscription" onPress={onUpgrade} /></View> :
+      !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team collaboration is postponed</Text><Text style={styles.muted}>Team collaboration will be introduced after MAS completes launch readiness. It is not required for basic publishing.</Text><Action label="View premium tools status" onPress={onUpgrade} /></View> :
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Invite a member</Text>
