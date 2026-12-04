@@ -32,7 +32,7 @@ if (source.includes(compatible)) {
 }
 
 if (!source.includes(legacy)) {
-  const pkgPath = path.resolve(path.dirname(target), "../../package.json");
+  const pkgPath = path.resolve(path.dirname(target), "../../../package.json");
   let version = "unknown";
   try {
     version = JSON.parse(fs.readFileSync(pkgPath, "utf8")).version;
