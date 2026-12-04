@@ -59,20 +59,19 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content}>
     <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
-    <Text style={s.title}>Developer Pro</Text>
-    <Text style={s.copy}>Professional tools for developers building in Malawi's digital ecosystem.</Text>
+    <Text style={s.title}>Premium developer tools</Text>
+    <Text style={s.copy}>Developer Pro is postponed while MAS completes launch readiness.</Text>
 
     <View style={s.panel}>
-      <Text style={s.price}>MK 5,000</Text>
-      <Text style={s.copy}>per month</Text>
+      <Text style={s.copy}>No Pro price or new checkout is currently offered.</Text>
       <View style={[s.statusPill, active ? s.active : s.inactive]}><Text style={s.statusText}>{active ? (trialing ? "Free trial" : cancelled ? "Cancelled · access remains active" : "Active") : "Free plan"}</Text></View>
       {periodEnd ? <Text style={s.copy}>{cancelled ? "Access ends" : trialing ? "Trial ends" : "Current period ends"} {periodEnd}</Text> : null}
-      <Text style={s.body}>{active ? (trialing ? "Your Developer Pro trial is active. Pro access continues until the trial period ends." : "Your Pro entitlement is currently active.") : "Upgrade when you need the additional publishing and growth tools."}</Text>
+      <Text style={s.body}>{active ? (trialing ? "Your Developer Pro trial is active. Pro access continues until the trial period ends." : "Your Pro entitlement is currently active.") : "New Developer Pro subscriptions are paused. Basic Developer Mode and per-listing publishing remain separate."}</Text>
       <TouchableOpacity accessibilityRole="button" disabled style={[s.button, s.disabled]}>
-        <Text style={s.buttonText}>Native checkout not available yet</Text>
+        <Text style={s.buttonText}>New Pro subscriptions are paused</Text>
       </TouchableOpacity>
       <Text style={s.note}>Subscription checkout and cancellation are not yet implemented in the native app. This screen will not redirect you to a website.</Text>
-      <Text style={s.note}>New developers may be eligible for a one-time 90-day trial. Eligibility is confirmed by MAS on the secure subscription page. Payments and cancellations remain server-side through PayChangu; this screen never writes subscription status directly.</Text>
+      <Text style={s.note}>New Pro trials are paused. Existing Pro access remains available only until its recorded expiry date. Payments and cancellations remain server-side; this screen never writes subscription status directly.</Text>
     </View>
 
     <View style={s.section}>
