@@ -23,8 +23,8 @@ export default function NativeWalletScreen({ onBack, onOpenSubscription }: Props
       <Text style={styles.section}>How earnings will work</Text>
       <View style={styles.infoRow}>
         <Text style={styles.infoTitle}>Payments</Text>
-        <Text style={styles.body}>Developer Pro checkout is supported. Marketplace purchases and Social creator payments still need their own verified transaction flows.</Text>
-        <TouchableOpacity accessibilityRole="button" onPress={onOpenSubscription} style={styles.subscriptionLink}><Text style={styles.link}>View Developer Pro</Text><Ionicons name="chevron-forward" size={17} color="#1A73E8" /></TouchableOpacity>
+        <Text style={styles.body}>Developer Pro is postponed and no Pro checkout is available. Per-listing publishing fees are handled separately. Marketplace purchases and Social creator payments still need their own verified transaction flows.</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={onOpenSubscription} style={styles.subscriptionLink}><Text style={styles.link}>View premium tools status</Text><Ionicons name="chevron-forward" size={17} color="#1A73E8" /></TouchableOpacity>
       </View>
       <View style={styles.infoRow}>
         <Text style={styles.infoTitle}>Payout protection</Text>
