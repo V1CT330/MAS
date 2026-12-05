@@ -11,7 +11,7 @@ permissions:
 # Serialize native APK builds without cancelling a build already in progress.
 concurrency:
   group: native-mas-android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-apk:
