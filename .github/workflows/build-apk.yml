@@ -89,6 +89,19 @@ jobs:
         run: npm ci
       - name: Verify Expo SDK dependency compatibility
         run: npx expo install --check
+      - name: Verify legacy glob dependency compatibility
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const globPackage = path.resolve('node_modules/@react-native/codegen/node_modules/glob/package.json');
+          const minimatchPackage = require.resolve('minimatch/package.json', { paths: [path.dirname(globPackage)] });
+          const minimatch = JSON.parse(fs.readFileSync(minimatchPackage, 'utf8'));
+          if (!minimatch.version.startsWith('3.')) {
+            throw new Error(`React Native Codegen glob@7 requires minimatch 3.x; resolved ${minimatch.version} at ${minimatchPackage}`);
+          }
+          console.log(`React Native Codegen glob resolves compatible minimatch ${minimatch.version}.`);
+          NODE
 
       - name: Type-check the native app
         run: npm run typecheck
@@ -137,8 +150,8 @@ jobs:
           console.log('Codegen config:', JSON.stringify(pkg.codegenConfig));
           console.log('Codegen source directory exists:', fs.existsSync(sourceDir), sourceDir);
           const codegenPath = require.resolve('@react-native/codegen/lib/cli/combine/combine-js-to-schema.js');
-          const lines = fs.readFileSync(codegenPath, 'utf8').split(/\\r?\\n/);
-          console.log(lines.slice(42, 82).map((line, i) => String(i + 43).padStart(4) + ': ' + line).join('\\n'));
+          const lines = fs.readFileSync(codegenPath, 'utf8').split(/\r?\n/);
+          console.log(lines.slice(42, 82).map((line, i) => String(i + 43).padStart(4) + ': ' + line).join('\n'));
           const globPath = path.resolve('node_modules/@react-native/codegen/node_modules/glob/package.json');
           console.log('Codegen glob version:', JSON.parse(fs.readFileSync(globPath, 'utf8')).version);
           NODE
