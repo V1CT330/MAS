@@ -101,6 +101,11 @@ jobs:
           const legacyBrace = JSON.parse(fs.readFileSync(legacyBracePath, 'utf8'));
           const rootMinimatchPath = require.resolve('minimatch/package.json', { paths: [process.cwd()] });
           const rootMinimatch = JSON.parse(fs.readFileSync(rootMinimatchPath, 'utf8'));
+          const testExcludePackage = path.resolve('node_modules/test-exclude/package.json');
+          const testExcludeMinimatchPath = require.resolve('minimatch/package.json', { paths: [path.dirname(testExcludePackage)] });
+          const testExcludeMinimatch = JSON.parse(fs.readFileSync(testExcludeMinimatchPath, 'utf8'));
+          const testExcludeBracePath = require.resolve('brace-expansion/package.json', { paths: [path.dirname(testExcludeMinimatchPath)] });
+          const testExcludeBrace = JSON.parse(fs.readFileSync(testExcludeBracePath, 'utf8'));
           if (legacyMinimatch.version !== '3.1.5') {
             throw new Error(`React Native Codegen glob@7 requires minimatch 3.1.5; resolved ${legacyMinimatch.version}.`);
           }
@@ -110,7 +115,10 @@ jobs:
           if (rootMinimatch.version !== '11.0.10') {
             throw new Error(`Modern dependencies require patched minimatch 11.0.10; resolved ${rootMinimatch.version}.`);
           }
-          console.log('Verified minimatch 3.1.5 + brace-expansion 1.1.22 for Codegen and minimatch 11.0.10 for modern dependencies.');
+          if (testExcludeMinimatch.version !== '3.1.5' || testExcludeBrace.version !== '1.1.22') {
+            throw new Error(`test-exclude requires minimatch 3.1.5 and brace-expansion 1.1.22; resolved ${testExcludeMinimatch.version} and ${testExcludeBrace.version}.`);
+          }
+          console.log('Verified patched Codegen, test-exclude, and modern minimatch dependency paths.');
           NODE
 
       - name: Type-check the native app
