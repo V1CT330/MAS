@@ -89,18 +89,28 @@ jobs:
         run: npm ci
       - name: Verify Expo SDK dependency compatibility
         run: npx expo install --check
-      - name: Verify legacy glob dependency compatibility
+      - name: Verify native dependency compatibility
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
           const globPackage = path.resolve('node_modules/@react-native/codegen/node_modules/glob/package.json');
-          const minimatchPackage = require.resolve('minimatch/package.json', { paths: [path.dirname(globPackage)] });
-          const minimatch = JSON.parse(fs.readFileSync(minimatchPackage, 'utf8'));
-          if (!minimatch.version.startsWith('3.')) {
-            throw new Error(`React Native Codegen glob@7 requires minimatch 3.x; resolved ${minimatch.version} at ${minimatchPackage}`);
+          const legacyMinimatchPath = require.resolve('minimatch/package.json', { paths: [path.dirname(globPackage)] });
+          const legacyMinimatch = JSON.parse(fs.readFileSync(legacyMinimatchPath, 'utf8'));
+          const legacyBracePath = require.resolve('brace-expansion/package.json', { paths: [path.dirname(legacyMinimatchPath)] });
+          const legacyBrace = JSON.parse(fs.readFileSync(legacyBracePath, 'utf8'));
+          const rootMinimatchPath = require.resolve('minimatch/package.json', { paths: [process.cwd()] });
+          const rootMinimatch = JSON.parse(fs.readFileSync(rootMinimatchPath, 'utf8'));
+          if (legacyMinimatch.version !== '3.1.5') {
+            throw new Error(`React Native Codegen glob@7 requires minimatch 3.1.5; resolved ${legacyMinimatch.version}.`);
           }
-          console.log(`React Native Codegen glob resolves compatible minimatch ${minimatch.version}.`);
+          if (legacyBrace.version !== '1.1.22') {
+            throw new Error(`Legacy minimatch requires patched brace-expansion 1.1.22; resolved ${legacyBrace.version}.`);
+          }
+          if (rootMinimatch.version !== '11.0.10') {
+            throw new Error(`Modern dependencies require patched minimatch 11.0.10; resolved ${rootMinimatch.version}.`);
+          }
+          console.log('Verified minimatch 3.1.5 + brace-expansion 1.1.22 for Codegen and minimatch 11.0.10 for modern dependencies.');
           NODE
 
       - name: Type-check the native app
