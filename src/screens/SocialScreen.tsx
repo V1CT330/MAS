@@ -119,6 +119,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     setMessageDraft("");
     setSelectedPerson(null);
     setProfilePage(null);
+    setFocusedPostId(null);
+    setFocusedCommentId(null);
     setSection("Feed");
     setSearchTerm("");
     setInvestmentProfile(null);
