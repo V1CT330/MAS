@@ -397,15 +397,15 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
 
   const saveInvestmentProfile = async () => { if(!userId)return; setBusy(true); const {error:e}=await socialDb.from("social_investment_profiles").upsert({user_id:userId,role:investRole,organization_name:investOrg.trim()||null,headline:investHeadline.trim()||null,bio:investBio.trim()||null,location:investLocation.trim()||null,visibility:"public"},{onConflict:"user_id"}); if(e)setError(e.message); else await load({ silent: true }); setBusy(false); };
   const publishOpportunity = async () => { if(!userId)return; if(!["idea","prototype","early_revenue","growth","established"].includes(opportunityStage)){setError("Choose a valid opportunity stage.");return;} if(!["MWK","USD","ZAR","GBP","EUR"].includes(opportunityCurrency)){setError("Choose a supported funding currency.");return;} if(opportunityTitle.trim().length<3||opportunityDescription.trim().length<20||opportunityIndustry.trim().length<2){setError("Add a title, a description of at least 20 characters and an industry.");return;} const goal=opportunityGoal.trim()?Number(opportunityGoal):null; if(goal!==null&&(!Number.isFinite(goal)||goal<=0)){setError("Funding target must be a positive number.");return;} setBusy(true); const {error:e}=await socialDb.from("social_investment_opportunities").insert({founder_id:userId,title:opportunityTitle.trim(),description:opportunityDescription.trim(),industry:opportunityIndustry.trim(),stage:opportunityStage,funding_goal:goal,currency:opportunityCurrency,use_of_funds:opportunityFunds.trim()||null}); if(e)setError(e.message); else {setOpportunityTitle("");setOpportunityDescription("");setOpportunityIndustry("");setOpportunityGoal("");setOpportunityFunds("");await load({ silent: true });} setBusy(false); };
-  const updateOpportunity = async (item:Opportunity,status:"open"|"paused"|"closed") => {setBusy(true);const {error:e}=await socialDb.from("social_investment_opportunities").update({status}).eq("id",item.id).eq("founder_id",userId);if(e)setError(e.message);else await load();setBusy(false);};
+  const updateOpportunity = async (item:Opportunity,status:"open"|"paused"|"closed") => {setBusy(true);const {error:e}=await socialDb.from("social_investment_opportunities").update({status}).eq("id",item.id).eq("founder_id",userId);if(e)setError(e.message);else await load({ silent: true });setBusy(false);};
   const sendConnection = async (personId: string) => {
     if (!userId) return; setBusy(true);
     const { error: e } = await supabase.from("social_connections").insert({ requester_id:userId,recipient_id:personId,status:"pending" });
-    if (e) setError(e.message); else await load(); setBusy(false);
+    if (e) setError(e.message); else await load({ silent: true }); setBusy(false);
   };
   const respondConnection = async (connection: Connection, status: "accepted" | "declined") => {
     setBusy(true); const { error: e } = await supabase.from("social_connections").update({ status }).eq("id",connection.id);
-    if (e) setError(e.message); else await load(); setBusy(false);
+    if (e) setError(e.message); else await load({ silent: true }); setBusy(false);
   };
   const visibleSocialAlerts = socialAlerts.filter(alert => !alert.title.startsWith("New message from "));
 
