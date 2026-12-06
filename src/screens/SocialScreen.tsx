@@ -3,7 +3,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ActivityIndicator, Alert, AppState, Image, Linking, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
-import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
+import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder } from "expo-audio";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { supabase } from "../lib/supabase";
 
@@ -57,6 +57,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
   const [commentDraft, setCommentDraft] = useState("");
   const [commentTarget, setCommentTarget] = useState<{ postId: string; parentId: string | null } | null>(null);
   const [commentAudio, setCommentAudio] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
+  const [isRecordingComment, setIsRecordingComment] = useState(false);
+  const commentRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [messageDraft, setMessageDraft] = useState("");
   const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
   const [profilePage, setProfilePage] = useState<string | null>(null);
@@ -317,6 +319,34 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     finally { setBusy(false); }
   };
 
+  const recordCommentVoice = async () => {
+    try {
+      if (isRecordingComment) {
+        await commentRecorder.stop();
+        setIsRecordingComment(false);
+        const uri = commentRecorder.uri;
+        if (!uri) throw new Error("The recording could not be saved.");
+        const asset = { uri, name: `comment-voice-${Date.now()}.m4a`, mimeType: "audio/mp4", size: 1 } as DocumentPicker.DocumentPickerAsset;
+        setCommentAudio(asset);
+        await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+        setError("");
+        return;
+      }
+      const permission = await AudioModule.requestRecordingPermissionsAsync();
+      if (!permission.granted) { setError("Microphone permission is required to record a voice note."); return; }
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await commentRecorder.prepareToRecordAsync();
+      commentRecorder.record();
+      setIsRecordingComment(true);
+      setCommentAudio(null);
+      setError("");
+    } catch (e) {
+      setIsRecordingComment(false);
+      setError(e instanceof Error ? e.message : "Could not record a voice note.");
+      try { await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }); } catch {}
+    }
+  };
+
   const chooseVoice = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({ type:["audio/*"], copyToCacheDirectory:true, multiple:false });
@@ -517,9 +547,15 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
             </View>)}
             {commentTarget?.postId === post.id ? <View style={s.commentBox}>
               <Text style={s.muted}>{commentTarget.parentId ? "Replying to comment" : "Comment on post"}</Text>
-              <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder="Write a reply…" style={s.input} />
+              <Text style={s.muted}>Comment</Text>
+              <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder="Write a comment…" style={s.input} />
+              <Text style={s.muted}>Voice note</Text>
               {commentAudio ? <Text style={s.muted}>Voice: {commentAudio.name}</Text> : null}
-              <View style={s.row}><Action title="Attach voice recording" secondary onPress={() => void chooseVoice()} /><Action title="Send" disabled={busy} onPress={() => void submitComment()} /></View>
+              <View style={s.row}>
+                <Action title={isRecordingComment ? "Stop recording" : "Record voice"} icon={isRecordingComment ? "stop-circle-outline" : "microphone-outline"} secondary onPress={() => void recordCommentVoice()} />
+                <Action title="Attach audio" icon="paperclip" secondary onPress={() => void chooseVoice()} />
+              </View>
+              <View style={s.row}><Action title="Comment" disabled={busy || isRecordingComment} onPress={() => void submitComment()} /></View>
               <TouchableOpacity onPress={() => {setCommentTarget(null);setCommentDraft("");setCommentAudio(null);}}><Text style={s.muted}>Cancel</Text></TouchableOpacity>
             </View> : null}
           </View>;
