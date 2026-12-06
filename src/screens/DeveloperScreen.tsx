@@ -83,6 +83,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [reputation, setReputation] = useState(0);
   const [subscription, setSubscription] = useState<Subscription>(null);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [productIconUrls, setProductIconUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -161,8 +162,23 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       ]);
       if (requestId !== loadGeneration.current) return;
       const dashboardErrors: string[] = [];
-      if (listingResult.error) { setProducts([]); dashboardErrors.push("Products: " + listingResult.error.message); }
-      else setProducts((listingResult.data ?? []) as Product[]);
+      if (listingResult.error) { setProducts([]); setProductIconUrls({}); dashboardErrors.push("Products: " + listingResult.error.message); }
+      else {
+        const listingRows = (listingResult.data ?? []) as Product[];
+        setProducts(listingRows);
+        const iconPairs = await Promise.all(listingRows.slice(0, 5).map(async (product) => {
+          if (!product.icon_url) return [product.id, ""] as const;
+          if (/^https?:\\/\\//i.test(product.icon_url)) return [product.id, product.icon_url] as const;
+          try {
+            const { data } = await supabase.storage.from("app-assets").createSignedUrl(product.icon_url, 60 * 60);
+            return [product.id, data?.signedUrl ?? ""] as const;
+          } catch {
+            return [product.id, ""] as const;
+          }
+        }));
+        if (requestId !== loadGeneration.current) return;
+        setProductIconUrls(Object.fromEntries(iconPairs.filter((entry) => Boolean(entry[1]))));
+      }
       if (statsResult.error) { setMetrics([]); dashboardErrors.push("Analytics: " + statsResult.error.message); }
       else setMetrics((statsResult.data ?? []) as Metric[]);
       if (reputationResult.error) { setReputation(0); dashboardErrors.push("Reputation: " + reputationResult.error.message); }
@@ -418,6 +434,25 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             <Text style={styles.metricNote}>{note}</Text>
           </View>)}
         </View>
+        <View style={styles.trendChart}>
+          {metrics.length && metrics.slice(-14).some((item) => Number(item.views ?? 0) + Number(item.installs ?? 0) > 0) ? (() => {
+            const rows = metrics.slice(-14);
+            const maximum = Math.max(1, ...rows.map((item) => Math.max(Number(item.views ?? 0), Number(item.installs ?? 0))));
+            return rows.map((item) => (
+              <View key={item.day} style={styles.trendDay}>
+                <View style={styles.trendBars}>
+                  <View style={[styles.trendBar, styles.trendViews, { height: Math.max(3, Number(item.views ?? 0) / maximum * 92) }]} />
+                  <View style={[styles.trendBar, styles.trendInstalls, { height: Math.max(3, Number(item.installs ?? 0) / maximum * 92) }]} />
+                </View>
+                <Text style={styles.trendDate}>{item.day.slice(5)}</Text>
+              </View>
+            ));
+          })() : <Text style={styles.metricNote}>Performance data will appear here as people discover and use your products.</Text>}
+        </View>
+        <View style={styles.trendLegend}>
+          <View style={styles.trendLegendItem}><View style={[styles.trendLegendDot, styles.trendViews]} /><Text style={styles.metricNote}>Views</Text></View>
+          <View style={styles.trendLegendItem}><View style={[styles.trendLegendDot, styles.trendInstalls]} /><Text style={styles.metricNote}>Installs</Text></View>
+        </View>
       </View>
 
       <View style={styles.panel}>
@@ -461,7 +496,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         </View>
         {loading ? <ActivityIndicator color="#1A73E8" style={styles.inlineLoader} /> : recentProducts.length ? recentProducts.map((product) => (
           <TouchableOpacity key={product.id} accessibilityRole="button" onPress={() => setSelectedProduct(product)} style={styles.product}>
-            <View style={styles.productIcon}><Text style={styles.productIconText}>{product.name.slice(0, 1).toUpperCase()}</Text></View>
+            <View style={styles.productIcon}>{productIconUrls[product.id] ? <Image source={{ uri: productIconUrls[product.id] }} style={styles.recentProductImage} /> : <Text style={styles.productIconText}>{product.name.slice(0, 1).toUpperCase()}</Text>}</View>
             <View style={styles.productInfo}>
               <Text numberOfLines={1} style={styles.productName}>{product.name}</Text>
               <Text numberOfLines={1} style={styles.metricNote}>{Number(product.downloads ?? 0).toLocaleString()} {product.kind === "website" ? "visits" : "installs"} · {Number(product.rating_count ?? 0)} ratings</Text>
@@ -657,6 +692,16 @@ const styles = StyleSheet.create({
   textActionContent: { flexDirection: "row", alignItems: "center", gap: 4 },
   performanceGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 16, paddingTop: 6 },
   performanceItem: { width: "50%", paddingRight: 8 },
+  trendChart: { height: 122, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 3, paddingTop: 12, marginTop: 14, borderTopWidth: 1, borderTopColor: "#E7ECF2" },
+  trendDay: { flex: 1, minWidth: 0, height: "100%", alignItems: "center", justifyContent: "flex-end", gap: 5 },
+  trendBars: { width: "100%", height: 94, flexDirection: "row", alignItems: "flex-end", justifyContent: "center", gap: 2 },
+  trendBar: { width: 5, minHeight: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
+  trendViews: { backgroundColor: "#4285E8" },
+  trendInstalls: { backgroundColor: "#20A36B" },
+  trendDate: { color: "#64748B", fontSize: 8 },
+  trendLegend: { flexDirection: "row", gap: 18, marginTop: 8 },
+  trendLegendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  trendLegendDot: { width: 7, height: 7, borderRadius: 4 },
   performanceLabel: { color: "#526174", fontSize: 13 },
   performanceValue: { color: "#263448", fontSize: 20, fontWeight: "700", marginTop: 3, fontVariant: ["tabular-nums"] },
   countPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },
