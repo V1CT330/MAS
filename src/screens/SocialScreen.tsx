@@ -405,6 +405,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     setBusy(true); const { error: e } = await supabase.from("social_connections").update({ status }).eq("id",connection.id);
     if (e) setError(e.message); else await load(); setBusy(false);
   };
+  const visibleSocialAlerts = socialAlerts.filter(alert => !alert.title.startsWith("New message from "));
+
   const markAlertRead = async (id: string) => { const { error: e } = await supabase.from("social_notifications").update({read:true}).eq("id",id).eq("user_id",userId); if(e) setError(e.message); else setSocialAlerts(rows => rows.map(row => row.id===id?{...row,read:true}:row)); };
   const sendMessage = async () => {
     if (!userId || !selectedPerson || !messageDraft.trim()) return;
@@ -658,10 +660,10 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
       </> : null}
       {section === "Notifications" && !profilePage ? <>
         <Text style={s.section}>Social notifications</Text>
-        {socialAlerts.map(alert => <TouchableOpacity key={alert.id} onPress={() => void markAlertRead(alert.id)} style={[s.card,!alert.read&&{borderColor:BLUE}]}>
+        {visibleSocialAlerts.map(alert => <TouchableOpacity key={alert.id} onPress={() => void markAlertRead(alert.id)} style={[s.card,!alert.read&&{borderColor:BLUE}]}>
           <Text style={s.authorName}>{alert.title}</Text><Text style={s.copy}>{alert.body}</Text><Text style={s.muted}>{new Date(alert.created_at).toLocaleString()} · {alert.read ? "Read" : "Unread"}</Text>
         </TouchableOpacity>)}
-        {!socialAlerts.length ? <Text style={s.copy}>No Social notifications yet.</Text> : null}
+        {!visibleSocialAlerts.length ? <Text style={s.copy}>No Social notifications yet.</Text> : null}
       </> : null}
       {section === "Messages" && !profilePage ? <>
         <Text style={s.section}>Private messages</Text>
