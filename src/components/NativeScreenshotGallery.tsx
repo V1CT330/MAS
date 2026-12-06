@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, type StyleProp, type ViewStyle, type ImageStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 export default function NativeScreenshotGallery({
@@ -11,8 +11,8 @@ export default function NativeScreenshotGallery({
 }: {
   screenshots: Array<string | null | undefined>;
   title: string;
-  frameStyle: object;
-  imageStyle: object;
+  frameStyle: StyleProp<ViewStyle>;
+  imageStyle: StyleProp<ImageStyle>;
   showTitle?: boolean;
 }) {
   const images = screenshots.filter((item): item is string => typeof item === "string" && /^https?:\/\//i.test(item));
@@ -70,7 +70,6 @@ export default function NativeScreenshotGallery({
           </View>
           {activeIndex !== null ? (
             <FlatList
-              key={activeIndex}
               data={images}
               horizontal
               pagingEnabled
