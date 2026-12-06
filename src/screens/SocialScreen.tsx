@@ -737,13 +737,13 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       {profilePage ? <><TouchableOpacity accessibilityRole="button" onPress={() => setProfilePage(null)} style={s.backButton}><MaterialCommunityIcons name="arrow-left" size={22} color={BLUE} /><Text style={s.link}>Back</Text></TouchableOpacity>{renderProfile(profilePage)}</> : section === "My profile" ? <><TouchableOpacity accessibilityRole="button" onPress={() => setSection("Feed")} style={s.backButton}><MaterialCommunityIcons name="arrow-left" size={22} color={BLUE} /><Text style={s.link}>Back to Social</Text></TouchableOpacity>{renderProfile(userId)}</> : null}
       {section === "Feed" && !profilePage ? <>
         {focusedPostId ? <TouchableOpacity accessibilityRole="button" onPress={() => {setFocusedPostId(null);setFocusedCommentId(null);}} style={s.backButton}><MaterialCommunityIcons name="arrow-left" size={18} color={BLUE} /><Text style={s.link}>Back to feed</Text></TouchableOpacity> : null}
-        <View style={s.composer}>
+        {!focusedPostId ? <View style={s.composer}>
           {ownAvatar?<Image source={{uri:ownAvatar}} style={s.composerAvatar}/>:<View style={s.composerAvatarFallback}><Text style={s.composerAvatarText}>WG</Text></View>}
           <TouchableOpacity activeOpacity={0.9} onPress={()=>setComposerOpen(true)} style={s.composerPrompt}>
             <Text style={s.composerPromptText}>{draft.trim()||"Share something"}</Text>
           </TouchableOpacity>
-        </View>
-        {composerOpen?<View style={s.composerExpanded}>
+        </View> : null}
+        {!focusedPostId && composerOpen?<View style={s.composerExpanded}>
           <TextInput autoFocus value={draft} onChangeText={setDraft} multiline maxLength={2000} placeholder="What would you like to share?" style={s.composerInput}/>
           {picked?<Text style={s.muted}>{picked.fileName}</Text>:null}
           <View style={s.composerActions}>
@@ -753,7 +753,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
           </View>
         </View>:null}
         {!focusedPostId ? sponsored.map(ad=><View key={ad.id} style={s.card}><Text style={s.muted}>SPONSORED</Text><Text style={s.authorName}>{ad.headline}</Text>{ad.body?<Text style={s.copy}>{ad.body}</Text>:null}{ad.image_url?<Image source={{uri:ad.image_url}} style={s.postImage} resizeMode="cover"/>:null}<Action title="Learn more" secondary onPress={()=>{try{const u=new URL(ad.destination_url);if(u.protocol!=="https:")throw new Error();void Linking.openURL(u.toString());}catch{setError("This sponsored link is invalid.");}}}/></View>)}
-        : null}\n        {posts.filter(post => !focusedPostId || post.id === focusedPostId).map(post => {
+        : null}
+        {posts.filter(post => !focusedPostId || post.id === focusedPostId).map(post => {
           const list = commentsByPost[post.id] ?? [];
           const liked = likedPostIds.includes(post.id);
           return <View key={post.id} style={s.feedPost}>
@@ -955,6 +956,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         </View>}
       </View> : null}
     </ScrollView>
+    {focusedPostId ? <View style={s.discussionComposer}><TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} multiline placeholder={commentTarget?.parentId ? "Write a reply…" : "Write a comment…"} style={s.discussionInput}/>{commentAudio ? <Text style={s.muted}>Voice note attached: {commentAudio.name}</Text> : null}<View style={s.discussionComposerActions}><View style={s.row}><TouchableOpacity accessibilityRole="button" onPress={() => void recordCommentVoice()} style={s.discussionTool}><MaterialCommunityIcons name={isRecordingComment?"stop-circle-outline":"microphone-outline"} size={22} color={BLUE}/><Text style={s.link}>{isRecordingComment?"Stop":"Voice"}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" onPress={() => void chooseVoice()} style={s.discussionTool}><MaterialCommunityIcons name="paperclip" size={22} color={BLUE}/><Text style={s.link}>Attach</Text></TouchableOpacity></View><TouchableOpacity accessibilityRole="button" disabled={busy||isRecordingComment||(!commentDraft.trim()&&!commentAudio)} onPress={() => void submitComment()} style={[s.discussionSend,(busy||isRecordingComment||(!commentDraft.trim()&&!commentAudio))&&s.discussionSendDisabled]}><MaterialCommunityIcons name="send" size={19} color="#FFFFFF"/><Text style={s.discussionSendText}>{busy?"Posting…":commentTarget?.parentId?"Reply":"Comment"}</Text></TouchableOpacity></View></View> : null}
+    
     </KeyboardAvoidingView>
   </View>;
 }
