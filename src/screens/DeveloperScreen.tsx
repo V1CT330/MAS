@@ -50,7 +50,7 @@ const LINKS = [
 
 export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const { width: screenWidth } = useWindowDimensions();
-  const dashboardWidth = Math.min(screenWidth, 1200) - 32;
+  const dashboardWidth = Math.min(screenWidth, 1200) - 70;
   const metricColumns = screenWidth >= 900 ? 4 : screenWidth >= 600 ? 3 : 2;
   const metricGap = 12;
   const metricWidth = (dashboardWidth - metricGap * (metricColumns - 1)) / metricColumns;
@@ -455,7 +455,7 @@ function Button({ title, onPress }: { title: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F3F6FC" },
+  root: { flex: 1, backgroundColor: "#EEF6FF" },
   childScreen: { flex: 1, backgroundColor: "#FFFFFF" },
   childContent: { flex: 1, minHeight: 0 },
   workflowBack: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 14 },
