@@ -496,10 +496,10 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
   const unreadMessages = messages.filter(message => message.recipient_id === userId && message.sender_id !== userId && !message.read_at).length;
   const ownAvatar = ownAvatarUrl ?? (profiles[userId]?.avatar_url?.startsWith("http") ? profiles[userId]?.avatar_url : null);
   return <View style={s.root}>
-    <View style={s.header}>
+    {section === "Feed" && !profilePage ? <View style={s.header}>
       <Text style={s.headerTitle}>Social</Text>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="menu" size={30} color="#000000" /></TouchableOpacity>
-    </View>
+    </View> : null}
     <View style={s.iconNav}>
       {navItems.map(item=><TouchableOpacity key={item.key} accessibilityRole="button" accessibilityLabel={item.label} onPress={()=>{setSection(item.key);setProfilePage(null);setMenuOpen(false);}} style={[s.iconNavItem,section===item.key&&!profilePage&&s.iconNavItemActive]}>
         <MaterialCommunityIcons name={item.glyph} size={26} color={section===item.key&&!profilePage?BLUE:"#666666"} />
