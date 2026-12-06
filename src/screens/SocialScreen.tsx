@@ -305,6 +305,17 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     };
   }, [load]);
 
+  useEffect(() => { if (focusedPostId && (!commentTarget || commentTarget.postId !== focusedPostId)) setCommentTarget({postId:focusedPostId,parentId:null}); }, [focusedPostId, commentTarget]);
+
+  const acceptedIds = useMemo(() => new Set(connections.filter(c => c.status === "accepted").map(c => c.requester_id === userId ? c.recipient_id : c.requester_id)), [connections,userId]);
+  const people = useMemo(() => Object.values(profiles).filter(p => p.id !== userId), [profiles,userId]);
+  const commentsByPost = useMemo(() => { const out: Record<string, Comment[]> = {}; for (const c of comments) (out[c.post_id] ??= []).push(c); return out; }, [comments]);
+  const threadMessages = messages.filter(m => selectedPerson && ((m.sender_id === userId && m.recipient_id === selectedPerson) || (m.sender_id === selectedPerson && m.recipient_id === userId)));
+  const name = (id: string) => profiles[id]?.developer_name || profiles[id]?.display_name || "MAS member";
+  const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
+  const searchSponsored = sponsored.filter(ad => ad.placements?.includes("social_search"));
+  const searchAdCardWidth = Math.max(280, Dimensions.get("window").width - 40);
+
   useEffect(() => {
     if (section !== "Search" || searchAdPaused || searchSponsored.length < 2) return;
     const timer = setInterval(() => {
@@ -332,17 +343,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     void resolveAvatars();
     return () => { cancelled = true; };
   }, [section, people]);
-
-  useEffect(() => { if (focusedPostId && (!commentTarget || commentTarget.postId !== focusedPostId)) setCommentTarget({postId:focusedPostId,parentId:null}); }, [focusedPostId, commentTarget]);
-
-  const acceptedIds = useMemo(() => new Set(connections.filter(c => c.status === "accepted").map(c => c.requester_id === userId ? c.recipient_id : c.requester_id)), [connections,userId]);
-  const people = useMemo(() => Object.values(profiles).filter(p => p.id !== userId), [profiles,userId]);
-  const commentsByPost = useMemo(() => { const out: Record<string, Comment[]> = {}; for (const c of comments) (out[c.post_id] ??= []).push(c); return out; }, [comments]);
-  const threadMessages = messages.filter(m => selectedPerson && ((m.sender_id === userId && m.recipient_id === selectedPerson) || (m.sender_id === selectedPerson && m.recipient_id === userId)));
-  const name = (id: string) => profiles[id]?.developer_name || profiles[id]?.display_name || "MAS member";
-  const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
-  const searchSponsored = sponsored.filter(ad => ad.placements?.includes("social_search"));
-  const searchAdCardWidth = Math.max(280, Dimensions.get("window").width - 40);
   const searchedPeople = normalizedSearch ? people.filter(person => `${name(person.id)} ${person.bio ?? ""}`.toLocaleLowerCase().includes(normalizedSearch)) : [];
   const searchedPosts = normalizedSearch ? posts.filter(post => `${post.body} ${name(post.author_id)} ${profiles[post.author_id]?.bio ?? ""}`.toLocaleLowerCase().includes(normalizedSearch)) : [];
   const searchedListings = normalizedSearch ? searchListings.filter(listing => `${listing.name} ${listing.tagline ?? ""} ${listing.kind ?? ""}`.toLocaleLowerCase().includes(normalizedSearch)) : [];
