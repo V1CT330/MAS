@@ -16,6 +16,7 @@ import {
 
 import { CATEGORIES, matchesListingFilters, matchesSearch, rankListings, topByNumber, type Listing } from "../shared/mas-core";
 import NativeStoreListingDetailScreen from "./NativeStoreListingDetailScreen";
+import NativeDeveloperProfileScreen from "./NativeDeveloperProfileScreen";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 const ACCENT = "#1877F2";
@@ -89,11 +90,12 @@ type SponsoredCreative = {
 };
 type StoreKind = "all" | "app" | "website";
 
-export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened, onOpenDeveloperProfile }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void; onOpenDeveloperProfile: (developerId: string) => void }) {
+export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void }) {
   const [listings, setListings] = useState<StoreListing[]>([]);
   const [kind, setKind] = useState<StoreKind>("all");
   const [category, setCategory] = useState("All");
   const [selected, setSelected] = useState<StoreListing | null>(null);
+  const [developerProfileId, setDeveloperProfileId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -308,7 +310,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
     { value: "website", label: "Websites" },
   ];
 
-  return selected ? <NativeStoreListingDetailScreen listing={selected} onBack={() => setSelected(null)} onRequireAuth={onRequireAuth} onOpenDeveloperProfile={onOpenDeveloperProfile} /> : (
+  return developerProfileId ? <NativeDeveloperProfileScreen developerId={developerProfileId} onBack={() => setDeveloperProfileId(null)} onOpenListing={(listing) => { setSelected(listing); setDeveloperProfileId(null); }} /> : selected ? <NativeStoreListingDetailScreen listing={selected} onBack={() => setSelected(null)} onRequireAuth={onRequireAuth} onOpenDeveloperProfile={setDeveloperProfileId} /> : (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.kindTabs}>
