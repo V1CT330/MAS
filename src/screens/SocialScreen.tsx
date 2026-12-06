@@ -36,7 +36,7 @@ async function resolveSocialListingIcon(value: string | null | undefined): Promi
   return data.signedUrl;
 }
 
-export default function SocialScreen({ onOpenListing, onRequireAuth }: { onOpenListing: (slug: string) => void; onRequireAuth: () => void }) {
+export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: { onOpenListing: (slug: string) => void; onRequireAuth: () => void; onExit: () => void }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [posts, setPosts] = useState<Post[]>([]);
@@ -444,6 +444,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth }: { onOpenL
       </TouchableOpacity>)}
     </View>
     {menuOpen?<View style={s.moreMenu}>
+      <TouchableOpacity onPress={()=>{setMenuOpen(false);onExit();}}><Text style={s.moreMenuText}>App Store</Text></TouchableOpacity>
       <TouchableOpacity onPress={()=>{setSection("Find Investors");setProfilePage(null);setMenuOpen(false);}}><Text style={s.moreMenuText}>Find Investors</Text></TouchableOpacity>
       {["Collabo","Grants","Crowdfund"].map(label=><TouchableOpacity key={label} onPress={()=>{setMenuOpen(false);Alert.alert(label,`${label} opportunities are not available in the native app yet.`);}}><Text style={s.moreMenuText}>{label}</Text></TouchableOpacity>)}
       <TouchableOpacity onPress={()=>{setSection("Monetization");setProfilePage(null);setMenuOpen(false);}}><Text style={s.moreMenuText}>Monetise</Text></TouchableOpacity>
