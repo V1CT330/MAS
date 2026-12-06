@@ -281,7 +281,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     const resolveAvatars = async () => {
       const entries = await Promise.all(people.filter(person => !!person.avatar_url).map(async person => [person.id, await resolveSocialListingIcon(person.avatar_url)] as const));
       if (cancelled) return;
-      setProfileAvatarUrls(Object.fromEntries(entries.filter((entry): entry is readonly [string, string] => !!entry[1])));
+      setProfileAvatarUrls(current => ({ ...current, ...Object.fromEntries(entries.filter((entry): entry is readonly [string, string] => !!entry[1])) }));
     };
     void resolveAvatars();
     return () => { cancelled = true; };
