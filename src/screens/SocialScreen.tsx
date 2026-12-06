@@ -258,6 +258,16 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     onOpenListing(slug);
   };
 
+  const sharePost = async (post: Post) => {
+    const postUrl = `https://malawian-app-store-j6pm.vercel.app/console/social-post/${encodeURIComponent(post.id)}`;
+    const message = [post.body.trim(), postUrl].filter(Boolean).join("\n\n");
+    try {
+      await Share.share({ message, title: "MAS post" });
+    } catch (shareError) {
+      Alert.alert("Could not share post", shareError instanceof Error ? shareError.message : "Please try again.");
+    }
+  };
+
   const pickMedia = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) { setError("Allow photo and video access to attach media."); return; }
@@ -498,7 +508,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
             <View style={s.reactionBar}>
               <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={29} color={liked?BLUE:"#666666"} /><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" onPress={()=>setCommentTarget({postId:post.id,parentId:null})} style={s.reactionButton}><MaterialCommunityIcons name="comment-outline" size={29} color="#666666" /><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={()=>void Share.share({message:post.body+(post.media_url?"\n"+post.media_url:"")})} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={29} color="#666666" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={29} color="#666666" /></TouchableOpacity>
             </View>
             {list.map(comment => <View key={comment.id} style={[s.comment,comment.parent_comment_id ? s.reply : null]}>
               <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>{comment.body ? <Text style={s.copy}>{comment.body}</Text> : null}
