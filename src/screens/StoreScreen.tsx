@@ -356,7 +356,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
           <TouchableOpacity accessibilityRole="button" onPress={() => setSelected(item)} style={styles.cardHeader}>
             {item.iconDisplayUrl ? <PreviewImage uri={item.iconDisplayUrl} style={styles.icon} /> : <View style={[styles.icon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
             <View style={styles.cardText}>
-              <Text numberOfLines={1} style={styles.title}>{item.name}</Text>
+              <Text numberOfLines={2} style={styles.title}>{item.name}</Text>
               <Text numberOfLines={2} style={styles.body}>{item.tagline || item.description || "Discover this MAS listing"}</Text>
               <Text style={styles.meta}>{item.kind === "website" ? "Website" : item.kind === "ai_agent" ? "AI agent" : item.kind === "extension" ? "Browser extension" : "App"} · {item.category} · {Number(item.downloads ?? 0).toLocaleString()} {item.kind === "website" ? "visits" : "installs"}</Text>
             </View>
@@ -395,7 +395,7 @@ function DiscoveryShelf({ title, subtitle, items, onSelect }: { title: string; s
     <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelfRow}>
       {items.map((item) => <TouchableOpacity key={item.id} accessibilityRole="button" onPress={() => onSelect(item)} style={styles.shelfTile}>
         {item.iconDisplayUrl ? <PreviewImage uri={item.iconDisplayUrl} style={styles.shelfIcon} /> : <View style={[styles.shelfIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
-        <Text numberOfLines={1} style={styles.shelfName}>{item.name}</Text>
+        <Text numberOfLines={2} style={styles.shelfName}>{item.name}</Text>
         <Text numberOfLines={1} style={styles.shelfMeta}>{item.kind === "website" ? "Website" : item.kind === "ai_agent" ? "AI agent" : item.kind === "extension" ? "Extension" : "App"}</Text>
       </TouchableOpacity>)}
     </ScrollView>
