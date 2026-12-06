@@ -649,8 +649,49 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
           <Text style={s.authorName}>{project.title}</Text><Text style={s.muted}>{project.project_type}</Text>{project.description?<Text style={s.copy}>{project.description}</Text>:null}
         </TouchableOpacity>)}
       </> : null}
-      <Text style={s.section}>Recent posts</Text>
-      {posts.filter(post => post.author_id === id).map(post => <View key={post.id} style={s.card}><Text style={s.copy}>{post.body}</Text>{post.media_url && post.media_type === "image" ? <Image source={{uri:post.media_url}} style={s.postImage} resizeMode="contain" /> : null}{post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}</View>)}
+      <Text style={s.section}>Posts</Text>
+      {posts.filter(post => post.author_id === id).map(post => {
+        const list = commentsByPost[post.id] ?? [];
+        const liked = likedPostIds.includes(post.id);
+        return <View key={post.id} style={s.feedPost}>
+          <View style={s.postHeader}>
+            <View style={s.postAuthorTap}>
+              {profileAvatarUrls[id] ? <Image source={{uri:profileAvatarUrls[id]}} style={s.postAvatar} onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.postAvatarFallback}><Text style={s.postAvatarText}>{name(id).slice(0,1).toUpperCase()}</Text></View>}
+              <View style={s.postAuthorMeta}>
+                <View style={s.verifiedNameRow}><Text style={s.postAuthorName}>{name(id)}</Text>{p.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><MaterialCommunityIcons name="check-decagram" size={14} color="#FFFFFF" /></View> : null}</View>
+                <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()}</Text>
+              </View>
+            </View>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>setActivePostMenu(activePostMenu===post.id?null:post.id)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity>
+          </View>
+          {activePostMenu===post.id?<View style={s.postMenu}><TouchableOpacity onPress={()=>setActivePostMenu(null)}><Text style={s.postMenuText}>Close</Text></TouchableOpacity></View>:null}
+          {post.body ? <Text style={s.postBody}>{post.body}</Text> : null}
+          {post.media_url && post.media_type === "image" ? <Image source={{uri:post.media_url}} style={s.postImage} resizeMode="cover" /> : null}
+          {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
+          <View style={s.reactionBar}>
+            <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={29} color={liked?BLUE:"#666666"} /><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" onPress={()=>setCommentTarget({postId:post.id,parentId:null})} style={s.reactionButton}><MaterialCommunityIcons name="comment-outline" size={29} color="#666666" /><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={29} color="#666666" /></TouchableOpacity>
+          </View>
+          {list.map(comment => <View key={comment.id} style={[s.comment,comment.parent_comment_id ? s.reply : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
+            <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>{comment.body ? <Text style={s.copy}>{comment.body}</Text> : null}
+            {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} /> : null}
+            <TouchableOpacity onPress={() => setCommentTarget({postId:post.id,parentId:comment.id})}><Text style={s.link}>Reply</Text></TouchableOpacity>
+          </View>)}
+          {commentTarget?.postId === post.id ? <View style={s.commentBox}>
+            <Text style={s.muted}>{commentTarget.parentId ? "Replying to comment" : "Comment on post"}</Text>
+            <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder="Write a comment…" style={s.input} />
+            {commentAudio ? <Text style={s.muted}>Voice: {commentAudio.name}</Text> : null}
+            <View style={s.row}>
+              <Action title={isRecordingComment ? "Stop recording" : "Record voice"} icon={isRecordingComment ? "stop-circle-outline" : "microphone-outline"} secondary onPress={() => void recordCommentVoice()} />
+              <Action title="Attach audio" icon="paperclip" secondary onPress={() => void chooseVoice()} />
+            </View>
+            <View style={s.row}><Action title="Comment" disabled={busy || isRecordingComment} onPress={() => void submitComment()} /></View>
+            <TouchableOpacity onPress={() => {setCommentTarget(null);setCommentDraft("");setCommentAudio(null);}}><Text style={s.muted}>Cancel</Text></TouchableOpacity>
+          </View> : null}
+        </View>;
+      })}
+      {!posts.some(post => post.author_id === id) ? <Text style={s.copy}>No posts yet.</Text> : null}
     </View>;
   };
 
