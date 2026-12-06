@@ -292,6 +292,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     return () => { cancelled = true; };
   }, [section, people]);
 
+  useEffect(() => { if (focusedPostId && (!commentTarget || commentTarget.postId !== focusedPostId)) setCommentTarget({postId:focusedPostId,parentId:null}); }, [focusedPostId, commentTarget]);
+
   const acceptedIds = useMemo(() => new Set(connections.filter(c => c.status === "accepted").map(c => c.requester_id === userId ? c.recipient_id : c.requester_id)), [connections,userId]);
   const people = useMemo(() => Object.values(profiles).filter(p => p.id !== userId), [profiles,userId]);
   const commentsByPost = useMemo(() => { const out: Record<string, Comment[]> = {}; for (const c of comments) (out[c.post_id] ??= []).push(c); return out; }, [comments]);
@@ -421,7 +423,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       const mediaUrl = commentAudio ? await uploadFile(commentAudio.uri,commentAudio.name,commentAudio.mimeType || "audio/mp4",userId) : null;
       const { error: e } = await supabase.from("social_post_comments").insert({ post_id:commentTarget.postId, parent_comment_id:commentTarget.parentId, author_id:userId, body, media_url:mediaUrl, media_type:mediaUrl ? "audio" : null });
       if (e) throw e;
-      setCommentDraft(""); setCommentAudio(null); setCommentTarget(null); await load({ silent: true });
+      setCommentDraft(""); setCommentAudio(null); setCommentTarget(focusedPostId ? {postId:focusedPostId,parentId:null} : null); await load({ silent: true });
     } catch(e) { setError(e instanceof Error ? e.message : "Could not send reply."); }
     finally { setBusy(false); }
   };
