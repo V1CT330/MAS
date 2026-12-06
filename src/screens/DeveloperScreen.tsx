@@ -718,6 +718,7 @@ const styles = StyleSheet.create({
   product: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 11, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
   productIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#EAF1FC", alignItems: "center", justifyContent: "center" },
   productIconText: { color: "#2767B7", fontSize: 16, fontWeight: "700" },
+  recentProductImage: { width: 40, height: 40, borderRadius: 12 },
   healthSummary: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 14 },
   healthValue: { color: "#202A3A", fontSize: 30, fontWeight: "600" },
   healthPercent: { color: "#16834D", fontSize: 14, fontWeight: "700" },
