@@ -17,6 +17,7 @@ import NativeWalletScreen from "./NativeWalletScreen";
 import NativeTestingScreen from "./NativeTestingScreen";
 import NativeAdvertiseScreen from "./NativeAdvertiseScreen";
 import NativeSpotlightScreen from "./NativeSpotlightScreen";
+import NativeSecurityScreen from "./NativeSecurityScreen";
 
 type Product = { id: string; name: string; kind: string; status: string; downloads: number | null; rating_avg: number | null; rating_count: number | null; updated_at: string; tagline: string | null; description: string | null; category: string; icon_url: string | null; screenshots: string[] | null; website_url: string | null };
 type Metric = { day: string; views: number; installs: number };
@@ -69,6 +70,7 @@ const LINKS = [
   { title: "Quality review", path: "/console/quality", description: "Review publishing quality guidance and listing requirements.", icon: "clipboard-outline" },
   { title: "Advertise", path: "/advertise", description: "Create campaigns, submit adverts for review and track results.", icon: "megaphone-outline" },
   { title: "Spotlight", path: "/spotlight", description: "Apply to feature your app, studio or project across MAS.", icon: "star-outline" },
+  { title: "Security", path: "/console/security", description: "Manage recovery information and review recorded sign-ins.", icon: "shield-checkmark-outline" },
 ];
 
 export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
@@ -96,7 +98,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProductStatus>("all");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources" | "team" | "wallet" | "testing" | "advertise" | "spotlight">("dashboard");
+  const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources" | "team" | "wallet" | "testing" | "advertise" | "spotlight" | "security">("dashboard");
   const [activeListingId, setActiveListingId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [switchingMode, setSwitchingMode] = useState(false);
@@ -311,6 +313,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       case "/console/testing": setActiveWorkflow("testing"); break;
       case "/advertise": setActiveWorkflow("advertise"); break;
       case "/spotlight": setActiveWorkflow("spotlight"); break;
+      case "/console/security": setActiveWorkflow("security"); break;
       default: setError("This developer tool is not available in the native app yet."); break;
     }
   };
@@ -375,6 +378,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   if (activeWorkflow === "testing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTestingScreen onBack={() => setActiveWorkflow("dashboard")} onUpgrade={() => setActiveWorkflow("subscription")} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
   if (activeWorkflow === "advertise") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAdvertiseScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "spotlight") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSpotlightScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (activeWorkflow === "security") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSecurityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "listing" && activeListingId) return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeListingDetailScreen listingId={activeListingId} onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
 
   const actionItems = [
