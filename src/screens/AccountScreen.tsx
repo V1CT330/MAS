@@ -2,9 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import NativeDeveloperTermsDialog from "../components/NativeDeveloperTermsDialog";
 
 const BLUE = "#1877F2";
-type Profile = { id: string; display_name: string | null; developer_name: string | null; bio: string | null; mode: string | null; is_developer: boolean | null };
+type Profile = { id: string; display_name: string | null; developer_name: string | null; bio: string | null; mode: string | null; is_developer: boolean | null; developer_terms_accepted_at?: string | null; developer_terms_version?: string | null };
+const DEVELOPER_TERMS_VERSION = "2026-12-04";
 
 export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpenSocial }: { authErrorMessage?: string | null; onOpenDeveloper: () => void; onOpenSocial: () => void }) {
   const [userId, setUserId] = useState<string | null>(null);
@@ -19,6 +21,8 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [acceptingTerms, setAcceptingTerms] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -45,7 +49,7 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
       setEmail(user.email ?? null);
 
       const [profileOutcome, roleOutcome] = await Promise.allSettled([
-        supabase.from("profiles").select("id,display_name,developer_name,bio,mode,is_developer").eq("id", id).maybeSingle(),
+        supabase.from("profiles").select("id,display_name,developer_name,bio,mode,is_developer,developer_terms_accepted_at,developer_terms_version").eq("id", id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", id).eq("role", "admin").maybeSingle(),
       ]);
 
@@ -137,6 +141,57 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
     }
   };
 
+  const activateDeveloperWorkspace = async (acceptCurrentTerms: boolean) => {
+    if (!userId || acceptingTerms) return;
+    setAcceptingTerms(true);
+    setNotice("");
+    try {
+      const acceptedAt = new Date().toISOString();
+      const update = {
+        mode: "developer",
+        is_developer: true,
+        ...(acceptCurrentTerms
+          ? {
+              developer_terms_accepted_at: acceptedAt,
+              developer_terms_version: DEVELOPER_TERMS_VERSION,
+            }
+          : {}),
+      };
+      const { error } = await supabase.from("profiles").update(update).eq("id", userId);
+      if (error) throw error;
+      setProfile((current) => current ? {
+        ...current,
+        mode: "developer",
+        is_developer: true,
+        ...(acceptCurrentTerms
+          ? {
+              developer_terms_accepted_at: acceptedAt,
+              developer_terms_version: DEVELOPER_TERMS_VERSION,
+            }
+          : {}),
+      } : current);
+      setTermsOpen(false);
+      onOpenDeveloper();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not activate Developer Mode. Please try again.");
+    } finally {
+      setAcceptingTerms(false);
+    }
+  };
+
+  const openDeveloperWorkspace = () => {
+    if (!userId) return;
+    const hasCurrentAcceptance = Boolean(
+      profile?.developer_terms_accepted_at
+      && profile.developer_terms_version === DEVELOPER_TERMS_VERSION
+    );
+    if (hasCurrentAcceptance) {
+      void activateDeveloperWorkspace(false);
+      return;
+    }
+    setTermsOpen(true);
+  };
+
   const signOut = async () => {
     setBusy(true); setNotice("");
     try {
@@ -157,12 +212,13 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
     {userId ? <><Text style={styles.heading}>Your account</Text><Text style={styles.subtitle}>Manage your MAS profile and account access.</Text></> : null}
     {!userId ? <View style={styles.authPanel}><Text style={styles.authHeading}>Welcome to the <Text style={styles.authHeadingAccent}>store</Text></Text><Text style={styles.authDescription}>Sign in to install apps, review them, and publish your own.</Text><TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void signIn()} style={[styles.googleButton, busy && styles.disabledButton]}><Text style={styles.googleButtonText}>{busy ? "Starting sign-in…" : "Continue with Google"}</Text></TouchableOpacity><View style={styles.authDivider}><View style={styles.authDividerLine} /><Text style={styles.authDividerText}>or email</Text><View style={styles.authDividerLine} /></View><View style={styles.authFields}><View><Text style={styles.authLabel}>Email</Text><TextInput value={authEmail} onChangeText={setAuthEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" style={styles.authInput} /></View><View><Text style={styles.authLabel}>Password</Text><TextInput value={authPassword} onChangeText={setAuthPassword} autoCapitalize="none" autoComplete={authMode === "signup" ? "new-password" : "current-password"} secureTextEntry style={styles.authInput} /></View><TouchableOpacity accessibilityRole="button" disabled={busy || !authEmail.trim() || authPassword.length < 6} onPress={() => void signInWithEmail()} style={[styles.emailButton, (busy || !authEmail.trim() || authPassword.length < 6) && styles.disabledButton]}><Text style={styles.emailButtonText}>{busy ? "Please wait…" : authMode === "signup" ? "Create account" : "Sign in"}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => setAuthMode(authMode === "signup" ? "signin" : "signup")} style={styles.authModeToggle}><Text style={styles.authModeText}>{authMode === "signup" ? "I already have an account" : "Create a new account"}</Text></TouchableOpacity></View></View> : <>
       <View style={styles.card}><Text style={styles.title}>{profile?.display_name || profile?.developer_name || "MAS account"}</Text><Text style={styles.subtitle}>{email ?? "Signed-in account"}</Text><Text style={styles.label}>Display name</Text><TextInput value={displayName} onChangeText={setDisplayName} maxLength={80} placeholder="Your name" style={styles.input} /><Text style={styles.label}>Bio</Text><TextInput value={bio} onChangeText={setBio} maxLength={300} multiline textAlignVertical="top" placeholder="A little about yourself" style={[styles.input, styles.bio]} /><Button label={busy ? "Saving…" : "Save profile"} disabled={busy} onPress={() => void saveProfile()} /></View>
-      <View style={styles.card}><Text style={styles.title}>Workspaces</Text><Text style={styles.subtitle}>Open your MAS workspaces.</Text><TouchableOpacity onPress={onOpenDeveloper} style={styles.action}><><Text style={styles.workspaceLink}>Developer Mode</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity><TouchableOpacity onPress={onOpenSocial} style={styles.action}><><Text style={styles.workspaceLink}>Social</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity>{isAdmin ? <TouchableOpacity onPress={() => setNotice("The administration dashboard is not available in this native build yet.")} style={styles.action}><><Text style={styles.workspaceLink}>Administration dashboard</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity> : null}</View>
+      <View style={styles.card}><Text style={styles.title}>Workspaces</Text><Text style={styles.subtitle}>Open your MAS workspaces.</Text><TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.action}><><Text style={styles.workspaceLink}>{acceptingTerms ? "Activating Developer Mode…" : profile?.mode === "developer" ? "Open Developer Mode" : "Activate Developer Mode"}</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity><TouchableOpacity onPress={onOpenSocial} style={styles.action}><><Text style={styles.workspaceLink}>Social</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity>{isAdmin ? <TouchableOpacity onPress={() => setNotice("The administration dashboard is not available in this native build yet.")} style={styles.action}><><Text style={styles.workspaceLink}>Administration dashboard</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity> : null}</View>
       <TouchableOpacity disabled={busy} onPress={() => void signOut()} style={styles.signOut}><Text style={styles.signOutText}>{busy ? "Please wait…" : "Sign out"}</Text></TouchableOpacity>
     </>}
     {authErrorMessage ? <Text accessibilityRole="alert" style={styles.notice}>{authErrorMessage}</Text> : null}
     {notice ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
     <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Text style={styles.link}>Refresh account</Text></TouchableOpacity>
+    <NativeDeveloperTermsDialog visible={termsOpen} pending={acceptingTerms} onCancel={() => setTermsOpen(false)} onAccept={() => void activateDeveloperWorkspace(true)} />
   </ScrollView>;
 }
 function Button({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) { return <TouchableOpacity disabled={disabled} onPress={onPress} style={[styles.button, disabled && { opacity: 0.6 }]}><Text style={styles.buttonText}>{label}</Text></TouchableOpacity>; }
