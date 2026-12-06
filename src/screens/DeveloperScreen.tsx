@@ -69,10 +69,13 @@ const LINKS = [
 
 export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const { width: screenWidth } = useWindowDimensions();
-  const dashboardWidth = Math.max(0, Math.min(screenWidth, 1200) - 24);
+  // Metrics sit inside the dashboard card, which itself sits inside a padded ScrollView.
+  // Subtract both horizontal padding layers before calculating card widths to prevent
+  // the metric grid from overflowing the viewport on narrow Android screens.
+  const dashboardWidth = Math.max(0, Math.min(screenWidth, 1200) - 24 - 36);
   const metricColumns = screenWidth >= 900 ? 4 : screenWidth >= 600 ? 3 : 2;
   const metricGap = 12;
-  const metricWidth = (dashboardWidth - metricGap * (metricColumns - 1)) / metricColumns;
+  const metricWidth = Math.max(0, (dashboardWidth - metricGap * (metricColumns - 1)) / metricColumns);
   const [userId, setUserId] = useState<string | null>(null);
   const [developerName, setDeveloperName] = useState("Developer");
   const [developerLogo, setDeveloperLogo] = useState<string | null>(null);
