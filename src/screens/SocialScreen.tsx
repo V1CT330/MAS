@@ -816,7 +816,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             />
           </View>
         )) : null}
-        : null}
         {posts.filter(post => !focusedPostId || post.id === focusedPostId).map(post => {
           const list = commentsByPost[post.id] ?? [];
           const liked = likedPostIds.includes(post.id);
