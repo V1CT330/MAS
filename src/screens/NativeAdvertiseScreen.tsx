@@ -38,13 +38,13 @@ export default function NativeAdvertiseScreen({onBack}:{onBack:()=>void}) {
   const id=auth.data.user.id;setUserId(id);
   const [products,ads]=await Promise.all([
    supabase.from("listings").select("id,name,slug,tagline,kind,status,icon_url,banner_url,website_url").eq("developer_id",id).in("status",["draft","pending","published"]).in("kind",["app","website"]).order("updated_at",{ascending:false}),
-   supabase.from("ad_campaigns").select("id,name,headline,status,budget_mwk,duration_days,placements,created_at,review_notes").eq("advertiser_id",id).order("created_at",{ascending:false})
+   (supabase as any).from("ad_campaigns").select("id,name,headline,status,budget_mwk,duration_days,placements,created_at,review_notes").eq("advertiser_id",id).order("created_at",{ascending:false})
   ]);
   if(products.error)setMessage(products.error.message);else setListings((products.data??[]) as Listing[]);
   if(ads.error){setMessage(ads.error.message);setCampaigns([]);}else{
    const rows=(ads.data??[]) as Campaign[];setCampaigns(rows);
    if(rows.length){
-    const events=await supabase.from("ad_events").select("campaign_id,event_type").in("campaign_id",rows.map(x=>x.id));
+    const events=await (supabase as any).from("ad_events").select("campaign_id,event_type").in("campaign_id",rows.map(x=>x.id));
     if(!events.error){const next:Record<string,Stats>={};for(const e of events.data??[]){const v=next[e.campaign_id]??{impressions:0,clicks:0};if(e.event_type==="impression")v.impressions++;if(e.event_type==="click")v.clicks++;next[e.campaign_id]=v;}setStats(next);}
    }else setStats({});
   }
@@ -104,7 +104,7 @@ export default function NativeAdvertiseScreen({onBack}:{onBack:()=>void}) {
   <View style={s.notice}><Text style={s.noticeTitle}>Pilot mode. No payment is collected.</Text><Text style={s.copy}>Budgets are proposed amounts, not charges. Campaigns require manual approval. Checkout, billing and verified delivery are not connected yet.</Text></View>
   <View style={s.panel}>
    <Text style={s.panelTitle}>Create an advert</Text><Text style={s.copy}>Choose what you are promoting and where it should appear.</Text>
-   <Text style={s.label}>Advert type</Text><View style={s.chips}>{button("My app","",creative==="app_listing")}{button("Website banner","",creative==="website_banner")}{button("Custom advert","",creative==="custom")}</View>
+   <Text style={s.label}>Advert type</Text>
    <View style={s.chips}>{/* explicit controls keep each creative action clear */}{button("App",()=>chooseCreative("app_listing"),creative==="app_listing")}{button("Website",()=>chooseCreative("website_banner"),creative==="website_banner")}{button("Custom",()=>chooseCreative("custom"),creative==="custom")}</View>
    {creative!=="custom"?<><Text style={s.label}>Select your listing</Text><View style={s.chips}>{listings.filter(x=>creative==="app_listing"?x.kind==="app":x.kind==="website").map(x=>button(x.name,()=>setListingId(x.id),listingId===x.id))}</View>{!loading&&!listings.some(x=>creative==="app_listing"?x.kind==="app":x.kind==="website")?<Text style={s.small}>No eligible listing found. Create a listing first.</Text>:null}</>:null}
    {field("Campaign name",name,setName,"Product launch campaign")}
