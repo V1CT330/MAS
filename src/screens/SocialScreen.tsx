@@ -671,8 +671,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>setActivePostMenu(activePostMenu===post.id?null:post.id)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity>
           </View>
           {activePostMenu===post.id?<View style={s.postMenu}><TouchableOpacity onPress={()=>setActivePostMenu(null)}><Text style={s.postMenuText}>Close</Text></TouchableOpacity></View>:null}
-          {post.body ? <Text style={s.postBody}>{post.body}</Text> : null}
-          {post.media_url && post.media_type === "image" ? <Image source={{uri:post.media_url}} style={s.postImage} resizeMode="cover" /> : null}
+          {post.body ? <TouchableOpacity activeOpacity={0.85} disabled={!!focusedPostId} onPress={() => {setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Text style={s.postBody}>{post.body}</Text></TouchableOpacity> : null}
+          {post.media_url && post.media_type === "image" ? <TouchableOpacity activeOpacity={0.9} disabled={!!focusedPostId} onPress={() => {setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Image source={{uri:post.media_url}} style={s.postImage} resizeMode="cover" /></TouchableOpacity> : null}
           {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
           <View style={s.reactionBar}>
             <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={29} color={liked?BLUE:"#666666"} /><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
