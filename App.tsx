@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   drawerRoot: { flex: 1, flexDirection: "row", backgroundColor: "rgba(0,0,0,0.35)" },
   drawerPanel: { width: 300, maxWidth: "86%", height: "100%", backgroundColor: "#FFF", paddingTop: Math.max(12, (NativeStatusBar.currentHeight ?? 0) + 10), paddingHorizontal: 14, paddingBottom: 16 },
   drawerScrim: { flex: 1 },
-  drawerHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: "#E7EBF3" },
+  drawerHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 14 },
   drawerBrand: { fontSize: 16, color: "#111827", fontWeight: "800" },
   closeGlyph: { fontSize: 28, color: "#64748B", paddingHorizontal: 6 },
   drawerLinks: { paddingVertical: 12 },
@@ -384,6 +384,6 @@ const styles = StyleSheet.create({
   drawerIcon: { width: 27, color: ACCENT, fontSize: 17, fontWeight: "700" },
   drawerLabel: { color: "#344054", fontSize: 13, fontWeight: "600" },
   drawerLabelActive: { color: ACCENT },
-  drawerSeparator: { height: 1, backgroundColor: "#E7EBF3", marginVertical: 9 },
-  drawerFootnote: { color: "#64748B", fontSize: 10, lineHeight: 15, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#E7EBF3" },
+  drawerSeparator: { height: 0, marginVertical: 0 },
+  drawerFootnote: { color: "#64748B", fontSize: 10, lineHeight: 15, paddingTop: 10 },
 });
