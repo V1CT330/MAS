@@ -41,6 +41,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [ownAvatarUrl, setOwnAvatarUrl] = useState<string | null>(null);
   const [profileAvatarUrls, setProfileAvatarUrls] = useState<Record<string, string>>({});
+  const [profileCoverUrls, setProfileCoverUrls] = useState<Record<string, string>>({});
   const [posts, setPosts] = useState<Post[]>([]);
   const [likedPostIds, setLikedPostIds] = useState<string[]>([]);
   const [reactionCounts, setReactionCounts] = useState<Record<string, number>>({});
@@ -107,6 +108,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     setProfiles({});
     setOwnAvatarUrl(null);
     setProfileAvatarUrls({});
+    setProfileCoverUrls({});
     setPosts([]);
     setLikedPostIds([]);
     setReactionCounts({});
@@ -220,15 +222,19 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       if (requestId !== loadGeneration.current) return;
       setOwnAvatarUrl(resolvedOwnAvatar);
       setProfiles(map);
-      const resolvedProfileAvatars = await Promise.all(
+      const resolvedProfileImages = await Promise.all(
         ids.map(id => map[id]).filter((profile): profile is Profile => !!profile).map(async profile => [
           profile.id,
           await resolveSocialListingIcon(profile.avatar_url),
+          await resolveSocialListingIcon(profile.cover_image_url),
         ] as const),
       );
       if (requestId !== loadGeneration.current) return;
       setProfileAvatarUrls(Object.fromEntries(
-        resolvedProfileAvatars.filter((entry): entry is readonly [string, string] => !!entry[1]),
+        resolvedProfileImages.filter((entry): entry is readonly [string, string, string | null] => !!entry[1]).map(([id, avatar]) => [id, avatar]),
+      ));
+      setProfileCoverUrls(Object.fromEntries(
+        resolvedProfileImages.filter((entry): entry is readonly [string, string | null, string] => !!entry[2]).map(([id, , cover]) => [id, cover]),
       ));
       if (commentRes.error) setError(commentRes.error.message);
       if (reactionRes.error) setError(reactionRes.error.message);
@@ -624,8 +630,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const renderProfile = (id: string) => {
     const p = profiles[id]; if (!p) return null;
     return <View style={s.profilePage}>
-      {p.cover_image_url ? <Image source={{uri:p.cover_image_url}} style={s.cover} /> : <View style={s.coverPlaceholder} />}
-      <View style={s.profileRow}>{profileAvatarUrls[id] ? <Image source={{uri:profileAvatarUrls[id]}} style={s.avatarLarge} onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.avatarLarge}><Text style={s.avatarText}>{name(id).slice(0,1).toUpperCase()}</Text></View>}
+      {profileCoverUrls[id] ? <Image source={{uri:profileCoverUrls[id]}} style={s.cover} resizeMode="cover" onError={() => setProfileCoverUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.coverPlaceholder} />}
+      <View style={s.profileRow}>{profileAvatarUrls[id] ? <Image source={{uri:profileAvatarUrls[id]}} style={s.avatarLarge} resizeMode="cover" onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.avatarLarge}><Text style={s.avatarText}>{name(id).slice(0,1).toUpperCase()}</Text></View>}
         <View style={{flex:1}}><View style={s.verifiedNameRow}><Text style={s.title}>{name(id)}</Text>{p.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><MaterialCommunityIcons name="check-decagram" size={14} color="#FFFFFF" /></View> : null}</View><Text style={s.muted}>{id === userId ? "Your MAS profile" : acceptedIds.has(id) ? "Friend" : "MAS member"}</Text>{p.kyc_status === "approved" ? <Text style={s.verifiedLabel}>Verified developer</Text> : null}</View>
       </View>
       <Text style={s.copy}>{p.bio || "No biography added yet."}</Text>
