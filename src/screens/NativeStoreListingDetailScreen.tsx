@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { supabase } from "../lib/supabase";
 import type { StoreListing } from "./StoreScreen";
+import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
 
 const BLUE = "#1877F2";
 
@@ -309,14 +310,12 @@ export default function NativeStoreListingDetailScreen({
         </TouchableOpacity> : null}
         {notice ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
 
-        {listing.screenshotDisplayUrls?.some(Boolean) ? <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Screenshots</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.screenshots}>
-            {listing.screenshotDisplayUrls.map((url, index) => url ? <View key={`${listing.id}-screenshot-${index}`} style={[styles.screenshotFrame, isWebsite && styles.websiteScreenshotFrame]}>
-              <Image source={{ uri: url }} style={styles.screenshot} resizeMode="contain" />
-            </View> : null)}
-          </ScrollView>
-        </View> : null}
+        <NativeScreenshotGallery
+          screenshots={listing.screenshotDisplayUrls ?? []}
+          title={listing.name}
+          frameStyle={[styles.screenshotFrame, isWebsite && styles.websiteScreenshotFrame]}
+          imageStyle={styles.screenshot}
+        />
 
         {listing.description ? <View style={styles.panel}>
           <Text style={styles.sectionTitle}>About</Text>
@@ -370,7 +369,7 @@ const styles = StyleSheet.create({
   topSpacer: { width: 42 },
   content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
   headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 16 },
-  appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA" },
+  appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 5 },
   iconFallback: { alignItems: "center", justifyContent: "center" },
   iconLetter: { fontSize: 26, fontWeight: "800", color: BLUE },
   headerCopy: { flex: 1, minWidth: 0 },
