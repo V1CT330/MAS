@@ -36,7 +36,7 @@ async function resolveSocialListingIcon(value: string | null | undefined): Promi
   return data.signedUrl;
 }
 
-export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: { onOpenListing: (slug: string) => void; onRequireAuth: () => void; onExit: () => void }) {
+export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onProfilePageChange }: { onOpenListing: (slug: string) => void; onRequireAuth: () => void; onExit: () => void; onProfilePageChange?: (open: boolean) => void }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [ownAvatarUrl, setOwnAvatarUrl] = useState<string | null>(null);
@@ -94,6 +94,9 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
   const loadGeneration = useRef(0);
   const activeUserId = useRef<string | null>(null);
   const previousAppState = useRef(AppState.currentState);
+  const isProfilePage = !!profilePage || section === "My profile";
+
+  useEffect(() => { onProfilePageChange?.(isProfilePage); }, [isProfilePage, onProfilePageChange]);
 
   // Clear account-scoped Social data before showing another account or when
   // authentication can no longer be confirmed.
@@ -712,12 +715,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
       <Text style={s.headerTitle}>Social</Text>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="menu" size={30} color="#000000" /></TouchableOpacity>
     </View> : null}
-    <View style={s.iconNav}>
+    {!isProfilePage ? <View style={s.iconNav}>
       {navItems.map(item=><TouchableOpacity key={item.key} accessibilityRole="button" accessibilityLabel={item.label} onPress={()=>{setSection(item.key);setProfilePage(null);setFocusedPostId(null);setFocusedCommentId(null);setMenuOpen(false);}} style={[s.iconNavItem,section===item.key&&!profilePage&&s.iconNavItemActive]}>
         <MaterialCommunityIcons name={item.glyph} size={26} color={section===item.key&&!profilePage?BLUE:"#666666"} />
         {((item.key==="Notifications"&&unreadAlerts>0)||(item.key==="Messages"&&unreadMessages>0))?<View style={s.navBadge}><Text style={s.navBadgeText}>{(item.key==="Notifications"?unreadAlerts:unreadMessages)>9?"9+":(item.key==="Notifications"?unreadAlerts:unreadMessages)}</Text></View>:null}
       </TouchableOpacity>)}
-    </View>
+    </View> : null}
     {menuOpen?<View style={s.moreMenu}>
       <TouchableOpacity onPress={()=>{setMenuOpen(false);onExit();}}><Text style={s.moreMenuText}>App Store</Text></TouchableOpacity>
       <TouchableOpacity onPress={()=>{setSection("Find Investors");setProfilePage(null);setMenuOpen(false);}}><Text style={s.moreMenuText}>Find Investors</Text></TouchableOpacity>
@@ -729,7 +732,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     <KeyboardAvoidingView style={s.messagesKeyboardHost} behavior={Platform.OS === "ios" ? "padding" : "height"} enabled={section === "Messages" && !!selectedPerson}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.content,section === "Messages" && !!selectedPerson && s.messagesContent]} scrollEnabled={!(section === "Messages" && !!selectedPerson)} keyboardShouldPersistTaps="handled">
       {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
-      {profilePage ? <><TouchableOpacity accessibilityRole="button" onPress={() => setProfilePage(null)} style={s.backButton}><MaterialCommunityIcons name="arrow-left" size={18} color={BLUE} /><Text style={s.link}>Back</Text></TouchableOpacity>{renderProfile(profilePage)}</> : section === "My profile" ? renderProfile(userId) : null}
+      {profilePage ? <><TouchableOpacity accessibilityRole="button" onPress={() => setProfilePage(null)} style={s.backButton}><MaterialCommunityIcons name="arrow-left" size={22} color={BLUE} /><Text style={s.link}>Back</Text></TouchableOpacity>{renderProfile(profilePage)}</> : section === "My profile" ? <><TouchableOpacity accessibilityRole="button" onPress={() => setSection("Feed")} style={s.backButton}><MaterialCommunityIcons name="arrow-left" size={22} color={BLUE} /><Text style={s.link}>Back to Social</Text></TouchableOpacity>{renderProfile(userId)}</> : null}
       {section === "Feed" && !profilePage ? <>
         {focusedPostId ? <TouchableOpacity accessibilityRole="button" onPress={() => {setFocusedPostId(null);setFocusedCommentId(null);}} style={s.backButton}><MaterialCommunityIcons name="arrow-left" size={18} color={BLUE} /><Text style={s.link}>Back to feed</Text></TouchableOpacity> : null}
         <View style={s.composer}>
