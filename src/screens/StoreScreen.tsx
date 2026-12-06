@@ -369,7 +369,6 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
         </View>)}
         {notice && filtered.length ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
       </ScrollView>
-Modal>
     </View>
   );
 }
