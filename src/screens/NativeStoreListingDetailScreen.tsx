@@ -1,0 +1,414 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Image,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+
+import { supabase } from "../lib/supabase";
+import type { StoreListing } from "./StoreScreen";
+
+const BLUE = "#1877F2";
+
+type VersionRow = {
+  id: string;
+  version: string;
+  file_url: string | null;
+  size_bytes: number | null;
+  changelog: string | null;
+  created_at: string;
+};
+type ReviewRow = {
+  id: string;
+  user_id: string;
+  rating: number;
+  body: string | null;
+  created_at: string;
+};
+type DeveloperRow = {
+  id: string;
+  display_name: string | null;
+  developer_name: string | null;
+  kyc_status: string | null;
+};
+
+function formatBytes(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(Number(value)) || Number(value) < 0) return "Size unavailable";
+  const bytes = Number(value);
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  let size = bytes / 1024;
+  let index = 0;
+  while (size >= 1024 && index < units.length - 1) {
+    size /= 1024;
+    index += 1;
+  }
+  return `${size.toFixed(size >= 10 ? 0 : 1)} ${units[index]}`;
+}
+function formatDate(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString();
+}
+
+export default function NativeStoreListingDetailScreen({
+  listing,
+  onBack,
+  onRequireAuth,
+}: {
+  listing: StoreListing;
+  onBack: () => void;
+  onRequireAuth: () => void;
+}) {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [versions, setVersions] = useState<VersionRow[]>([]);
+  const [reviews, setReviews] = useState<ReviewRow[]>([]);
+  const [developer, setDeveloper] = useState<DeveloperRow | null>(null);
+  const [installedVersionId, setInstalledVersionId] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [reviewBody, setReviewBody] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [dataError, setDataError] = useState("");
+
+  const latest = versions[0] ?? null;
+  const displayDeveloper = developer?.developer_name || developer?.display_name
+    || listing.developer?.developer_name || listing.developer?.display_name || "MAS developer";
+  const averageRating = Number(listing.rating_avg ?? 0);
+  const reviewCount = Number(listing.rating_count ?? reviews.length ?? 0);
+  const isWebsite = listing.kind === "website";
+
+  const loadDetail = useCallback(async () => {
+    setLoading(true);
+    setDataError("");
+    try {
+      const authResult = await supabase.auth.getUser();
+      const currentUserId = authResult.data.user?.id ?? null;
+      setUserId(currentUserId);
+      const [versionResult, reviewResult, developerResult] = await Promise.all([
+        supabase.from("listing_versions")
+          .select("id,version,file_url,size_bytes,changelog,created_at")
+          .eq("listing_id", listing.id)
+          .in("status", ["released", "published"])
+          .order("created_at", { ascending: false }),
+        supabase.from("reviews")
+          .select("id,user_id,rating,body,created_at")
+          .eq("listing_id", listing.id)
+          .order("created_at", { ascending: false }),
+        supabase.from("public_profiles")
+          .select("id,display_name,developer_name,kyc_status")
+          .eq("id", listing.developer_id)
+          .maybeSingle(),
+      ]);
+      if (versionResult.error) throw versionResult.error;
+      if (reviewResult.error) throw reviewResult.error;
+      if (developerResult.error) throw developerResult.error;
+      const versionRows = (versionResult.data ?? []) as VersionRow[];
+      setVersions(versionRows);
+      setReviews((reviewResult.data ?? []) as ReviewRow[]);
+      setDeveloper((developerResult.data ?? null) as DeveloperRow | null);
+      if (currentUserId) {
+        const [installedResult, savedResult] = await Promise.all([
+          listing.kind === "app"
+            ? supabase.from("installed_apps").select("id,installed_version_id").eq("user_id", currentUserId).eq("listing_id", listing.id).maybeSingle()
+            : Promise.resolve({ data: null, error: null }),
+          supabase.from("wishlist").select("id").eq("user_id", currentUserId).eq("listing_id", listing.id).maybeSingle(),
+        ]);
+        if (installedResult.error) throw installedResult.error;
+        if (savedResult.error) throw savedResult.error;
+        setInstalledVersionId(installedResult.data?.installed_version_id ?? null);
+        setSaved(Boolean(savedResult.data?.id));
+      } else {
+        setInstalledVersionId(null);
+        setSaved(false);
+      }
+    } catch (error) {
+      setDataError(error instanceof Error ? error.message : "Some listing details could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  }, [listing.id, listing.developer_id, listing.kind]);
+
+  useEffect(() => {
+    void loadDetail();
+  }, [loadDetail]);
+
+  useEffect(() => {
+    if (listing.status !== "published") return;
+    let active = true;
+    void (async () => {
+      try {
+        const { data } = await supabase.auth.getUser();
+        if (!active) return;
+        const { error } = await supabase.from("view_events").insert({
+          listing_id: listing.id,
+          user_id: data.user?.id ?? null,
+          device: "Mobile",
+          country: null,
+        });
+        if (error) console.warn("MAS listing detail view could not be recorded.", error);
+      } catch (error) {
+        console.warn("MAS listing detail view could not be recorded.", error);
+      }
+    })();
+    return () => { active = false; };
+  }, [listing.id, listing.status]);
+
+  const stats = useMemo(() => [
+    { value: averageRating.toFixed(1), label: `${reviewCount} reviews`, icon: "star" as const },
+    { value: Number(listing.downloads ?? 0).toLocaleString(), label: isWebsite ? "visits" : "installs", icon: "download" as const },
+    { value: latest?.version ?? "N/A", label: formatBytes(latest?.size_bytes), icon: "phone-portrait" as const },
+  ], [averageRating, reviewCount, listing.downloads, isWebsite, latest?.version, latest?.size_bytes]);
+
+  const handleGet = async () => {
+    setNotice("");
+    if (isWebsite) {
+      if (!listing.website_url || !/^https:\/\//i.test(listing.website_url)) {
+        throw new Error("This website does not have a valid secure HTTPS address.");
+      }
+      await Linking.openURL(listing.website_url);
+      const { error } = await supabase.rpc("register_install", { _listing_id: listing.id, _device: "Mobile" });
+      if (error) console.warn("MAS website visit could not be recorded.", error);
+      setNotice("Website opened.");
+      return;
+    }
+    if (!userId) {
+      setNotice("Sign in to your MAS account to download this package.");
+      onRequireAuth();
+      return;
+    }
+    if (!latest?.file_url || !latest.version) {
+      throw new Error("This listing does not have an approved, downloadable package yet.");
+    }
+    const filename = `${listing.name.replace(/[^a-z0-9-_]+/gi, "-")}-${latest.version}.${listing.kind === "app" ? "apk" : "zip"}`;
+    const { data, error } = await supabase.storage.from("app-assets").createSignedUrl(latest.file_url, 3600, { download: filename });
+    if (error || !data?.signedUrl) throw new Error("Could not prepare the secure download. Please try again.");
+    await Linking.openURL(data.signedUrl);
+    const { error: registerError } = await supabase.rpc("register_install", { _listing_id: listing.id, _device: "Android" });
+    if (registerError) throw registerError;
+    setInstalledVersionId(latest.id);
+    setNotice("Download started. Open the package from your downloads to install it.");
+  };
+
+  const toggleSave = async () => {
+    if (!userId) {
+      setNotice("Sign in to save this listing to your library.");
+      onRequireAuth();
+      return;
+    }
+    if (saved) {
+      const { data, error } = await supabase.from("wishlist").select("id").eq("user_id", userId).eq("listing_id", listing.id).maybeSingle();
+      if (error) throw error;
+      if (data?.id) {
+        const result = await supabase.from("wishlist").delete().eq("id", data.id);
+        if (result.error) throw result.error;
+      }
+      setSaved(false);
+      setNotice("Removed from saved listings.");
+    } else {
+      const { error } = await supabase.from("wishlist").insert({ user_id: userId, listing_id: listing.id });
+      if (error) throw error;
+      setSaved(true);
+      setNotice("Saved to your library.");
+    }
+  };
+
+  const submitReview = async () => {
+    if (!userId) {
+      setNotice("Sign in to leave a review.");
+      onRequireAuth();
+      return;
+    }
+    setReviewBusy(true);
+    setNotice("");
+    try {
+      const { error } = await supabase.from("reviews").upsert(
+        { listing_id: listing.id, user_id: userId, rating, body: reviewBody.trim() || null },
+        { onConflict: "listing_id,user_id" },
+      );
+      if (error) throw error;
+      setReviewBody("");
+      setNotice("Review posted.");
+      await loadDetail();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not post your review.");
+    } finally {
+      setReviewBusy(false);
+    }
+  };
+
+  const runAction = async (action: () => Promise<void>) => {
+    setActionBusy(true);
+    setNotice("");
+    try {
+      await action();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "That action could not be completed.");
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const primaryLabel = isWebsite
+    ? "Open website"
+    : listing.kind === "app"
+      ? installedVersionId && installedVersionId !== latest?.id ? "Download update" : installedVersionId ? "Download again" : "Install"
+      : listing.kind === "ai_agent" ? "Download AI agent" : "Download extension";
+
+  return (
+    <View style={styles.root}>
+      <View style={styles.topBar}>
+        <TouchableOpacity onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to store" style={styles.backButton}>
+          <Ionicons name="arrow-back" size={22} color="#111827" />
+        </TouchableOpacity>
+        <Text style={styles.topTitle} numberOfLines={1}>App details</Text>
+        <View style={styles.topSpacer} />
+      </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        {dataError ? <Text accessibilityRole="alert" style={styles.error}>{dataError}</Text> : null}
+        <View style={styles.headerCard}>
+          {listing.iconDisplayUrl
+            ? <Image source={{ uri: listing.iconDisplayUrl }} style={styles.appIcon} resizeMode="cover" />
+            : <View style={[styles.appIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{listing.name.slice(0, 1).toUpperCase()}</Text></View>}
+          <View style={styles.headerCopy}>
+            <Text style={styles.appName}>{listing.name}</Text>
+            <Text style={styles.developerName}>{displayDeveloper}</Text>
+            <View style={styles.badges}>
+              <Text style={styles.badge}>{listing.kind.replace("_", " ")}</Text>
+              <Text style={styles.badgeOutline}>{listing.category}</Text>
+              {developer?.kyc_status === "approved" ? <View style={styles.verified}><Ionicons name="checkmark" size={11} color="#FFFFFF" /><Text style={styles.verifiedText}>Verified</Text></View> : null}
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.stats}>
+          {stats.map((item) => <View key={item.label} style={styles.stat}>
+            <Text style={styles.statValue}>{item.value}</Text>
+            <Text style={styles.statLabel}>{item.label}</Text>
+          </View>)}
+        </View>
+
+        <TouchableOpacity disabled={actionBusy || loading} accessibilityRole="button" onPress={() => void runAction(handleGet)} style={[styles.primaryButton, (actionBusy || loading) && styles.disabled]}>
+          {actionBusy ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name={isWebsite ? "open-outline" : "download-outline"} size={18} color="#FFFFFF" />}
+          <Text style={styles.primaryText}>{actionBusy ? "Please wait…" : primaryLabel}</Text>
+        </TouchableOpacity>
+        {userId ? <TouchableOpacity disabled={actionBusy} onPress={() => void runAction(toggleSave)} style={styles.secondaryButton}>
+          <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={17} color={BLUE} />
+          <Text style={styles.secondaryText}>{saved ? "Remove from saved" : "Save to library"}</Text>
+        </TouchableOpacity> : null}
+        {notice ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
+
+        {listing.screenshotDisplayUrls?.some(Boolean) ? <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Screenshots</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.screenshots}>
+            {listing.screenshotDisplayUrls.map((url, index) => url ? <View key={`${listing.id}-screenshot-${index}`} style={[styles.screenshotFrame, isWebsite && styles.websiteScreenshotFrame]}>
+              <Image source={{ uri: url }} style={styles.screenshot} resizeMode="contain" />
+            </View> : null)}
+          </ScrollView>
+        </View> : null}
+
+        {listing.description ? <View style={styles.panel}>
+          <Text style={styles.sectionTitle}>About</Text>
+          <Text style={styles.body}>{listing.description}</Text>
+        </View> : null}
+
+        <View style={styles.panel}>
+          <Text style={styles.sectionTitle}>What's new</Text>
+          {loading ? <ActivityIndicator color={BLUE} /> : versions.length ? versions.map((version) => <View key={version.id} style={styles.versionRow}>
+            <Text style={styles.versionTitle}>Version {version.version}</Text>
+            <Text style={styles.muted}>{formatDate(version.created_at)} · {formatBytes(version.size_bytes)}</Text>
+            {version.changelog ? <Text style={styles.body}>{version.changelog}</Text> : null}
+          </View>) : <Text style={styles.muted}>No versions published yet.</Text>}
+        </View>
+
+        <View style={styles.panel}>
+          <Text style={styles.sectionTitle}>Reviews</Text>
+          {userId ? <View style={styles.reviewForm}>
+            <Text style={styles.muted}>Your rating</Text>
+            <View style={styles.stars}>
+              {[1, 2, 3, 4, 5].map((value) => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Rate ${value} stars`} onPress={() => setRating(value)} style={styles.starButton}>
+                <Ionicons name={value <= rating ? "star" : "star-outline"} size={27} color={value <= rating ? "#3B82F6" : "#94A3B8"} />
+              </TouchableOpacity>)}
+            </View>
+            <TextInput value={reviewBody} onChangeText={setReviewBody} maxLength={600} multiline placeholder="Share how this app works for you" placeholderTextColor="#94A3B8" style={styles.reviewInput} />
+            <TouchableOpacity disabled={reviewBusy} onPress={() => void submitReview()} style={[styles.reviewButton, reviewBusy && styles.disabled]}>
+              {reviewBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.reviewButtonText}>Post review</Text>}
+            </TouchableOpacity>
+          </View> : <Text style={styles.body}>Sign in to leave a review.</Text>}
+          {loading ? <ActivityIndicator color={BLUE} /> : reviews.length ? reviews.map((review) => <View key={review.id} style={styles.reviewRow}>
+            <View style={styles.reviewStars}>{[1, 2, 3, 4, 5].map((value) => <Ionicons key={value} name={value <= Math.round(review.rating) ? "star" : "star-outline"} size={14} color={value <= Math.round(review.rating) ? "#3B82F6" : "#CBD5E1"} />)}</View>
+            {review.body ? <Text style={styles.body}>{review.body}</Text> : null}
+            <Text style={styles.muted}>{formatDate(review.created_at)}</Text>
+          </View>) : <Text style={styles.muted}>No reviews yet.</Text>}
+        </View>
+
+        <View style={styles.trust}>
+          <Ionicons name="shield-checkmark" size={17} color="#16A34A" />
+          <Text style={styles.trustText}>Listings are published by KYC verified Malawian developers.</Text>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, minHeight: 0, backgroundColor: "#FFFFFF" },
+  topBar: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: "#E5E7EB", backgroundColor: "#FFFFFF" },
+  backButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
+  topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#111827" },
+  topSpacer: { width: 42 },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
+  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 16 },
+  appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA" },
+  iconFallback: { alignItems: "center", justifyContent: "center" },
+  iconLetter: { fontSize: 26, fontWeight: "800", color: BLUE },
+  headerCopy: { flex: 1, minWidth: 0 },
+  appName: { fontSize: 21, lineHeight: 27, fontWeight: "800", color: "#111827" },
+  developerName: { fontSize: 13, color: "#475569", marginTop: 4 },
+  badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 9 },
+  badge: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: "#EAF2FF", color: BLUE, fontSize: 10, fontWeight: "800", textTransform: "capitalize" },
+  badgeOutline: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: "#CBD5E1", color: "#475569", fontSize: 10, fontWeight: "700" },
+  verified: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 999, backgroundColor: BLUE },
+  verifiedText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  stats: { flexDirection: "row", gap: 9, marginTop: 14 },
+  stat: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 13, paddingHorizontal: 4, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 13, backgroundColor: "#FFFFFF" },
+  statValue: { fontSize: 18, fontWeight: "800", color: "#111827" },
+  statLabel: { fontSize: 10, color: "#64748B", marginTop: 3, textAlign: "center" },
+  primaryButton: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 16, marginTop: 16, borderRadius: 10, backgroundColor: BLUE },
+  primaryText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  secondaryButton: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 9, borderRadius: 10, borderWidth: 1, borderColor: BLUE, backgroundColor: "#FFFFFF" },
+  secondaryText: { color: BLUE, fontSize: 14, fontWeight: "700" },
+  disabled: { opacity: 0.55 },
+  notice: { marginTop: 10, padding: 11, borderRadius: 9, backgroundColor: "#EFF6FF", color: "#1D4ED8", fontSize: 12, lineHeight: 17 },
+  error: { marginBottom: 10, padding: 10, borderRadius: 8, backgroundColor: "#FFF7ED", color: "#9A3412", fontSize: 12 },
+  section: { marginTop: 20 },
+  sectionTitle: { fontSize: 18, fontWeight: "800", color: "#111827", marginBottom: 10 },
+  screenshots: { gap: 12, paddingVertical: 4, paddingRight: 8 },
+  screenshotFrame: { width: 210, height: 320, borderRadius: 14, borderWidth: 1, borderColor: "#CBD5E1", padding: 4, backgroundColor: "#F8FAFC", overflow: "hidden" },
+  websiteScreenshotFrame: { width: 300, height: 190 },
+  screenshot: { width: "100%", height: "100%", borderRadius: 10, backgroundColor: "#EFF4FA" },
+  panel: { marginTop: 18, padding: 16, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 14, backgroundColor: "#FFFFFF" },
+  body: { fontSize: 13, lineHeight: 20, color: "#475569" },
+  muted: { fontSize: 11, lineHeight: 17, color: "#64748B", marginTop: 4 },
+  versionRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  versionTitle: { fontSize: 13, fontWeight: "700", color: "#111827" },
+  reviewForm: { padding: 12, marginBottom: 14, borderRadius: 12, backgroundColor: "#F1F5F9" },
+  stars: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
+  starButton: { minWidth: 36, minHeight: 40, alignItems: "center", justifyContent: "center" },
+  reviewInput: { minHeight: 88, maxHeight: 150, marginTop: 10, padding: 12, borderRadius: 9, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#FFFFFF", color: "#111827", textAlignVertical: "top", fontSize: 14 },
+  reviewButton: { minHeight: 40, alignSelf: "flex-start", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 9, borderRadius: 8, backgroundColor: BLUE },
+  reviewButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
+  reviewRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  reviewStars: { flexDirection: "row", alignItems: "center", gap: 2 },
+  trust: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 18, paddingHorizontal: 2 },
+  trustText: { flex: 1, fontSize: 11, lineHeight: 16, color: "#64748B" },
+});
