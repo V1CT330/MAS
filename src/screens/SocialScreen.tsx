@@ -701,7 +701,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
           {searchedListings.length ? <><Text style={s.searchGroup}>Published apps ({searchedListings.length})</Text>{searchedListings.map(listing => <TouchableOpacity key={listing.id} accessibilityRole="button" onPress={() => void openListing(listing.slug)} style={s.searchResult}><Text style={s.authorName}>{listing.name}</Text><Text style={s.muted}>{listing.tagline || listing.kind || "Published MAS listing"}</Text></TouchableOpacity>)}</> : null}
           {searchedProjects.length ? <><Text style={s.searchGroup}>Developer projects ({searchedProjects.length})</Text>{searchedProjects.map(project => <TouchableOpacity key={project.id} accessibilityRole="button" onPress={() => void openProject(project.url)} style={s.searchResult}><Text style={s.authorName}>{project.title}</Text><Text style={s.muted}>{name(project.developer_id)} · {project.project_type}</Text>{project.description ? <Text style={s.copy}>{project.description}</Text> : null}</TouchableOpacity>)}</> : null}
           {!searchedPeople.length && !searchedPosts.length && !searchedListings.length && !searchedProjects.length ? <Text style={s.copy}>No Social results found for “{searchTerm.trim()}”.</Text> : null}
-        </> : <Text style={s.copy}>Search posts, people, published apps and developer projects. This search is separate from Friends and does not manage friend requests.</Text>}
+        </> : null}
       </> : null}
       {section === "Find Investors" && !profilePage ? <>
         <Text style={s.section}>Find Investors</Text><Text style={s.copy}>Founder and investor introductions. Listings are introductions, not verified investments or financial advice. MAS does not process investments here.</Text>
