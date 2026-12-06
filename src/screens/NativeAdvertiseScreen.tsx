@@ -86,8 +86,8 @@ export default function NativeAdvertiseScreen({onBack}:{onBack:()=>void}) {
   });
   if(error)setMessage(error.message);else{
    setName("");setHeadline("");setBody("");setImageUrl("");setDestinationUrl("");setListingId("");
-   setCreative("app_listing");setPlacements(["store","social_feed"]);setMessage("Campaign submitted for MAS review. No payment has been collected.");
-   await load();
+   setCreative("app_listing");setPlacements(["store","social_feed"]);
+   await load();setMessage("Campaign submitted for MAS review. No payment has been collected.");
   }
   setSubmitting(false);
  };
