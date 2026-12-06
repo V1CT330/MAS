@@ -240,11 +240,6 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const readinessPercent = publishedProducts.length ? Math.round(liveReadyCount * 100 / publishedProducts.length) : 0;
   const proActive = hasProAccess(subscription);
   const recentProducts = products.slice(0, 5);
-  const publishedProducts = products.filter((product) => product.status === "published");
-  const liveReadyCount = publishedProducts.filter((product) => readinessScore(product) === 100).length;
-  const readinessPercent = publishedProducts.length ? Math.round(liveReadyCount * 100 / publishedProducts.length) : 0;
-  const proActive = hasProAccess(subscription);
-  const recentProducts = products.slice(0, 5);
   const averageRating = ratedProducts.reduce((sum, product) => sum + Number(product.rating_avg ?? 0), 0) / Math.max(1, ratedProducts.length);
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -440,7 +435,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             <View><Text style={styles.healthValue}>{publishedCount}</Text><Text style={styles.detailLabel}>Published products</Text></View>
             <Text style={styles.healthPercent}>{readinessPercent}% ready</Text>
           </View>
-          <View style={styles.healthTrack}><View style={[styles.healthFill, { width: readinessPercent + "%" }]} /></View>
+          <View style={styles.healthTrack}><View style={[styles.healthFill, { width: (readinessPercent + "%") as `${number}%` }]} /></View>
           <Text style={styles.metricNote}>{liveReadyCount} of {publishedCount} live listings meet every readiness check.</Text>
           {[
             { label: "Published", value: publishedCount, color: "#16A36A" },
@@ -484,7 +479,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           <View style={styles.reputationBadge}><Text style={styles.reputationBadgeText}>{reputationTier(reputation)}</Text></View>
         </View>
         <View style={styles.reputationValueRow}><Text style={styles.reputationValue}>{reputation}</Text><Text style={styles.detailLabel}>/100</Text></View>
-        <View style={styles.healthTrack}><View style={[styles.reputationFill, { width: Math.max(0, Math.min(100, reputation)) + "%" }]} /></View>
+        <View style={styles.healthTrack}><View style={[styles.reputationFill, { width: (Math.max(0, Math.min(100, reputation)) + "%") as `${number}%` }]} /></View>
         <Text style={styles.metricNote}>Based on quality, ratings and product updates.</Text>
       </View>
 
