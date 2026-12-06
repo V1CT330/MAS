@@ -83,6 +83,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const metricGap = 12;
   const metricWidth = Math.max(0, (dashboardWidth - metricGap * (metricColumns - 1)) / metricColumns);
   const [userId, setUserId] = useState<string | null>(null);
+  const [authorizedUserId, setAuthorizedUserId] = useState<string | null>(null);
   const [developerName, setDeveloperName] = useState("Developer");
   const [developerLogo, setDeveloperLogo] = useState<string | null>(null);
   const [developerLogoSigned, setDeveloperLogoSigned] = useState<string | null>(null);
@@ -112,7 +113,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     try {
       if (!isSupabaseConfigured) {
         setLoading(false);
-        setError("Configure the public MAS Supabase client to access developer data.");
+        setError("MAS is temporarily unable to connect. Your developer workspace remains on screen. Check your connection and retry.");
         return;
       }
       // Match the native app shell and Account screen: read the persisted session locally.
@@ -123,6 +124,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       const sessionUser = sessionData.session?.user;
       if (sessionError || !sessionUser) {
         setUserId(null);
+        setAuthorizedUserId(null);
         setProducts([]);
         setMetrics([]);
         setActiveWorkflow("dashboard");
@@ -132,19 +134,16 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         setError(sessionError?.message || "Sign in to access your developer workspace.");
         return;
       }
+      setUserId(sessionUser.id);
       const { data: profile, error: profileError } = await supabase.from("profiles")
         .select("display_name,developer_name,avatar_url,mode,kyc_status")
         .eq("id", sessionUser.id)
         .maybeSingle();
       if (requestId !== loadGeneration.current) return;
       if (profileError) {
-        setError(profileError.message);
-        setUserId(null);
-        setProducts([]);
-        setMetrics([]);
-        setActiveWorkflow("dashboard");
-        setActiveListingId(null);
-        setSelectedProduct(null);
+        // A failed profile request is not proof that developer access was revoked.
+        // Keep the native dashboard and previously loaded data visible.
+        setError("Could not verify your developer workspace right now. Your dashboard remains available. Check your connection and retry. " + profileError.message);
         setLoading(false);
         return;
       }
@@ -152,6 +151,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       // Do not query developer listings or analytics until the server confirms developer mode.
       if (profile?.mode !== "developer") {
         setUserId(null);
+        setAuthorizedUserId(null);
         setProducts([]);
         setMetrics([]);
         setActiveWorkflow("dashboard");
@@ -161,6 +161,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         return;
       }
       setUserId(sessionUser.id);
+      setAuthorizedUserId(sessionUser.id);
       setDeveloperName(profile.developer_name || profile.display_name || "Developer");
       setDeveloperLogo(profile.avatar_url || null);
       setDeveloperLogoSigned(null);
@@ -206,13 +207,9 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       setLoading(false);
     } catch (error) {
       if (requestId !== loadGeneration.current) return;
-      setUserId(null);
-      setProducts([]);
-      setMetrics([]);
-      setActiveWorkflow("dashboard");
-      setActiveListingId(null);
-      setSelectedProduct(null);
-      setError(error instanceof Error ? error.message : "Could not load developer workspace. Check your connection and try again.");
+      // Do not erase the dashboard or cached data because a request failed.
+      // The last server-confirmed permission remains tied to its user ID.
+      setError("Some developer information could not be refreshed. Your dashboard remains available. " + (error instanceof Error ? error.message : "Check your connection and try again."));
       setLoading(false);
     }
   }, []);
@@ -243,9 +240,6 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       const wasInactive = previousAppState.current === "background" || previousAppState.current === "inactive";
       previousAppState.current = nextState;
       if (wasInactive && nextState === "active") {
-        setUserId(null);
-        setProducts([]);
-        setMetrics([]);
         void load();
       }
     });
@@ -281,7 +275,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
 
   const switchToUserMode = async () => {
     if (switchingMode) return;
-    if (!userId) { onExit(); return; }
+    if (!userId || authorizedUserId !== userId) { setError("Reconnect and verify your developer workspace before switching modes."); return; }
     setSwitchingMode(true);
     setError("");
     try {
@@ -365,25 +359,22 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     </>
   );
 
-  if (loading && !userId) return <View style={styles.root}>{shellHeader}<View style={styles.loadingState}><ActivityIndicator color="#1877F2" /></View></View>;
-  if (!userId) return <View style={styles.root}>{shellHeader}<View style={styles.emptyState}><Text style={styles.heading}>Developer Mode</Text><Text style={styles.body}>{error || "Activate your developer workspace in MAS account settings. Developer terms and eligibility are confirmed by the existing WebApp."}</Text><Button title="Return to Account" onPress={onExit} /></View></View>;
-
-  if (activeWorkflow === "publishing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativePublishingScreen onSaved={(listing) => { setActiveListingId(listing.id); setActiveWorkflow("listing"); void load(); }} /></View></View>;
-  if (activeWorkflow === "analytics") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAnalyticsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "quality") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeQualityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onStartListing={() => setActiveWorkflow("publishing")} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
-  if (activeWorkflow === "reviews") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeReviewsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
-  if (activeWorkflow === "verification") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeVerificationScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "subscription") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSubscriptionScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "settings") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperSettingsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("dashboard")} style={styles.workflowBack}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.workflowBackText}>Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
-  if (activeWorkflow === "resources") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeResourcesScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "team") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTeamScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onUpgrade={() => setActiveWorkflow("subscription")} /></View></View>;
-  if (activeWorkflow === "wallet") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeWalletScreen onBack={() => setActiveWorkflow("dashboard")} onOpenSubscription={() => setActiveWorkflow("subscription")} /></View></View>;
-  if (activeWorkflow === "testing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTestingScreen onBack={() => setActiveWorkflow("dashboard")} onUpgrade={() => setActiveWorkflow("subscription")} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
-  if (activeWorkflow === "advertise") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAdvertiseScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "spotlight") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSpotlightScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "security") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSecurityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "listing" && activeListingId) return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeListingDetailScreen listingId={activeListingId} onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "publishing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativePublishingScreen onSaved={(listing) => { setActiveListingId(listing.id); setActiveWorkflow("listing"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "analytics") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAnalyticsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "quality") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeQualityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onStartListing={() => setActiveWorkflow("publishing")} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "reviews") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeReviewsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "verification") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeVerificationScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "subscription") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSubscriptionScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "settings") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperSettingsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("dashboard")} style={styles.workflowBack}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.workflowBackText}>Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "resources") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeResourcesScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "team") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTeamScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onUpgrade={() => setActiveWorkflow("subscription")} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "wallet") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeWalletScreen onBack={() => setActiveWorkflow("dashboard")} onOpenSubscription={() => setActiveWorkflow("subscription")} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "testing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTestingScreen onBack={() => setActiveWorkflow("dashboard")} onUpgrade={() => setActiveWorkflow("subscription")} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "advertise") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAdvertiseScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "spotlight") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSpotlightScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "security") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSecurityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "listing" && activeListingId) return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeListingDetailScreen listingId={activeListingId} onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
 
   const actionItems = [
     ...products.filter((product) => product.status === "rejected").map((product) => ({
@@ -401,6 +392,8 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   return <>
     {shellHeader}
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {error ? <View style={styles.errorBanner}><View style={styles.errorBannerCopy}><Text style={styles.errorBannerTitle}>Workspace connection issue</Text><Text style={styles.errorBannerText}>{error}</Text></View><TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.retryButton}><Text style={styles.retryButtonText}>Retry</Text></TouchableOpacity></View> : null}
+      {loading ? <View style={styles.refreshNotice}><ActivityIndicator color="#1877F2" size="small" /><Text style={styles.refreshNoticeText}>Refreshing workspace data</Text></View> : null}
       <View style={styles.dashboardCard}>
         <View style={styles.welcome}>
           <View style={styles.welcomeCopy}>
@@ -608,7 +601,6 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           <View style={styles.toolCopy}><Text style={styles.linkTitle}>{item.title}</Text><Text style={styles.body}>{item.description}</Text></View><Ionicons name="chevron-forward" size={18} color="#64748B" />
         </TouchableOpacity>)}
       </View>
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       </View>
     </ScrollView>
 
@@ -772,6 +764,14 @@ const styles = StyleSheet.create({
   toolRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
   toolCopy: { flex: 1, minWidth: 0 }, linkTitle: { color: "#2869B7", fontSize: 14, fontWeight: "700" },
   error: { marginTop: 12, padding: 12, borderRadius: 8, color: "#9A3412", backgroundColor: "#FFF7ED", fontSize: 13, lineHeight: 19 },
+  errorBanner: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: "#F3C98B", backgroundColor: "#FFF8EB" },
+  errorBannerCopy: { flex: 1, minWidth: 0 },
+  errorBannerTitle: { color: "#8A4B12", fontSize: 13, fontWeight: "800" },
+  errorBannerText: { color: "#8A5A2B", fontSize: 12, lineHeight: 18, marginTop: 3 },
+  retryButton: { minHeight: 38, justifyContent: "center", paddingHorizontal: 14, borderRadius: 20, backgroundColor: "#1877F2" },
+  retryButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  refreshNotice: { flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 4, paddingVertical: 8 },
+  refreshNoticeText: { color: "#526174", fontSize: 12, fontWeight: "600" },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.38)" },
   modalCard: { backgroundColor: "#FFFFFF", borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 28 },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
