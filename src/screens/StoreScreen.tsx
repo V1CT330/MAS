@@ -16,6 +16,7 @@ import {
 } from "react-native";
 
 import { CATEGORIES, matchesListingFilters, matchesSearch, rankListings, topByNumber, type Listing } from "../shared/mas-core";
+import NativeStoreListingDetailScreen from "./NativeStoreListingDetailScreen";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 const ACCENT = "#1877F2";
@@ -60,7 +61,7 @@ async function resolveStoreImageUrls(values: Array<string | null | undefined>): 
   });
 }
 
-type StoreListing = Listing & {
+export type StoreListing = Listing & {
   developer?: { developer_name?: string | null; display_name?: string | null } | null;
   iconDisplayUrl?: string | null;
   screenshotDisplayUrls?: Array<string | null>;
@@ -308,7 +309,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
     { value: "website", label: "Websites" },
   ];
 
-  return (
+  return selected ? <NativeStoreListingDetailScreen listing={selected} onBack={() => setSelected(null)} onRequireAuth={onRequireAuth} /> : (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.kindTabs}>
