@@ -69,7 +69,7 @@ const LINKS = [
 
 export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const { width: screenWidth } = useWindowDimensions();
-  const dashboardWidth = Math.min(screenWidth, 1200) - 70;
+  const dashboardWidth = Math.max(0, Math.min(screenWidth, 1200) - 24);
   const metricColumns = screenWidth >= 900 ? 4 : screenWidth >= 600 ? 3 : 2;
   const metricGap = 12;
   const metricWidth = (dashboardWidth - metricGap * (metricColumns - 1)) / metricColumns;
