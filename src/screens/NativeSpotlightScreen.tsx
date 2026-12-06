@@ -66,7 +66,7 @@ export default function NativeSpotlightScreen({ onBack }: { onBack: () => void }
       pitch: pitch.trim(),
     });
     if (error) setMessage(error.message);
-    else { setPitch(""); setMessage("Application submitted."); await load(); }
+    else { setPitch(""); await load(); setMessage("Application submitted."); }
     setSubmitting(false);
   };
 
