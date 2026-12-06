@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, AppState, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import NativePublishingScreen from "./NativePublishingScreen";
@@ -56,6 +56,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const metricWidth = (dashboardWidth - metricGap * (metricColumns - 1)) / metricColumns;
   const [userId, setUserId] = useState<string | null>(null);
   const [developerName, setDeveloperName] = useState("Developer");
+  const [developerLogo, setDeveloperLogo] = useState<string | null>(null);
   const [kyc, setKyc] = useState("none");
   const [products, setProducts] = useState<Product[]>([]);
   const [metrics, setMetrics] = useState<Metric[]>([]);
@@ -95,7 +96,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         return;
       }
       const { data: profile, error: profileError } = await supabase.from("profiles")
-        .select("display_name,developer_name,mode,kyc_status")
+        .select("display_name,developer_name,avatar_url,mode,kyc_status")
         .eq("id", auth.user.id)
         .maybeSingle();
       if (requestId !== loadGeneration.current) return;
@@ -124,6 +125,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       }
       setUserId(auth.user.id);
       setDeveloperName(profile.developer_name || profile.display_name || "Developer");
+      setDeveloperLogo(profile.avatar_url || null);
       setKyc(profile.kyc_status || "none");
       const [listingResult, statsResult] = await Promise.all([
         supabase.from("listings").select("id,name,kind,status,downloads,rating_avg,rating_count,updated_at,tagline,description,category,icon_url,screenshots,website_url").eq("developer_id", auth.user.id).order("updated_at", { ascending: false }),
@@ -236,18 +238,21 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const shellHeader = (
     <>
       <View style={styles.shellHeader}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open developer menu" accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen(true)} style={styles.menuButton}>
+          <Ionicons name="menu" size={27} color="#172B4D" />
+        </TouchableOpacity>
         <View style={styles.shellHeaderCopy}>
-          <Text style={styles.shellTitle}>{developerName}</Text>
+          <Text numberOfLines={1} style={styles.shellTitle}>{developerName}</Text>
           <View style={styles.identityRow}>
-            <Text style={styles.identityCheck}>{kyc === "approved" ? <Ionicons name="checkmark-circle" size={16} color="#0284C7" /> : <Ionicons name="shield-checkmark-outline" size={15} color="#64748B" />}</Text>
+            <Ionicons name={kyc === "approved" ? "checkmark-circle" : "shield-checkmark-outline"} size={17} color={kyc === "approved" ? "#0284C7" : "#64748B"} />
             <Text style={styles.identityHeaderText}>{kyc === "approved" ? "Verified developer" : `Verification ${kyc}`}</Text>
           </View>
         </View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open developer menu" accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen(true)} style={styles.menuButton}>
-          <Ionicons name="menu" size={32} color="#1765CC" />
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Developer notifications" onPress={() => setActiveWorkflow("notifications")} style={styles.headerIconButton}>
+          <Ionicons name="notifications-outline" size={25} color="#172B4D" />
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Switch to User Mode" accessibilityState={{ disabled: switchingMode }} disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.switchSpaceButton}>
-          <Text style={styles.switchSpaceText}>{switchingMode ? "Switching…" : "User Mode"}</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Developer profile and settings" onPress={() => setActiveWorkflow("settings")} style={styles.headerAvatar}>
+          {developerLogo ? <Image source={{ uri: developerLogo }} style={styles.headerAvatarImage} /> : <Text style={styles.headerAvatarText}>{developerName.trim().charAt(0).toUpperCase() || "W"}</Text>}
         </TouchableOpacity>
       </View>
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
@@ -305,25 +310,22 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   return <>
     {shellHeader}
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={styles.welcome}>
-        <View style={styles.welcomeCopy}>
-          <Text style={styles.kicker}>DEVELOPER WORKSPACE</Text>
-          <Text style={styles.heading}>Your publishing overview</Text>
-          <Text style={styles.body}>Track your products, understand store performance and keep every publication moving.</Text>
-          <View style={styles.identityRow}>
-            <View style={styles.identityDot} />
-            <Text style={styles.identityText}>{developerName}</Text>
-            <View style={styles.identityDivider} />
-            <Text style={styles.identityText}>KYC · {kyc}</Text>
+      <View style={styles.dashboardCard}>
+        <View style={styles.welcome}>
+          <View style={styles.welcomeCopy}>
+            <Text style={styles.kicker}>DEVELOPER WORKSPACE</Text>
+            <Text style={styles.heading}>Your publishing overview</Text>
+            <Text style={styles.body}>Track your products, understand store performance and keep every publication moving.</Text>
           </View>
+          <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("publishing")} style={styles.heroPrimaryButton}>
+            <Ionicons name="rocket-outline" size={21} color="#FFFFFF" />
+            <Text style={styles.heroPrimaryText}>Publish a product</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("analytics")} style={styles.heroSecondaryButton}>
+            <Text style={styles.heroSecondaryText}>View analytics</Text>
+            <Ionicons name="arrow-forward" size={19} color="#172B4D" />
+          </TouchableOpacity>
         </View>
-        <Button title="Publish a product" onPress={() => setActiveWorkflow("publishing")} />
-      </View>
-
-      <View style={styles.sectionHeadingRow}>
-        <Text style={styles.section}>Publishing summary</Text>
-        <Text style={styles.sectionMeta}>YOUR CATALOGUE</Text>
-      </View>
       <View style={styles.metrics}>
         {[
           ["Published", publishedCount, "Live in the store", "green"],
@@ -421,6 +423,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         </TouchableOpacity>)}
       </View>
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+      </View>
     </ScrollView>
 
     <Modal visible={Boolean(selectedProduct)} transparent animationType="slide" onRequestClose={() => setSelectedProduct(null)}>
@@ -457,15 +460,24 @@ const styles = StyleSheet.create({
   childContent: { flex: 1, minHeight: 0 },
   workflowBack: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 14 },
   workflowBackText: { color: "#1A73E8", fontWeight: "700" },
-  shellHeader: { minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 9, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
+  headerIconButton: { width: 42, height: 46, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  headerAvatar: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: "#D5DFEA", alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: "#FFFFFF", flexShrink: 0 },
+  headerAvatarImage: { width: 36, height: 36, borderRadius: 18 },
+  headerAvatarText: { color: "#1765CC", fontSize: 16, fontWeight: "700" },
+  dashboardCard: { backgroundColor: "#FFFFFF", borderRadius: 28, paddingHorizontal: 18, paddingTop: 27, paddingBottom: 24, gap: 22 },
+  heroPrimaryButton: { width: "100%", minHeight: 40, borderRadius: 24, backgroundColor: "#0874D8", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 16, marginTop: 8, elevation: 2 },
+  heroPrimaryText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
+  heroSecondaryButton: { width: "100%", minHeight: 40, borderRadius: 24, backgroundColor: "#EEF5FD", borderWidth: 1, borderColor: "#CBD8E8", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 18 },
+  heroSecondaryText: { color: "#263448", fontSize: 15, fontWeight: "500" },
+  shellHeader: { minHeight: 76, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "#FFFFFF" },
   shellHeaderCopy: { flex: 1, minWidth: 0 },
   shellEyebrow: { color: "#475569", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
-  shellTitle: { color: "#172B4D", fontSize: 15, fontWeight: "700" },
+  shellTitle: { color: "#263448", fontSize: 16, fontWeight: "500" },
   identityCheck: { color: "#0284C7", fontSize: 15, fontWeight: "900" },
-  identityHeaderText: { color: "#475569", fontSize: 11, fontWeight: "600" },
+  identityHeaderText: { color: "#64748B", fontSize: 13, fontWeight: "500" },
   switchSpaceButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: "#1877F2", backgroundColor: "#FFFFFF" },
   switchSpaceText: { color: "#1765CC", fontSize: 12, fontWeight: "700" },
-  menuButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 6 },
+  menuButton: { width: 40, height: 48, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   menuGlyph: { width: 32, height: 26, justifyContent: "space-between", paddingVertical: 1 },
   menuGlyphLine: { width: 32, height: 3, borderRadius: 2, backgroundColor: "#172B4D" },
   drawerOverlay: { flex: 1, flexDirection: "row", backgroundColor: "rgba(15,23,42,0.35)" },
@@ -482,14 +494,14 @@ const styles = StyleSheet.create({
   drawerItemDescription: { color: "#475569", fontSize: 11, lineHeight: 16, marginTop: 3 },
   drawerStoreButton: { minHeight: 46, alignItems: "center", justifyContent: "center", marginTop: 18, borderRadius: 22, borderWidth: 1, borderColor: "#1877F2", backgroundColor: "#FFFFFF" },
   drawerStoreText: { color: "#1765CC", fontSize: 13, fontWeight: "700" },
-  content: { backgroundColor: "#FFFFFF", paddingHorizontal: 16, paddingTop: 18, paddingBottom: 36, gap: 16 },
+  content: { backgroundColor: "#EEF6FF", paddingHorizontal: 12, paddingTop: 10, paddingBottom: 28 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   loadingState: { flex: 1, alignItems: "center", justifyContent: "center" },
-  welcome: { backgroundColor: "transparent", borderRadius: 0, borderWidth: 0, borderColor: "transparent", padding: 0, gap: 14, shadowOpacity: 0, elevation: 0 },
+  welcome: { backgroundColor: "transparent", borderRadius: 0, borderWidth: 0, padding: 0, gap: 10 },
   welcomeCopy: { gap: 3 },
   kicker: { color: "#5F78A0", fontSize: 11, fontWeight: "800", letterSpacing: 1.1 },
-  heading: { color: "#202A3A", fontSize: 24, lineHeight: 30, fontWeight: "700", marginTop: 5 },
-  body: { color: "#475569", fontSize: 14, lineHeight: 20, marginTop: 4 },
+  heading: { color: "#202A3A", fontSize: 27, lineHeight: 34, fontWeight: "500", marginTop: 12 },
+  body: { color: "#64748B", fontSize: 15, lineHeight: 27, marginTop: 10 },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, flexWrap: "wrap" },
   identityDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#1877F2" },
   identityText: { color: "#475569", fontSize: 12, fontWeight: "600" },
@@ -497,12 +509,12 @@ const styles = StyleSheet.create({
   sectionHeadingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   section: { color: "#27364A", fontSize: 16, fontWeight: "700" },
   sectionMeta: { color: "#526174", fontSize: 11, fontWeight: "800", letterSpacing: 0.9 },
-  metrics: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  metric: { minHeight: 104, justifyContent: "center", paddingVertical: 14, paddingHorizontal: 13, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1", borderLeftWidth: 3, borderRadius: 14 },
-  metricGreen: { borderLeftColor: "#1877F2" }, metricBlue: { borderLeftColor: "#4285E8" }, metricNeutral: { borderLeftColor: "#A8B4C4" }, metricAmber: { borderLeftColor: "#D49A36" },
-  metricValue: { color: "#202A3A", fontSize: 25, fontWeight: "700", marginTop: 5, fontVariant: ["tabular-nums"] },
-  metricLabel: { color: "#56667C", fontSize: 13, fontWeight: "600" },
-  metricNote: { color: "#526174", fontSize: 12, marginTop: 3, lineHeight: 16 },
+  metrics: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 30 },
+  metric: { minHeight: 150, justifyContent: "center", paddingVertical: 17, paddingHorizontal: 17, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D5DFEA", borderTopWidth: 3, borderRadius: 18, shadowColor: "#102A43", shadowOpacity: 0.05, shadowRadius: 3, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  metricGreen: { borderTopColor: "#39A96B" }, metricBlue: { borderTopColor: "#4597D8" }, metricNeutral: { borderTopColor: "#A8ADB5" }, metricAmber: { borderTopColor: "#E0A12D" },
+  metricValue: { color: "#202A3A", fontSize: 32, fontWeight: "500", marginTop: 15, fontVariant: ["tabular-nums"] },
+  metricLabel: { color: "#56667C", fontSize: 15, fontWeight: "500" },
+  metricNote: { color: "#64748B", fontSize: 13, marginTop: 7, lineHeight: 18 },
   panel: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 16, paddingHorizontal: 16, paddingVertical: 16, gap: 12, shadowColor: "#102A43", shadowOpacity: 0.025, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
   panelHeader: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
   panelTitle: { color: "#27364A", fontSize: 17, fontWeight: "700", marginTop: 3 },
