@@ -473,7 +473,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     {key:"Messages",glyph:"message-outline",label:"Messages"},
     {key:"Notifications",glyph:"bell-outline",label:"Alerts"},
     {key:"Search",glyph:"magnify",label:"Search"},
-    {key:"My profile",glyph:"account-circle-outline",label:"Profile"},
   ] as const;
   const unreadAlerts = socialAlerts.filter(alert=>!alert.read).length;
   const unreadMessages = messages.filter(message => message.recipient_id === userId && message.sender_id !== userId && !message.read_at).length;
@@ -696,7 +695,7 @@ function SocialSkeleton() {
       <View style={s.skeletonMenu} />
     </View>
     <View style={s.iconNav}>
-      {Array.from({ length: 6 }, (_, index) => <View key={index} style={s.skeletonNavIcon} />)}
+      {Array.from({ length: 5 }, (_, index) => <View key={index} style={s.skeletonNavIcon} />)}
     </View>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
       <View style={s.skeletonComposer}>
