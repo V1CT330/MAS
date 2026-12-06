@@ -105,7 +105,7 @@ export default function NativeRoot() {
 
   return <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
     <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-    {space === "store" && (storeTab !== "account" && storeTab !== "alerts" || storeTab === "account" && !hasSession) ? <View style={styles.header}>
+    {space === "store" && (storeTab === "apps" || storeTab === "account" && !hasSession) ? <View style={styles.header}>
       <View style={styles.headerFrame}>
         <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
         {storeTab === "apps" ? <View style={styles.searchShell}>
