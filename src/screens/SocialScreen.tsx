@@ -760,7 +760,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             <TouchableOpacity onPress={()=>{setComposerOpen(false);setDraft("");setPicked(null);}}><Text style={s.muted}>Cancel</Text></TouchableOpacity>
           </View>
         </View>:null}
-        {!focusedPostId ? sponsored.map(ad=><View key={ad.id} style={s.card}><Text style={s.muted}>SPONSORED</Text><Text style={s.authorName}>{ad.headline}</Text>{ad.body?<Text style={s.copy}>{ad.body}</Text>:null}{ad.image_url?<Image source={{uri:ad.image_url}} style={s.postImage} resizeMode="cover"/>:null}<Action title="Learn more" secondary onPress={()=>{try{const u=new URL(ad.destination_url);if(u.protocol!=="https:")throw new Error();void Linking.openURL(u.toString());}catch{setError("This sponsored link is invalid.");}}/></View>)}
+        {!focusedPostId ? sponsored.map(ad=><View key={ad.id} style={s.card}><Text style={s.muted}>SPONSORED</Text><Text style={s.authorName}>{ad.headline}</Text>{ad.body?<Text style={s.copy}>{ad.body}</Text>:null}{ad.image_url?<Image source={{uri:ad.image_url}} style={s.postImage} resizeMode="cover"/>:null}<Action title="Learn more" secondary onPress={()=>{try{const u=new URL(ad.destination_url);if(u.protocol!=="https:")throw new Error();void Linking.openURL(u.toString());}catch{setError("This sponsored link is invalid.");}}}/></View>)}
         : null}
         {posts.filter(post => !focusedPostId || post.id === focusedPostId).map(post => {
           const list = commentsByPost[post.id] ?? [];
