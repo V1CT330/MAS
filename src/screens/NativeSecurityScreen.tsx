@@ -38,7 +38,7 @@ export default function NativeSecurityScreen({onBack}:{onBack:()=>void}) {
   const {error}=await supabase.from("security_settings").upsert({user_id:userId,recovery_email:email||null},{onConflict:"user_id"});
   setMessage(error?.message??"Recovery email saved.");
   setSaving(false);
-  if(!error)await load();
+  if(!error){await load();setMessage("Recovery email saved.");}
  };
 
  return <ScrollView style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
