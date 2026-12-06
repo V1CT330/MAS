@@ -398,6 +398,82 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       </View>
 
       <View style={styles.panel}>
+        <Text style={styles.kicker}>PUBLISHING HEALTH</Text>
+        <Text style={styles.panelTitle}>Your catalogue</Text>
+        {loading ? <ActivityIndicator color="#1A73E8" style={styles.inlineLoader} /> : products.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Ionicons name="rocket-outline" size={21} color="#64748B" />
+            <Text style={styles.emptyTitle}>Start publishing</Text>
+            <Text style={styles.body}>Create your first product listing to begin building your store presence.</Text>
+            <Button title="Create listing" onPress={() => setActiveWorkflow("publishing")} />
+          </View>
+        ) : <>
+          <View style={styles.healthSummary}>
+            <View><Text style={styles.healthValue}>{publishedCount}</Text><Text style={styles.detailLabel}>Published products</Text></View>
+            <Text style={styles.healthPercent}>{readinessPercent}% ready</Text>
+          </View>
+          <View style={styles.healthTrack}><View style={[styles.healthFill, { width: readinessPercent + "%" }]} /></View>
+          <Text style={styles.metricNote}>{liveReadyCount} of {publishedCount} live listings meet every readiness check.</Text>
+          {[
+            { label: "Published", value: publishedCount, color: "#16A36A" },
+            { label: "In review", value: pendingCount, color: "#4285E8" },
+            { label: "Drafts", value: draftCount, color: "#94A3B8" },
+            { label: "Rejected", value: rejectedCount, color: "#D65A54" },
+          ].map((item) => <View key={item.label} style={styles.healthRow}>
+            <View style={styles.healthLabel}><View style={[styles.healthBullet, { backgroundColor: item.color }]} /><Text style={styles.detailLabel}>{item.label}</Text></View>
+            <Text style={styles.healthCount}>{item.value}</Text>
+          </View>)}
+          <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("quality")} style={styles.healthAction}>
+            <Text style={styles.textActionLabel}>Review listing quality</Text><Ionicons name="arrow-forward" size={15} color="#1A73E8" />
+          </TouchableOpacity>
+        </>}
+      </View>
+
+      <View style={styles.panel}>
+        <View style={styles.panelHeader}>
+          <View><Text style={styles.kicker}>YOUR CATALOGUE</Text><Text style={styles.panelTitle}>Recent products</Text></View>
+          <TouchableOpacity accessibilityRole="button" onPress={() => { setSearch(""); setStatusFilter("all"); }} style={styles.textAction}>
+            <Text style={styles.textActionLabel}>Show all</Text>
+          </TouchableOpacity>
+        </View>
+        {loading ? <ActivityIndicator color="#1A73E8" style={styles.inlineLoader} /> : recentProducts.length ? recentProducts.map((product) => (
+          <TouchableOpacity key={product.id} accessibilityRole="button" onPress={() => setSelectedProduct(product)} style={styles.product}>
+            <View style={styles.productIcon}><Text style={styles.productIconText}>{product.name.slice(0, 1).toUpperCase()}</Text></View>
+            <View style={styles.productInfo}>
+              <Text numberOfLines={1} style={styles.productName}>{product.name}</Text>
+              <Text numberOfLines={1} style={styles.metricNote}>{Number(product.downloads ?? 0).toLocaleString()} {product.kind === "website" ? "visits" : "installs"} · {Number(product.rating_count ?? 0)} ratings</Text>
+            </View>
+            <Text style={[styles.status, product.status === "published" ? styles.statusLive : product.status === "rejected" ? styles.statusRejected : product.status === "pending" ? styles.statusPending : styles.statusNeutral]}>{displayStatus(product.status)}</Text>
+            <Ionicons name="chevron-forward" size={17} color="#64748B" />
+          </TouchableOpacity>
+        )) : <Text style={styles.body}>No products yet. Publish your first product to start building your catalogue.</Text>}
+      </View>
+
+      <View style={styles.panel}>
+        <Text style={styles.kicker}>TRUST & QUALITY</Text>
+        <View style={styles.panelHeader}>
+          <Text style={styles.panelTitle}>Developer reputation</Text>
+          <View style={styles.reputationBadge}><Text style={styles.reputationBadgeText}>{reputationTier(reputation)}</Text></View>
+        </View>
+        <View style={styles.reputationValueRow}><Text style={styles.reputationValue}>{reputation}</Text><Text style={styles.detailLabel}>/100</Text></View>
+        <View style={styles.healthTrack}><View style={[styles.reputationFill, { width: Math.max(0, Math.min(100, reputation)) + "%" }]} /></View>
+        <Text style={styles.metricNote}>Based on quality, ratings and product updates.</Text>
+      </View>
+
+      <View style={styles.panel}>
+        <View style={styles.panelHeader}>
+          <View><Text style={styles.kicker}>PREMIUM TOOLS</Text><Text style={styles.panelTitle}>Developer Pro</Text></View>
+          <View style={[styles.reputationBadge, proActive ? styles.proActiveBadge : styles.proPostponedBadge]}>
+            <Text style={styles.reputationBadgeText}>{proActive ? "Legacy access" : "Postponed"}</Text>
+          </View>
+        </View>
+        <Text style={styles.body}>{proActive
+          ? "Your legacy Developer Pro access remains active until " + (subscription?.current_period_end?.slice(0, 10) ?? "the recorded end date") + "."
+          : "Developer Mode is free. Each published app or website costs MK1,000/month or MK12,000/year. Developer Pro is postponed."}</Text>
+        <Button title={proActive ? "Manage legacy access" : "Premium tools status"} onPress={() => setActiveWorkflow("subscription")} />
+      </View>
+
+      <View style={styles.panel}>
         <View style={styles.panelHeader}>
           <View><Text style={styles.kicker}>NEXT STEPS</Text><Text style={styles.panelTitle}>Needs your attention</Text></View>
           <View style={[styles.countPill, actionItems.length ? styles.countPillWarning : styles.countPillGood]}>
@@ -494,6 +570,7 @@ const styles = StyleSheet.create({
   workflowBack: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 14 },
   workflowBackText: { color: "#1A73E8", fontWeight: "700" },
   headerIconButton: { width: 42, height: 46, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  notificationDot: { position: "absolute", top: 8, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: "#D94841", borderWidth: 1, borderColor: "#FFFFFF" },
   headerAvatar: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: "#D5DFEA", alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: "#FFFFFF", flexShrink: 0 },
   headerAvatarImage: { width: 36, height: 36, borderRadius: 18 },
   headerAvatarText: { color: "#1765CC", fontSize: 16, fontWeight: "700" },
@@ -573,6 +650,23 @@ const styles = StyleSheet.create({
   product: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 11, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
   productIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#EAF1FC", alignItems: "center", justifyContent: "center" },
   productIconText: { color: "#2767B7", fontSize: 16, fontWeight: "700" },
+  healthSummary: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 14 },
+  healthValue: { color: "#202A3A", fontSize: 30, fontWeight: "600" },
+  healthPercent: { color: "#16834D", fontSize: 14, fontWeight: "700" },
+  healthTrack: { height: 8, borderRadius: 5, overflow: "hidden", backgroundColor: "#E8EDF4", marginTop: 12 },
+  healthFill: { height: 8, borderRadius: 5, backgroundColor: "#16A36A" },
+  reputationFill: { height: 8, borderRadius: 5, backgroundColor: "#1877F2" },
+  healthRow: { minHeight: 37, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "#E7ECF2" },
+  healthLabel: { flexDirection: "row", alignItems: "center", gap: 9 },
+  healthBullet: { width: 8, height: 8, borderRadius: 4 },
+  healthCount: { color: "#263448", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  healthAction: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 9 },
+  reputationBadge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: "#EEF2F7" },
+  reputationBadgeText: { color: "#526174", fontSize: 11, fontWeight: "700" },
+  reputationValueRow: { flexDirection: "row", alignItems: "baseline", gap: 5, marginTop: 15 },
+  reputationValue: { color: "#202A3A", fontSize: 31, fontWeight: "600" },
+  proActiveBadge: { backgroundColor: "#E7F7EE" },
+  proPostponedBadge: { backgroundColor: "#F2F4F7" },
   productInfo: { flex: 1, minWidth: 0 }, productName: { color: "#2B394D", fontSize: 14, fontWeight: "700" },
   status: { overflow: "hidden", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5, fontSize: 11, fontWeight: "700" },
   statusLive: { color: "#1765CC", backgroundColor: "#EAF2FF" }, statusRejected: { color: "#A33E36", backgroundColor: "#FCEDEA" }, statusPending: { color: "#8A641E", backgroundColor: "#FFF4DF" }, statusNeutral: { color: "#475569", backgroundColor: "#CBD5E1" },
