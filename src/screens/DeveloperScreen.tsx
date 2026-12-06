@@ -126,20 +126,31 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       setUserId(auth.user.id);
       setDeveloperName(profile.developer_name || profile.display_name || "Developer");
       setDeveloperLogo(profile.avatar_url || null);
+      setDeveloperLogoSigned(null);
       setKyc(profile.kyc_status || "none");
-      const [listingResult, statsResult] = await Promise.all([
+      const [listingResult, statsResult, reputationResult, subscriptionResult, unreadResult, avatarResult] = await Promise.all([
         supabase.from("listings").select("id,name,kind,status,downloads,rating_avg,rating_count,updated_at,tagline,description,category,icon_url,screenshots,website_url").eq("developer_id", auth.user.id).order("updated_at", { ascending: false }),
         supabase.rpc("developer_stats", { _developer: auth.user.id, _days: 30 }),
+        supabase.rpc("compute_reputation", { _developer: auth.user.id }),
+        supabase.from("subscriptions").select("plan,status,current_period_end").eq("user_id", auth.user.id).maybeSingle(),
+        supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).eq("scope", "developer").eq("read", false),
+        profile.avatar_url ? supabase.storage.from("app-assets").createSignedUrl(profile.avatar_url, 60 * 60) : Promise.resolve({ data: null, error: null }),
       ]);
       if (requestId !== loadGeneration.current) return;
-      if (listingResult.error) {
-        setProducts([]);
-        setError(listingResult.error.message);
-      } else setProducts((listingResult.data ?? []) as Product[]);
-      if (statsResult.error) {
-        setMetrics([]);
-        if (!listingResult.error) setError(statsResult.error.message);
-      } else setMetrics((statsResult.data ?? []) as Metric[]);
+      const dashboardErrors: string[] = [];
+      if (listingResult.error) { setProducts([]); dashboardErrors.push("Products: " + listingResult.error.message); }
+      else setProducts((listingResult.data ?? []) as Product[]);
+      if (statsResult.error) { setMetrics([]); dashboardErrors.push("Analytics: " + statsResult.error.message); }
+      else setMetrics((statsResult.data ?? []) as Metric[]);
+      if (reputationResult.error) { setReputation(0); dashboardErrors.push("Reputation: " + reputationResult.error.message); }
+      else setReputation(Number(reputationResult.data ?? 0));
+      if (subscriptionResult.error) { setSubscription(null); dashboardErrors.push("Subscription: " + subscriptionResult.error.message); }
+      else setSubscription((subscriptionResult.data ?? null) as Subscription);
+      if (unreadResult.error) { setUnreadCount(0); dashboardErrors.push("Notifications: " + unreadResult.error.message); }
+      else setUnreadCount(unreadResult.count ?? 0);
+      if (avatarResult.error) dashboardErrors.push("Profile image: " + avatarResult.error.message);
+      else setDeveloperLogoSigned(avatarResult.data?.signedUrl ?? null);
+      setError(dashboardErrors.length ? "Some dashboard information could not be loaded. " + dashboardErrors.join(" · ") : "");
       setLoading(false);
     } catch (error) {
       if (requestId !== loadGeneration.current) return;
@@ -157,6 +168,22 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    const refreshUnread = async () => {
+      const { count, error: countError } = await supabase.from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("scope", "developer")
+        .eq("read", false);
+      if (active && !countError) setUnreadCount(count ?? 0);
+    };
+    void refreshUnread();
+    const timer = setInterval(() => void refreshUnread(), 60_000);
+    return () => { active = false; clearInterval(timer); };
+  }, [userId]);
 
   // Re-check server-authoritative workspace permission whenever the app resumes.
   useEffect(() => {
@@ -185,6 +212,11 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const installs = metrics.reduce((sum, item) => sum + Number(item.installs ?? 0), 0);
   const conversion = views ? Math.round(installs * 100 / views) : 0;
   const ratedProducts = products.filter((product) => Number(product.rating_count ?? 0) > 0);
+  const publishedProducts = products.filter((product) => product.status === "published");
+  const liveReadyCount = publishedProducts.filter((product) => readinessScore(product) === 100).length;
+  const readinessPercent = publishedProducts.length ? Math.round(liveReadyCount * 100 / publishedProducts.length) : 0;
+  const proActive = hasProAccess(subscription);
+  const recentProducts = products.slice(0, 5);
   const averageRating = ratedProducts.reduce((sum, product) => sum + Number(product.rating_avg ?? 0), 0) / Math.max(1, ratedProducts.length);
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -248,11 +280,12 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             <Text style={styles.identityHeaderText}>{kyc === "approved" ? "Verified developer" : `Verification ${kyc}`}</Text>
           </View>
         </View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Developer notifications" onPress={() => setActiveWorkflow("notifications")} style={styles.headerIconButton}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={unreadCount ? "Developer notifications, " + unreadCount + " unread" : "Developer notifications"} onPress={() => setActiveWorkflow("notifications")} style={styles.headerIconButton}>
           <Ionicons name="notifications-outline" size={25} color="#172B4D" />
+          {unreadCount > 0 ? <View style={styles.notificationDot} /> : null}
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Developer profile and settings" onPress={() => setActiveWorkflow("settings")} style={styles.headerAvatar}>
-          {developerLogo ? <Image source={{ uri: developerLogo }} style={styles.headerAvatarImage} /> : <Text style={styles.headerAvatarText}>{developerName.trim().charAt(0).toUpperCase() || "W"}</Text>}
+          {developerLogoSigned ? <Image source={{ uri: developerLogoSigned }} style={styles.headerAvatarImage} /> : <Text style={styles.headerAvatarText}>{developerName.trim().charAt(0).toUpperCase() || "W"}</Text>}
         </TouchableOpacity>
       </View>
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
