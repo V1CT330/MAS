@@ -18,6 +18,25 @@ import NativeTestingScreen from "./NativeTestingScreen";
 
 type Product = { id: string; name: string; kind: string; status: string; downloads: number | null; rating_avg: number | null; rating_count: number | null; updated_at: string; tagline: string | null; description: string | null; category: string; icon_url: string | null; screenshots: string[] | null; website_url: string | null };
 type Metric = { day: string; views: number; installs: number };
+type Subscription = { plan: string | null; status: string | null; current_period_end: string | null } | null;
+const hasProAccess = (value: Subscription) => {
+  if (!value || value.plan !== "pro" || !["active", "cancelled", "trialing"].includes(value.status ?? "")) return false;
+  const end = value.current_period_end ? Date.parse(value.current_period_end) : Number.NaN;
+  return Number.isFinite(end) && end > Date.now();
+};
+const reputationTier = (score: number) => score >= 80 ? "Elite" : score >= 60 ? "Trusted" : score >= 35 ? "Rising" : "New";
+const readinessScore = (product: Product) => {
+  const checks = [
+    product.name.trim().length >= 3,
+    (product.tagline?.trim().length ?? 0) >= 20,
+    (product.description?.trim().length ?? 0) >= 200,
+    Boolean(product.category),
+    Boolean(product.icon_url),
+    (product.screenshots?.length ?? 0) >= 2,
+    ...(product.kind === "website" ? [new RegExp("^https?://.+\\..+").test(product.website_url ?? "")] : []),
+  ];
+  return Math.round(checks.filter(Boolean).length * 100 / checks.length);
+};
 type ProductStatus = "all" | "published" | "pending" | "draft" | "rejected" | "archived";
 
 const STATUS_FILTERS: ProductStatus[] = ["all", "published", "pending", "draft", "rejected", "archived"];
@@ -57,9 +76,13 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [developerName, setDeveloperName] = useState("Developer");
   const [developerLogo, setDeveloperLogo] = useState<string | null>(null);
+  const [developerLogoSigned, setDeveloperLogoSigned] = useState<string | null>(null);
   const [kyc, setKyc] = useState("none");
   const [products, setProducts] = useState<Product[]>([]);
   const [metrics, setMetrics] = useState<Metric[]>([]);
+  const [reputation, setReputation] = useState(0);
+  const [subscription, setSubscription] = useState<Subscription>(null);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -212,6 +235,11 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const installs = metrics.reduce((sum, item) => sum + Number(item.installs ?? 0), 0);
   const conversion = views ? Math.round(installs * 100 / views) : 0;
   const ratedProducts = products.filter((product) => Number(product.rating_count ?? 0) > 0);
+  const publishedProducts = products.filter((product) => product.status === "published");
+  const liveReadyCount = publishedProducts.filter((product) => readinessScore(product) === 100).length;
+  const readinessPercent = publishedProducts.length ? Math.round(liveReadyCount * 100 / publishedProducts.length) : 0;
+  const proActive = hasProAccess(subscription);
+  const recentProducts = products.slice(0, 5);
   const publishedProducts = products.filter((product) => product.status === "published");
   const liveReadyCount = publishedProducts.filter((product) => readinessScore(product) === 100).length;
   const readinessPercent = publishedProducts.length ? Math.round(liveReadyCount * 100 / publishedProducts.length) : 0;
