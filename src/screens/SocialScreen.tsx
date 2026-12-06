@@ -47,7 +47,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
   const [comments, setComments] = useState<Comment[]>([]);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [socialAlerts, setSocialAlerts] = useState<{id:string;title:string;body:string;read:boolean;created_at:string}[]>([]);
+  const [socialAlerts, setSocialAlerts] = useState<{id:string;title:string;body:string;read:boolean;created_at:string;target_type?:string|null;actor_id?:string|null;post_id?:string|null;comment_id?:string|null;connection_id?:string|null}[]>([]);
   const [investorDirectory,setInvestorDirectory] = useState<InvestmentProfile[]>([]);
   const [opportunities,setOpportunities] = useState<Opportunity[]>([]);
   const [sponsored,setSponsored] = useState<Sponsored[]>([]);
@@ -161,7 +161,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
         supabase.from("social_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: true }).limit(300),
         supabase.from("public_profiles").select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").eq("id", me).maybeSingle(),
         supabase.from("public_profiles").select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").order("display_name",{ascending:true}).limit(100),
-        supabase.from("social_notifications").select("id,title,body,read,created_at").eq("user_id",me).order("created_at",{ascending:false}).limit(50),
+        supabase.from("social_notifications").select("id,title,body,read,created_at,target_type,actor_id,post_id,comment_id,connection_id").eq("user_id",me).order("created_at",{ascending:false}).limit(50),
         socialDb.from("social_investment_profiles").select("*").eq("user_id",me).maybeSingle(),
         socialDb.from("social_investment_profiles").select("*").order("updated_at",{ascending:false}).limit(100),
         socialDb.from("social_investment_opportunities").select("*").order("created_at",{ascending:false}).limit(100),
@@ -174,7 +174,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
       if (connectionRes.error) setError(connectionRes.error.message);
       if (messageRes.error) setError(messageRes.error.message);
       if (alertRes.error) setError(alertRes.error.message);
-      setSocialAlerts((alertRes.data ?? []) as {id:string;title:string;body:string;read:boolean;created_at:string}[]);
+      setSocialAlerts((alertRes.data ?? []) as {id:string;title:string;body:string;read:boolean;created_at:string;target_type?:string|null;actor_id?:string|null;post_id?:string|null;comment_id?:string|null;connection_id?:string|null}[]);
       if (investRes.data) { const saved=investRes.data as InvestmentProfile; setInvestmentProfile(saved); setInvestRole(saved.role); setInvestOrg(saved.organization_name||""); setInvestHeadline(saved.headline||""); setInvestBio(saved.bio||""); setInvestLocation(saved.location||""); }
       if (directoryRes.error) setError(directoryRes.error.message); else setInvestorDirectory((directoryRes.data??[]) as InvestmentProfile[]);
       if (opportunitiesRes.error) setError(opportunitiesRes.error.message); else setOpportunities((opportunitiesRes.data??[]) as Opportunity[]);
@@ -436,6 +436,55 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     else setSocialAlerts(rows => rows.filter(row => row.id !== id));
     setAlertActionBusy(false);
   };
+
+  const openSocialNotification = async (alert: {id:string;title:string;target_type?:string|null;actor_id?:string|null;post_id?:string|null;comment_id?:string|null;connection_id?:string|null}) => {
+    await markAlertRead(alert.id);
+    const target = alert.target_type;
+    if (target === "post" || target === "comment") {
+      if (!alert.post_id) { setError("This notification no longer has a linked post."); return; }
+      let post = posts.find(item => item.id === alert.post_id);
+      if (!post) {
+        const { data, error: postError } = await supabase.from("social_posts").select("id,author_id,body,created_at,media_url,media_type").eq("id", alert.post_id).maybeSingle();
+        if (postError || !data) { setError(postError?.message || "The linked post is no longer available."); return; }
+        post = data as Post;
+        setPosts(rows => [post!, ...rows]);
+        const { data: commentRows, error: commentError } = await supabase.from("social_post_comments").select("id,post_id,author_id,body,created_at,parent_comment_id,media_url,media_type").eq("post_id", alert.post_id).order("created_at", { ascending: true }).limit(500);
+        if (commentError) setError(commentError.message);
+        else setComments(rows => [...rows.filter(row => row.post_id !== alert.post_id), ...((commentRows ?? []) as Comment[])]);
+      }
+      setSection("Feed");
+      setProfilePage(null);
+      setCommentTarget(null);
+      return;
+    }
+    if (target === "connection") {
+      setSection("Friends");
+      setProfilePage(null);
+      if (alert.actor_id && !profiles[alert.actor_id]) {
+        const { data } = await supabase.from("public_profiles").select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").eq("id", alert.actor_id).maybeSingle();
+        if (data) setProfiles(rows => ({...rows,[alert.actor_id!]:data as Profile}));
+      }
+      return;
+    }
+    if (target === "profile" && alert.actor_id) {
+      setSection("Feed");
+      setProfilePage(alert.actor_id);
+      if (!profiles[alert.actor_id]) {
+        const { data, error: profileError } = await supabase.from("public_profiles").select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").eq("id", alert.actor_id).maybeSingle();
+        if (profileError) setError(profileError.message);
+        else if (data) setProfiles(rows => ({...rows,[alert.actor_id!]:data as Profile}));
+      }
+      return;
+    }
+    if (target === "message" && alert.actor_id) {
+      await openConversation(alert.actor_id);
+      setSection("Messages");
+      return;
+    }
+    // Older notifications have no target metadata. Use a safe section fallback.
+    setSection(alert.title.toLowerCase().includes("friend request") ? "Friends" : "Feed");
+    setProfilePage(null);
+  };
   const sendMessage = async () => {
     if (!userId || !selectedPerson || !messageDraft.trim()) return;
     if (messageDraft.trim().length > 4000) { setError("Messages are limited to 4,000 characters."); return; }
@@ -692,7 +741,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
           <Text style={s.section}>Social notifications</Text>
           {unreadVisibleAlerts.length ? <TouchableOpacity accessibilityRole="button" disabled={alertActionBusy} onPress={() => void markAllAlertsRead()} style={[s.markAllReadButton,alertActionBusy&&{opacity:0.5}]}><Text style={s.markAllReadText}>Read all</Text></TouchableOpacity> : null}
         </View>
-        {visibleSocialAlerts.map(alert => <NotificationRow key={alert.id} alert={alert} disabled={alertActionBusy} onPress={() => void markAlertRead(alert.id)} onDelete={() => void deleteSocialAlert(alert.id)} />)}
+        {visibleSocialAlerts.map(alert => <NotificationRow key={alert.id} alert={alert} disabled={alertActionBusy} onPress={() => void openSocialNotification(alert)} onDelete={() => void deleteSocialAlert(alert.id)} />)}
         {!visibleSocialAlerts.length ? <Text style={s.copy}>No Social notifications yet.</Text> : null}
       </> : null}
       {section === "Messages" && !profilePage ? <View style={s.messagesPage}>
