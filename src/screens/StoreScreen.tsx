@@ -89,7 +89,7 @@ type SponsoredCreative = {
 };
 type StoreKind = "all" | "app" | "website";
 
-export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void }) {
+export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened, onOpenDeveloperProfile }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void; onOpenDeveloperProfile: (developerId: string) => void }) {
   const [listings, setListings] = useState<StoreListing[]>([]);
   const [kind, setKind] = useState<StoreKind>("all");
   const [category, setCategory] = useState("All");
@@ -308,7 +308,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
     { value: "website", label: "Websites" },
   ];
 
-  return selected ? <NativeStoreListingDetailScreen listing={selected} onBack={() => setSelected(null)} onRequireAuth={onRequireAuth} /> : (
+  return selected ? <NativeStoreListingDetailScreen listing={selected} onBack={() => setSelected(null)} onRequireAuth={onRequireAuth} onOpenDeveloperProfile={onOpenDeveloperProfile} /> : (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.kindTabs}>
