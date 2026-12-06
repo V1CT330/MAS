@@ -115,9 +115,13 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         setError("Configure the public MAS Supabase client to access developer data.");
         return;
       }
-      const { data: auth, error: authError } = await supabase.auth.getUser();
+      // Match the native app shell and Account screen: read the persisted session locally.
+      // getUser() forces a network validation and can incorrectly reject a valid saved
+      // mobile session during a temporary connection failure.
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (requestId !== loadGeneration.current) return;
-      if (authError || !auth.user) {
+      const sessionUser = sessionData.session?.user;
+      if (sessionError || !sessionUser) {
         setUserId(null);
         setProducts([]);
         setMetrics([]);
@@ -125,12 +129,12 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         setActiveListingId(null);
         setSelectedProduct(null);
         setLoading(false);
-        setError(authError?.message || "Sign in to access your developer workspace.");
+        setError(sessionError?.message || "Sign in to access your developer workspace.");
         return;
       }
       const { data: profile, error: profileError } = await supabase.from("profiles")
         .select("display_name,developer_name,avatar_url,mode,kyc_status")
-        .eq("id", auth.user.id)
+        .eq("id", sessionUser.id)
         .maybeSingle();
       if (requestId !== loadGeneration.current) return;
       if (profileError) {
@@ -156,17 +160,17 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         setLoading(false);
         return;
       }
-      setUserId(auth.user.id);
+      setUserId(sessionUser.id);
       setDeveloperName(profile.developer_name || profile.display_name || "Developer");
       setDeveloperLogo(profile.avatar_url || null);
       setDeveloperLogoSigned(null);
       setKyc(profile.kyc_status || "none");
       const [listingResult, statsResult, reputationResult, subscriptionResult, unreadResult, avatarResult] = await Promise.all([
-        supabase.from("listings").select("id,name,kind,status,downloads,rating_avg,rating_count,updated_at,tagline,description,category,icon_url,screenshots,website_url").eq("developer_id", auth.user.id).order("updated_at", { ascending: false }),
-        supabase.rpc("developer_stats", { _developer: auth.user.id, _days: 30 }),
-        supabase.rpc("compute_reputation", { _developer: auth.user.id }),
-        supabase.from("subscriptions").select("plan,status,current_period_end").eq("user_id", auth.user.id).maybeSingle(),
-        supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).eq("scope", "developer").eq("read", false),
+        supabase.from("listings").select("id,name,kind,status,downloads,rating_avg,rating_count,updated_at,tagline,description,category,icon_url,screenshots,website_url").eq("developer_id", sessionUser.id).order("updated_at", { ascending: false }),
+        supabase.rpc("developer_stats", { _developer: sessionUser.id, _days: 30 }),
+        supabase.rpc("compute_reputation", { _developer: sessionUser.id }),
+        supabase.from("subscriptions").select("plan,status,current_period_end").eq("user_id", sessionUser.id).maybeSingle(),
+        supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", sessionUser.id).eq("scope", "developer").eq("read", false),
         profile.avatar_url ? supabase.storage.from("app-assets").createSignedUrl(profile.avatar_url, 60 * 60) : Promise.resolve({ data: null, error: null }),
       ]);
       if (requestId !== loadGeneration.current) return;
