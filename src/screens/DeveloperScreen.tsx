@@ -168,7 +168,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         setProducts(listingRows);
         const iconPairs = await Promise.all(listingRows.slice(0, 5).map(async (product) => {
           if (!product.icon_url) return [product.id, ""] as const;
-          if (/^https?:\\/\\//i.test(product.icon_url)) return [product.id, product.icon_url] as const;
+          if (product.icon_url.startsWith("http://") || product.icon_url.startsWith("https://")) return [product.id, product.icon_url] as const;
           try {
             const { data } = await supabase.storage.from("app-assets").createSignedUrl(product.icon_url, 60 * 60);
             return [product.id, data?.signedUrl ?? ""] as const;
