@@ -6,7 +6,6 @@ import {
   Linking,
   type ImageStyle,
   type StyleProp,
-  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -370,20 +369,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
         </View>)}
         {notice && filtered.length ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
       </ScrollView>
-      <Modal visible={Boolean(selected)} animationType="slide" onRequestClose={() => setSelected(null)}>
-        {selected ? <View style={styles.modalRoot}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalContent}>
-            <TouchableOpacity onPress={() => setSelected(null)} accessibilityRole="button" accessibilityLabel="Close product details" style={styles.close}><Ionicons name="close" size={24} color="#475569" /></TouchableOpacity>
-            <View style={styles.detailHeader}>{selected.iconDisplayUrl ? <PreviewImage uri={selected.iconDisplayUrl} style={styles.detailIcon} /> : <View style={[styles.detailIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{selected.name.slice(0, 1).toUpperCase()}</Text></View>}<View style={styles.cardText}><Text style={styles.heading}>{selected.name}</Text><Text style={styles.body}>{selected.developer?.developer_name || selected.developer?.display_name || "MAS developer"}</Text><Text style={styles.meta}>{selected.kind} · {selected.category} · ★ {Number(selected.rating_avg ?? 0).toFixed(1)} ({selected.rating_count ?? 0})</Text></View></View>
-            {selected.description ? <View style={styles.detailSection}><Text style={styles.title}>About</Text><Text style={styles.body}>{selected.description}</Text></View> : null}
-            {selected.screenshotDisplayUrls?.some(Boolean) ? <><Text style={styles.sectionTitle}>Screenshots</Text><ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.detailPreviewRow}>{selected.screenshotDisplayUrls.map((url, index) => url ? <View key={`${selected.id}-${index}`} style={[styles.screenshotFrame, selected.kind === "website" && styles.websiteScreenshotFrame]}><PreviewImage uri={url} style={styles.screenshot} resizeMode="contain" /></View> : null)}</ScrollView></> : null}
-            {notice ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
-            <TouchableOpacity disabled={busy} style={styles.primaryButton} onPress={() => void perform(() => runInstall(selected))}><Text style={styles.primaryText}>{busy ? "Please wait…" : selected.kind === "website" ? "Open website" : selected.kind === "ai_agent" ? "Download AI agent" : selected.kind === "extension" ? "Download extension" : "Download app"}</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy} style={styles.secondaryButton} onPress={() => void perform(() => toggleSaved(selected))}><Text style={styles.secondaryText}>Save / remove from library</Text></TouchableOpacity>
-            <Text style={styles.footnote}>Downloads and library access use your MAS account and the existing secure MAS storage and backend services.</Text>
-          </ScrollView>
-        </View> : null}
-      </Modal>
+Modal>
     </View>
   );
 }
