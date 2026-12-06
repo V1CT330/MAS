@@ -36,7 +36,7 @@ async function resolveSocialListingIcon(value: string | null | undefined): Promi
   return data.signedUrl;
 }
 
-export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onProfilePageChange }: { onOpenListing: (slug: string) => void; onRequireAuth: () => void; onExit: () => void; onProfilePageChange?: (open: boolean) => void }) {
+export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onProfilePageChange, initialProfileId, onProfileOpened }: { onOpenListing: (slug: string) => void; onRequireAuth: () => void; onExit: () => void; onProfilePageChange?: (open: boolean) => void; initialProfileId?: string | null; onProfileOpened?: () => void }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [ownAvatarUrl, setOwnAvatarUrl] = useState<string | null>(null);
@@ -99,6 +99,41 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const isStandalonePage = isProfilePage || !!focusedPostId;
 
   useEffect(() => { onProfilePageChange?.(isStandalonePage); }, [isStandalonePage, onProfilePageChange]);
+
+  useEffect(() => {
+    if (!initialProfileId) return;
+    setSection("Feed");
+    setFocusedPostId(null);
+    setFocusedCommentId(null);
+    setProfilePage(initialProfileId);
+    setMenuOpen(false);
+    if (!profiles[initialProfileId]) {
+      void (async () => {
+        const { data, error: profileError } = await supabase
+          .from("public_profiles")
+          .select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status")
+          .eq("id", initialProfileId)
+          .maybeSingle();
+        if (profileError) {
+          setError(profileError.message);
+          return;
+        }
+        if (!data) {
+          setError("This developer profile is no longer available.");
+          return;
+        }
+        const profile = data as Profile;
+        setProfiles(current => ({ ...current, [initialProfileId]: profile }));
+        const [avatar, cover] = await Promise.all([
+          resolveSocialListingIcon(profile.avatar_url),
+          resolveSocialListingIcon(profile.cover_image_url),
+        ]);
+        if (avatar) setProfileAvatarUrls(current => ({ ...current, [initialProfileId]: avatar }));
+        if (cover) setProfileCoverUrls(current => ({ ...current, [initialProfileId]: cover }));
+      })();
+    }
+    onProfileOpened?.();
+  }, [initialProfileId]);
 
   // Clear account-scoped Social data before showing another account or when
   // authentication can no longer be confirmed.
