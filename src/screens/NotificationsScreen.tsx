@@ -162,7 +162,7 @@ function Empty({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F7F9FC" },
+  root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 16, paddingBottom: 32 },
   headingRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, justifyContent: "space-between", marginBottom: 18 },
   headingCopy: { flex: 1, minWidth: 0 },
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   loading: { minHeight: 130, alignItems: "center", justifyContent: "center", gap: 10, backgroundColor: "transparent" },
   stateText: { color: "#475569", fontSize: 12 },
   card: { flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#DCE3ED", paddingVertical: 14, paddingHorizontal: 0, marginBottom: 0 },
-  unreadCard: { backgroundColor: "#F8FBFF" },
+  unreadCard: { backgroundColor: "#FFFFFF" },
   cardBody: { flex: 1, minWidth: 0 },
   titleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 7 },
   title: { color: "#111827", fontSize: 14, lineHeight: 20, fontWeight: "800", flexShrink: 1 },
