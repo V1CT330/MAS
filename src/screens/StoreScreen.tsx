@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Ionicons } from "@expo/vector-icons";
 import {
   ActivityIndicator,
+  BackHandler,
   Image,
   Linking,
   type ImageStyle,
@@ -141,6 +142,15 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
     }
   }, []);
   useEffect(() => { void loadListings(); return () => { loadGeneration.current += 1; }; }, [loadListings]);
+
+  useEffect(() => {
+    if (!developerProfileId) return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      setDeveloperProfileId(null);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [developerProfileId]);
 
   useEffect(() => {
     if (!initialListingSlug || loading) return;
