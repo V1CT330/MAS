@@ -61,10 +61,12 @@ export default function NativeStoreListingDetailScreen({
   listing,
   onBack,
   onRequireAuth,
+  onOpenDeveloperProfile,
 }: {
   listing: StoreListing;
   onBack: () => void;
   onRequireAuth: () => void;
+  onOpenDeveloperProfile: (developerId: string) => void;
 }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [versions, setVersions] = useState<VersionRow[]>([]);
@@ -281,7 +283,7 @@ export default function NativeStoreListingDetailScreen({
             : <View style={[styles.appIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{listing.name.slice(0, 1).toUpperCase()}</Text></View>}
           <View style={styles.headerCopy}>
             <Text style={styles.appName}>{listing.name}</Text>
-            <Text style={styles.developerName}>{displayDeveloper}</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={`View ${displayDeveloper} developer profile`} onPress={() => onOpenDeveloperProfile(listing.developer_id)} style={styles.developerLink}><Text style={styles.developerName}>{displayDeveloper}</Text><Text style={styles.developerLinkHint}>More from this developer</Text></TouchableOpacity>
             <View style={styles.badges}>
               <Text style={styles.badge}>{listing.kind.replace("_", " ")}</Text>
               <Text style={styles.badgeOutline}>{listing.category}</Text>
@@ -373,7 +375,9 @@ const styles = StyleSheet.create({
   iconLetter: { fontSize: 26, fontWeight: "800", color: BLUE },
   headerCopy: { flex: 1, minWidth: 0 },
   appName: { fontSize: 21, lineHeight: 27, fontWeight: "800", color: "#111827" },
-  developerName: { fontSize: 13, color: "#475569", marginTop: 4 },
+  developerLink: { alignSelf: "flex-start", marginTop: 4 },
+  developerName: { fontSize: 13, color: "#1769D2", fontWeight: "600" },
+  developerLinkHint: { fontSize: 10, color: "#64748B", marginTop: 2 },
   badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 9 },
   badge: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: "#EAF2FF", color: BLUE, fontSize: 10, fontWeight: "800", textTransform: "capitalize" },
   badgeOutline: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: "#CBD5E1", color: "#475569", fontSize: 10, fontWeight: "700" },
