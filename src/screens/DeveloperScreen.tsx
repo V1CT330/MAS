@@ -310,7 +310,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     <>
       <View style={styles.shellHeader}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open developer menu" accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen(true)} style={styles.menuButton}>
-          <Ionicons name="menu" size={27} color="#172B4D" />
+          <Ionicons name="menu" size={34} color="#000000" />
         </TouchableOpacity>
         <View style={styles.shellHeaderCopy}>
           <Text numberOfLines={1} style={styles.shellTitle}>{developerName}</Text>
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
   identityHeaderText: { color: "#64748B", fontSize: 13, fontWeight: "500" },
   switchSpaceButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: "#1877F2", backgroundColor: "#FFFFFF" },
   switchSpaceText: { color: "#1765CC", fontSize: 12, fontWeight: "700" },
-  menuButton: { width: 40, height: 48, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  menuButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   menuGlyph: { width: 32, height: 26, justifyContent: "space-between", paddingVertical: 1 },
   menuGlyphLine: { width: 32, height: 3, borderRadius: 2, backgroundColor: "#172B4D" },
   drawerOverlay: { flex: 1, flexDirection: "row", backgroundColor: "rgba(15,23,42,0.35)" },
