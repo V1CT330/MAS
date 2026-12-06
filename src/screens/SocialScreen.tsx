@@ -133,9 +133,10 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     setOpportunityFunds("");
   }, []);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options: { silent?: boolean } = {}) => {
     const requestId = ++loadGeneration.current;
-    setLoading(true);
+    const silent = options.silent === true;
+    if (!silent) setLoading(true);
     setError("");
     try {
       const { data: auth, error: authError } = await supabase.auth.getUser();
@@ -149,6 +150,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
       const me = auth.user.id;
       if (activeUserId.current !== me) {
         clearSocialState();
+        setLoading(true);
         activeUserId.current = me;
       }
       setUserId(me);
@@ -216,7 +218,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
       setLoading(false);
     } catch (loadError) {
       if (requestId !== loadGeneration.current) return;
-      clearSocialState();
+      if (!silent) clearSocialState();
       setLoading(false);
       setError(loadError instanceof Error ? loadError.message : "Could not load MAS Social. Check your connection and try again.");
     }
@@ -225,12 +227,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
   useEffect(() => {
     void load();
     const channel = supabase.channel("mas-native-social")
-      .on("postgres_changes", { event: "*", schema: "public", table: "social_messages" }, () => { void load(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_messages" }, () => { void load({ silent: true }); })
       .subscribe();
     const appStateSubscription = AppState.addEventListener("change", (nextState) => {
       const wasInactive = previousAppState.current === "background" || previousAppState.current === "inactive";
       previousAppState.current = nextState;
-      if (wasInactive && nextState === "active") void load();
+      if (wasInactive && nextState === "active") void load({ silent: true });
     });
     return () => {
       loadGeneration.current += 1;
@@ -313,7 +315,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
       const mediaUrl = picked ? await uploadFile(picked.uri,picked.fileName,picked.mimeType,userId) : null;
       const { error: insertError } = await supabase.from("social_posts").insert({ author_id:userId, body:draft.trim(), media_url:mediaUrl, media_type:picked?.mediaType ?? null });
       if (insertError) throw insertError;
-      setDraft(""); setPicked(null); setComposerOpen(false); await load();
+      setDraft(""); setPicked(null); setComposerOpen(false); await load({ silent: true });
     } catch(e) { setError(e instanceof Error ? e.message : "Could not publish post."); }
     finally { setBusy(false); }
   };
@@ -328,7 +330,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
       const mediaUrl = commentAudio ? await uploadFile(commentAudio.uri,commentAudio.name,commentAudio.mimeType || "audio/mp4",userId) : null;
       const { error: e } = await supabase.from("social_post_comments").insert({ post_id:commentTarget.postId, parent_comment_id:commentTarget.parentId, author_id:userId, body, media_url:mediaUrl, media_type:mediaUrl ? "audio" : null });
       if (e) throw e;
-      setCommentDraft(""); setCommentAudio(null); setCommentTarget(null); await load();
+      setCommentDraft(""); setCommentAudio(null); setCommentTarget(null); await load({ silent: true });
     } catch(e) { setError(e instanceof Error ? e.message : "Could not send reply."); }
     finally { setBusy(false); }
   };
@@ -384,7 +386,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
         ? await supabase.from("social_post_reactions").delete().eq("id",existing.id)
         : await supabase.from("social_post_reactions").insert({ post_id:postId,user_id:userId });
       if (result.error) throw result.error;
-      await load();
+      await load({ silent: true });
     } catch (error) {
       setLikedPostIds((current) => wasLiked ? [...new Set([...current, postId])] : current.filter((id) => id !== postId));
       setError(error instanceof Error ? error.message : "Could not update the reaction.");
@@ -393,8 +395,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     }
   };
 
-  const saveInvestmentProfile = async () => { if(!userId)return; setBusy(true); const {error:e}=await socialDb.from("social_investment_profiles").upsert({user_id:userId,role:investRole,organization_name:investOrg.trim()||null,headline:investHeadline.trim()||null,bio:investBio.trim()||null,location:investLocation.trim()||null,visibility:"public"},{onConflict:"user_id"}); if(e)setError(e.message); else await load(); setBusy(false); };
-  const publishOpportunity = async () => { if(!userId)return; if(!["idea","prototype","early_revenue","growth","established"].includes(opportunityStage)){setError("Choose a valid opportunity stage.");return;} if(!["MWK","USD","ZAR","GBP","EUR"].includes(opportunityCurrency)){setError("Choose a supported funding currency.");return;} if(opportunityTitle.trim().length<3||opportunityDescription.trim().length<20||opportunityIndustry.trim().length<2){setError("Add a title, a description of at least 20 characters and an industry.");return;} const goal=opportunityGoal.trim()?Number(opportunityGoal):null; if(goal!==null&&(!Number.isFinite(goal)||goal<=0)){setError("Funding target must be a positive number.");return;} setBusy(true); const {error:e}=await socialDb.from("social_investment_opportunities").insert({founder_id:userId,title:opportunityTitle.trim(),description:opportunityDescription.trim(),industry:opportunityIndustry.trim(),stage:opportunityStage,funding_goal:goal,currency:opportunityCurrency,use_of_funds:opportunityFunds.trim()||null}); if(e)setError(e.message); else {setOpportunityTitle("");setOpportunityDescription("");setOpportunityIndustry("");setOpportunityGoal("");setOpportunityFunds("");await load();} setBusy(false); };
+  const saveInvestmentProfile = async () => { if(!userId)return; setBusy(true); const {error:e}=await socialDb.from("social_investment_profiles").upsert({user_id:userId,role:investRole,organization_name:investOrg.trim()||null,headline:investHeadline.trim()||null,bio:investBio.trim()||null,location:investLocation.trim()||null,visibility:"public"},{onConflict:"user_id"}); if(e)setError(e.message); else await load({ silent: true }); setBusy(false); };
+  const publishOpportunity = async () => { if(!userId)return; if(!["idea","prototype","early_revenue","growth","established"].includes(opportunityStage)){setError("Choose a valid opportunity stage.");return;} if(!["MWK","USD","ZAR","GBP","EUR"].includes(opportunityCurrency)){setError("Choose a supported funding currency.");return;} if(opportunityTitle.trim().length<3||opportunityDescription.trim().length<20||opportunityIndustry.trim().length<2){setError("Add a title, a description of at least 20 characters and an industry.");return;} const goal=opportunityGoal.trim()?Number(opportunityGoal):null; if(goal!==null&&(!Number.isFinite(goal)||goal<=0)){setError("Funding target must be a positive number.");return;} setBusy(true); const {error:e}=await socialDb.from("social_investment_opportunities").insert({founder_id:userId,title:opportunityTitle.trim(),description:opportunityDescription.trim(),industry:opportunityIndustry.trim(),stage:opportunityStage,funding_goal:goal,currency:opportunityCurrency,use_of_funds:opportunityFunds.trim()||null}); if(e)setError(e.message); else {setOpportunityTitle("");setOpportunityDescription("");setOpportunityIndustry("");setOpportunityGoal("");setOpportunityFunds("");await load({ silent: true });} setBusy(false); };
   const updateOpportunity = async (item:Opportunity,status:"open"|"paused"|"closed") => {setBusy(true);const {error:e}=await socialDb.from("social_investment_opportunities").update({status}).eq("id",item.id).eq("founder_id",userId);if(e)setError(e.message);else await load();setBusy(false);};
   const sendConnection = async (personId: string) => {
     if (!userId) return; setBusy(true);
@@ -412,7 +414,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit }: {
     if (!userId || !selectedPerson || !messageDraft.trim()) return;
     if (messageDraft.trim().length > 4000) { setError("Messages are limited to 4,000 characters."); return; }
     setBusy(true); const { error: e } = await supabase.from("social_messages").insert({ sender_id:userId,recipient_id:selectedPerson,body:messageDraft.trim() });
-    if (e) setError(e.message); else { setMessageDraft(""); await load(); } setBusy(false);
+    if (e) setError(e.message); else { setMessageDraft(""); await load({ silent: true }); } setBusy(false);
   };
   const openConversation = async (id: string) => {
     setSelectedPerson(id);
