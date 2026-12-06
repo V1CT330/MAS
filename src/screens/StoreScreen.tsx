@@ -90,7 +90,7 @@ type SponsoredCreative = {
 };
 type StoreKind = "all" | "app" | "website";
 
-export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void }) {
+export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void; onOpenDeveloperProfile?: (developerId: string) => void }) {
   const [listings, setListings] = useState<StoreListing[]>([]);
   const [kind, setKind] = useState<StoreKind>("all");
   const [category, setCategory] = useState("All");
