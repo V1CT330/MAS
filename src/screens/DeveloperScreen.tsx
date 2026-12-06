@@ -150,6 +150,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       // Match the WebApp guard: profiles.mode is the authoritative workspace permission.
       // Do not query developer listings or analytics until the server confirms developer mode.
       if (profile?.mode !== "developer") {
+        setError("Developer access is not enabled for this account. Activate Developer Mode in MAS Account settings.");
         setUserId(null);
         setAuthorizedUserId(null);
         setProducts([]);
@@ -176,7 +177,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       ]);
       if (requestId !== loadGeneration.current) return;
       const dashboardErrors: string[] = [];
-      if (listingResult.error) { setProducts([]); setProductIconUrls({}); dashboardErrors.push("Products: " + listingResult.error.message); }
+      if (listingResult.error) { dashboardErrors.push("Products: " + listingResult.error.message); }
       else {
         const listingRows = (listingResult.data ?? []) as Product[];
         setProducts(listingRows);
@@ -193,13 +194,13 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         if (requestId !== loadGeneration.current) return;
         setProductIconUrls(Object.fromEntries(iconPairs.filter((entry) => Boolean(entry[1]))));
       }
-      if (statsResult.error) { setMetrics([]); dashboardErrors.push("Analytics: " + statsResult.error.message); }
+      if (statsResult.error) { dashboardErrors.push("Analytics: " + statsResult.error.message); }
       else setMetrics((statsResult.data ?? []) as Metric[]);
-      if (reputationResult.error) { setReputation(0); dashboardErrors.push("Reputation: " + reputationResult.error.message); }
+      if (reputationResult.error) { dashboardErrors.push("Reputation: " + reputationResult.error.message); }
       else setReputation(Number(reputationResult.data ?? 0));
-      if (subscriptionResult.error) { setSubscription(null); dashboardErrors.push("Subscription: " + subscriptionResult.error.message); }
+      if (subscriptionResult.error) { dashboardErrors.push("Subscription: " + subscriptionResult.error.message); }
       else setSubscription((subscriptionResult.data ?? null) as Subscription);
-      if (unreadResult.error) { setUnreadCount(0); dashboardErrors.push("Notifications: " + unreadResult.error.message); }
+      if (unreadResult.error) { dashboardErrors.push("Notifications: " + unreadResult.error.message); }
       else setUnreadCount(unreadResult.count ?? 0);
       if (avatarResult.error) dashboardErrors.push("Profile image: " + avatarResult.error.message);
       else setDeveloperLogoSigned(avatarResult.data?.signedUrl ?? null);
