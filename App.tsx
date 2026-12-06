@@ -81,6 +81,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [initialListingSlug, setInitialListingSlug] = useState<string | null>(null);
+  const [pendingSocialProfileId, setPendingSocialProfileId] = useState<string | null>(null);
   const [filter, setFilter] = useState("all");
   const [notice, setNotice] = useState("AI is intentionally not included in this APK.");
   const [socialDetailFullScreen, setSocialProfileFullScreen] = useState(false);
@@ -294,7 +295,7 @@ export default function App() {
 
   const renderContent = () => {
     if (mode === "developer") return <DeveloperScreen onExit={() => setMode("user")} />;
-    if (mode === "social") return <SocialScreen onProfilePageChange={setSocialProfileFullScreen} onRequireAuth={() => void signIn()} onOpenListing={(slug) => {
+    if (mode === "social") return <SocialScreen initialProfileId={pendingSocialProfileId} onProfileOpened={() => setPendingSocialProfileId(null)} onExit={() => setMode("user")} onProfilePageChange={setSocialProfileFullScreen} onRequireAuth={() => void signIn()} onOpenListing={(slug) => {
       setInitialListingSlug(slug);
       setMode("user");
     }} />;
@@ -304,6 +305,7 @@ export default function App() {
       onRequireAuth={() => void signIn()}
       initialListingSlug={initialListingSlug}
       onListingOpened={() => setInitialListingSlug(null)}
+      onOpenDeveloperProfile={(id) => { setPendingSocialProfileId(id); setMode("social"); }}
     />;
     return null;
   };
