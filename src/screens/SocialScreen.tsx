@@ -929,7 +929,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       </View> : null}
       {section === "Monetization" && !profilePage ? <>
         <Text style={s.section}>Creator monetization</Text><Text style={s.copy}>Setup pending. Build an audience and share useful work while MAS connects the payment infrastructure.</Text>
-        <Text style={s.error}>Social payments are not active. Do not accept money for tips, memberships, paid posts, sponsorships or referrals through MAS until checkout, earnings records, refunds and payouts are enabled.</Text>
+        <Text style={s.error}>Payments for tips, memberships, paid posts, sponsorships and referrals are not available yet. Please do not collect these payments through MAS until the feature is launched.</Text>
         <View style={s.monetizationList}>
            {[
              { title: "Tips and support", status: "Planned · free and paid accounts", description: "Let followers support eligible creators without requiring creators to subscribe first." },
@@ -947,7 +947,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
              </View>
            ))}
          </View>
-        <Text style={s.muted}>Advertising management is not yet available in the native app.</Text>
+        <Text style={s.muted}>Ad management is coming soon. You can still view your published content here.</Text>
       </> : null}
       {section === "Notifications" && !profilePage ? <>
         <View style={s.notificationHeader}>
