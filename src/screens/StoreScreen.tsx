@@ -18,6 +18,7 @@ import {
 import { CATEGORIES, matchesListingFilters, matchesSearch, rankListings, topByNumber, type Listing } from "../shared/mas-core";
 import NativeStoreListingDetailScreen from "./NativeStoreListingDetailScreen";
 import NativeDeveloperProfileScreen from "./NativeDeveloperProfileScreen";
+import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 const ACCENT = "#1877F2";
@@ -373,11 +374,13 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
               <Text style={styles.meta}>{item.kind === "website" ? "Website" : item.kind === "ai_agent" ? "AI agent" : item.kind === "extension" ? "Browser extension" : "App"} · {item.category} · {Number(item.downloads ?? 0).toLocaleString()} {item.kind === "website" ? "visits" : "installs"}</Text>
             </View>
           </TouchableOpacity>
-          {!!item.screenshotDisplayUrls?.some(Boolean) ? <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.previewRow}>
-            {item.screenshotDisplayUrls.slice(0, 8).map((url, index) => url ? <TouchableOpacity key={`${item.id}-preview-${index}`} accessibilityRole="button" accessibilityLabel={`View ${item.name} screenshot ${index + 1}`} onPress={() => setSelected(item)} style={[styles.previewFrame, item.kind === "website" && styles.websitePreviewFrame]}>
-              <PreviewImage uri={url} style={[styles.previewImage, item.kind === "website" && styles.websitePreviewImage]} resizeMode="contain" />
-            </TouchableOpacity> : null)}
-          </ScrollView> : null}
+          <NativeScreenshotGallery
+            screenshots={item.screenshotDisplayUrls ?? []}
+            title={item.name}
+            frameStyle={[styles.previewFrame, item.kind === "website" && styles.websitePreviewFrame]}
+            imageStyle={[styles.previewImage, item.kind === "website" && styles.websitePreviewImage]}
+            showTitle={false}
+          />
         </View>)}
         {notice && filtered.length ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
       </ScrollView>
