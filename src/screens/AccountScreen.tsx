@@ -108,7 +108,7 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
   };
 
   const signInWithEmail = async () => {
-    if (!isSupabaseConfigured) { setNotice("MAS sign-in is unavailable in this unconfigured build."); return; }
+    if (!isSupabaseConfigured) { setNotice("Sign-in is temporarily unavailable. Check your connection and try again."); return; }
     if (!authEmail.trim() || authPassword.length < 6) { setNotice("Enter a valid email and a password with at least 6 characters."); return; }
     setBusy(true); setNotice("");
     try {
