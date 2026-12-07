@@ -18,6 +18,8 @@ import NativeTestingScreen from "./NativeTestingScreen";
 import NativeAdvertiseScreen from "./NativeAdvertiseScreen";
 import NativeSpotlightScreen from "./NativeSpotlightScreen";
 import NativeSecurityScreen from "./NativeSecurityScreen";
+import NativeDeveloperProfileScreen from "./NativeDeveloperProfileScreen";
+import SocialScreen from "./SocialScreen";
 
 type Product = { id: string; name: string; kind: string; status: string; downloads: number | null; rating_avg: number | null; rating_count: number | null; updated_at: string; tagline: string | null; description: string | null; category: string; icon_url: string | null; screenshots: string[] | null; website_url: string | null };
 type Metric = { day: string; views: number; installs: number };
@@ -55,22 +57,20 @@ const isIncompleteDraft = (product: Product) => {
     || (website && !/^https?:\/\/.+\..+/.test(product.website_url ?? ""));
 };
 const LINKS = [
-  { title: "Publishing", path: "/upload", icon: "cloud-upload-outline" },
-  { title: "Premium tools", path: "/console/subscription", icon: "rocket-outline" },
-  { title: "Verification", path: "/console/verification", icon: "shield-checkmark-outline" },
-  { title: "Analytics", path: "/console/analytics", icon: "analytics-outline" },
-  { title: "Reviews", path: "/console/reviews", icon: "chatbox-ellipses-outline" },
-  { title: "Account settings", path: "/console/settings", icon: "settings-outline" },
-  { title: "Store presence", path: "/console/store", icon: "storefront-outline" },
-  { title: "Resources & support", path: "/console/resources", icon: "help-circle-outline" },
-  { title: "Developer notifications", path: "/console/notifications", icon: "notifications-outline" },
-  { title: "Team management", path: "/console/manage", icon: "people-outline" },
-  { title: "Wallet & earnings", path: "/console/wallet", icon: "wallet-outline" },
-  { title: "Beta testing", path: "/console/testing", icon: "flask-outline" },
-  { title: "Quality review", path: "/console/quality", icon: "clipboard-outline" },
-  { title: "Advertise", path: "/advertise", icon: "megaphone-outline" },
-  { title: "Spotlight", path: "/spotlight", icon: "star-outline" },
-  { title: "Security", path: "/console/security", icon: "shield-checkmark-outline" },
+  { title: "Dashboard", path: "/console", icon: "grid-outline", workflow: "dashboard" },
+  { title: "Social", path: "/console/social", icon: "chatbox-outline", workflow: "social" },
+  { title: "Wallet & earnings", path: "/console/wallet", icon: "wallet-outline", workflow: "wallet" },
+  { title: "All products", path: "/console/products", icon: "list-outline", workflow: "dashboard" },
+  { title: "Publishing", path: "/upload", icon: "rocket-outline", workflow: "publishing" },
+  { title: "Testing", path: "/console/testing", icon: "flask-outline", workflow: "testing" },
+  { title: "Quality", path: "/console/quality", icon: "clipboard-outline", workflow: "quality" },
+  { title: "Analytics", path: "/console/analytics", icon: "analytics-outline", workflow: "analytics" },
+  { title: "Reviews", path: "/console/reviews", icon: "chatbox-outline", workflow: "reviews" },
+  { title: "Advertise", path: "/advertise", icon: "megaphone-outline", workflow: "advertise" },
+  { title: "Spotlight", path: "/spotlight", icon: "sparkles-outline", workflow: "spotlight" },
+  { title: "Developer profile", path: "/console/store", icon: "storefront-outline", workflow: "profile" },
+  { title: "Manage", path: "/console/manage", icon: "people-outline", workflow: "team" },
+  { title: "Settings", path: "/console/settings", icon: "settings-outline", workflow: "settings" },
 ];
 
 export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
@@ -99,7 +99,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProductStatus>("all");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources" | "team" | "wallet" | "testing" | "advertise" | "spotlight" | "security">("dashboard");
+  const [activeWorkflow, setActiveWorkflow] = useState<"dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources" | "team" | "wallet" | "testing" | "advertise" | "spotlight" | "security" | "social" | "profile">("dashboard");
   const [activeListingId, setActiveListingId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [switchingMode, setSwitchingMode] = useState(false);
@@ -297,12 +297,15 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const openTool = (path: string) => {
     setMenuOpen(false);
     switch (path) {
+      case "/console":
+      case "/console/products": setActiveWorkflow("dashboard"); setStatusFilter("all"); setSearch(""); break;
+      case "/console/social": setActiveWorkflow("social"); break;
+      case "/console/store": setActiveWorkflow("profile"); break;
       case "/upload": setActiveWorkflow("publishing"); break;
       case "/console/analytics": setActiveWorkflow("analytics"); break;
       case "/console/verification": setActiveWorkflow("verification"); break;
       case "/console/subscription": setActiveWorkflow("subscription"); break;
-      case "/console/settings":
-      case "/console/store": setActiveWorkflow("settings"); break;
+      case "/console/settings": setActiveWorkflow("settings"); break;
       case "/console/notifications": setActiveWorkflow("notifications"); break;
       case "/console/quality": setActiveWorkflow("quality"); break;
       case "/console/reviews": setActiveWorkflow("reviews"); break;
@@ -342,16 +345,31 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         <View style={styles.drawerOverlay}>
           <View style={styles.drawerPanel}>
             <View style={styles.drawerHeader}>
-              <View><Text style={styles.shellEyebrow}>MALAWIAN APP STORE</Text><Text style={styles.drawerTitle}>Developer menu</Text></View>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Ionicons name="close" size={18} color="#475569" /></TouchableOpacity>
+              <View style={styles.drawerBrand}>
+                <View style={styles.drawerBrandMark}><Text style={styles.drawerBrandMarkText}>A</Text></View>
+                <Text style={styles.drawerTitle}>Developer console</Text>
+              </View>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Ionicons name="close" size={25} color="#4B5563" /></TouchableOpacity>
             </View>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.drawerItems}>
-              {LINKS.map((item) => <TouchableOpacity key={item.path} accessibilityRole="button" onPress={() => openTool(item.path)} style={styles.drawerItem}>
-                <View style={styles.drawerItemIcon}><Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>["name"]} size={18} color="#64748B" /></View>
-                <View style={styles.drawerItemCopy}><Text style={styles.drawerItemTitle}>{item.title}</Text></View>
-              </TouchableOpacity>)}
-              <TouchableOpacity accessibilityRole="button" disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.drawerStoreButton}><Text style={styles.drawerStoreText}>{switchingMode ? "Switching…" : "Switch to User Mode"}</Text></TouchableOpacity>
+            <Text style={styles.drawerSectionLabel}>CONSOLE</Text>
+            <ScrollView style={styles.drawerScroll} showsVerticalScrollIndicator={false} contentContainerStyle={styles.drawerItems}>
+              {LINKS.map((item) => {
+                const active = item.workflow === activeWorkflow;
+                return <TouchableOpacity key={item.path} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => openTool(item.path)} style={[styles.drawerItem, active && styles.drawerItemActive]}>
+                  <View style={styles.drawerItemIcon}><Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>["name"]} size={23} color={active ? "#2563EB" : "#666666"} /></View>
+                  <Text style={[styles.drawerItemTitle, active && styles.drawerItemTitleActive]}>{item.title}</Text>
+                </TouchableOpacity>;
+              })}
             </ScrollView>
+            <View style={styles.drawerFooter}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => openTool("/console/resources")} style={styles.drawerSupportButton}>
+                <Ionicons name="help-circle-outline" size={21} color="#555555" />
+                <Text style={styles.drawerSupportText}>Support</Text>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.drawerModeButton}>
+                <Text style={styles.drawerModeText}>{switchingMode ? "Switching…" : "Switch to User Mode"}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close developer menu" style={styles.drawerScrim} onPress={() => setMenuOpen(false)} />
         </View>
@@ -361,6 +379,8 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
 
   if (userId && authorizedUserId === userId && activeWorkflow === "publishing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativePublishingScreen onSaved={(listing) => { setActiveListingId(listing.id); setActiveWorkflow("listing"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "analytics") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAnalyticsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "social") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><SocialScreen onOpenListing={(slug) => { const match = products.find((product) => product.id === slug || product.name === slug); if (match) { setActiveListingId(match.id); setActiveWorkflow("listing"); } }} onRequireAuth={() => setError("Sign in again to continue using Social.")} onExit={() => setActiveWorkflow("dashboard")} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "profile") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperProfileScreen developerId={userId} onBack={() => setActiveWorkflow("dashboard")} onOpenListing={(listing) => { setActiveListingId(listing.id); setActiveWorkflow("listing"); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "quality") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeQualityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onStartListing={() => setActiveWorkflow("publishing")} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "reviews") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeReviewsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "verification") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeVerificationScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
@@ -656,19 +676,28 @@ const styles = StyleSheet.create({
   menuButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   menuGlyph: { width: 32, height: 26, justifyContent: "space-between", paddingVertical: 1 },
   menuGlyphLine: { width: 32, height: 3, borderRadius: 2, backgroundColor: "#172B4D" },
-  drawerOverlay: { flex: 1, flexDirection: "row", backgroundColor: "rgba(15,23,42,0.35)" },
+  drawerOverlay: { flex: 1, flexDirection: "row", backgroundColor: "rgba(0,0,0,0.78)" },
   drawerScrim: { flex: 1 },
-  drawerPanel: { width: "84%", maxWidth: 340, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 28, paddingHorizontal: 16, paddingBottom: 20, elevation: 12 },
-  drawerHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 18, borderBottomWidth: 1, borderBottomColor: "#CBD5E1" },
-  drawerTitle: { color: "#172B4D", fontSize: 20, fontWeight: "800", marginTop: 3 },
-  drawerClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  drawerItems: { paddingBottom: 24 },
-  drawerItem: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11 },
-  drawerItemIcon: { width: 18, height: 18, alignItems: "center", justifyContent: "center", flexShrink: 0 },
-  drawerItemCopy: { flex: 1, minWidth: 0 },
-  drawerItemTitle: { color: "#475569", fontSize: 14, fontWeight: "500" },
-  drawerStoreButton: { minHeight: 46, alignItems: "center", justifyContent: "center", marginTop: 18, borderRadius: 22, borderWidth: 1, borderColor: "#1877F2", backgroundColor: "#FFFFFF" },
-  drawerStoreText: { color: "#1765CC", fontSize: 13, fontWeight: "700" },
+  drawerPanel: { width: "76%", maxWidth: 360, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 18, paddingHorizontal: 12, paddingBottom: 12, elevation: 12 },
+  drawerHeader: { minHeight: 62, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 10 },
+  drawerBrand: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
+  drawerBrandMark: { width: 38, height: 38, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#E8F0FE" },
+  drawerBrandMarkText: { color: "#1765CC", fontSize: 25, fontWeight: "800", fontFamily: "Roboto" },
+  drawerTitle: { color: "#171717", fontSize: 19, fontWeight: "700", fontFamily: "Roboto" },
+  drawerClose: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
+  drawerSectionLabel: { color: "#666666", fontSize: 14, fontWeight: "700", letterSpacing: 2.2, fontFamily: "Roboto", marginTop: 16, marginBottom: 12, paddingHorizontal: 12 },
+  drawerScroll: { flex: 1 },
+  drawerItems: { paddingBottom: 10, gap: 5 },
+  drawerItem: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 17, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 30 },
+  drawerItemActive: { backgroundColor: "#E8EEFC" },
+  drawerItemIcon: { width: 27, height: 27, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  drawerItemTitle: { color: "#666666", fontSize: 16, fontWeight: "400", fontFamily: "Roboto" },
+  drawerItemTitleActive: { color: "#2563EB", fontWeight: "500" },
+  drawerFooter: { borderTopWidth: 1, borderTopColor: "#DDDDDD", paddingTop: 8, paddingHorizontal: 8 },
+  drawerSupportButton: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 12 },
+  drawerSupportText: { color: "#555555", fontSize: 16, fontWeight: "400", fontFamily: "Roboto" },
+  drawerModeButton: { minHeight: 40, alignItems: "center", justifyContent: "center" },
+  drawerModeText: { color: "#2563EB", fontSize: 13, fontWeight: "600", fontFamily: "Roboto" },
   content: { backgroundColor: "#F2F5FA", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   loadingState: { flex: 1, alignItems: "center", justifyContent: "center" },
