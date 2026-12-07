@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   headerFrame: { width: "100%", maxWidth: 1024, minHeight: 44, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 12 },
   brandLogo: { width: 28, height: 28 },
   searchShell: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#F8F9FA" },
-  searchInput: { flex: 1, minWidth: 0, padding: 0, color: "#202124", fontSize: 14, backgroundColor: "transparent" },
+  searchInput: { flex: 1, minWidth: 0, padding: 0, color: "#1F1F1F", fontSize: 14, fontFamily: "Roboto", backgroundColor: "transparent" },
   socialHeader: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
   socialTitle: { color: "#172B4D", fontSize: 18, fontWeight: "800" },
   socialBack: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: "#1877F2", backgroundColor: "#FFFFFF" },
@@ -143,13 +143,13 @@ const styles = StyleSheet.create({
   bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3, borderTopWidth: 1, borderTopColor: "#DADCE0" },
   bottomTab: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
   bottomIconPill: { width: 64, height: 28, borderRadius: 999, alignItems: "center", justifyContent: "center" },
-  bottomIconPillActive: { backgroundColor: "#E8F0FE" },
-  bottomText: { color: "#475569", fontSize: 11, fontWeight: "600" },
-  bottomTextActive: { color: "#202124", fontWeight: "700" },
+  bottomIconPillActive: { backgroundColor: "#D3E3FD" },
+  bottomText: { color: "#444746", fontSize: 11, fontWeight: "600" },
+  bottomTextActive: { color: "#1F1F1F", fontWeight: "700" },
 });
 
 function BottomTabIcon({ tab, active }: { tab: StoreTab; active: boolean }) {
-  const color = active ? "#1877F2" : "#64748B";
+  const color = active ? "#0B57D0" : "#444746";
   const iconName =
     tab === "apps" ? "game-controller-outline" :
     tab === "library" ? "grid-outline" :
