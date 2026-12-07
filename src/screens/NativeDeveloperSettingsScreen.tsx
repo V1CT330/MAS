@@ -310,7 +310,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
     </> : null}
     <View style={s.actionSection}>
       <Text style={s.heading}>Account and security</Text>
-      <Text style={s.copy}>Password, sign-in methods, sessions and account protection are not yet available in the native app. No external page will be opened from here.</Text>
+      <Text style={s.copy}>Account security settings are not available here yet. You can continue using your current sign-in method. Contact MAS support if you need help with your account.</Text>
     </View>
     <View style={s.actionSection}>
       <Text style={s.heading}>Public store presence</Text>
@@ -340,7 +340,8 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
           />
         </View>
       </View>
-      <Action title="Public profile preview unavailable" secondary disabled onPress={() => setMessage("Public developer profile preview is not yet available in the native app.")} />
+      <Text style={s.statusBadge}>Profile preview coming soon</Text>
+          <Text style={s.helper}>Your saved profile details and photos are still available to edit above.</Text>
     </View>
     {message ? <Text accessibilityRole="alert" style={s.message}>{message}</Text> : null}
     <TouchableOpacity onPress={() => void load()} style={s.refresh}><Text style={s.backText}>Refresh settings</Text></TouchableOpacity>
@@ -367,6 +368,7 @@ const s = StyleSheet.create({
   label: { color: "#444746", fontSize: 11, fontWeight: "600" },
   input: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 8, paddingHorizontal: 11, marginTop: 6, color: "#1F1F1F", backgroundColor: "#FFF" },
   bio: { minHeight: 96, paddingTop: 10 },
+  statusBadge: { alignSelf: "flex-start", overflow: "hidden", borderRadius: 999, backgroundColor: "#D3E3FD", color: "#0B57D0", paddingHorizontal: 11, paddingVertical: 6, fontSize: 11, fontWeight: "500", marginTop: 10 },
   helper: { color: "#444746", fontSize: 11, marginTop: 5 },
   button: { alignSelf: "flex-start", marginTop: 12, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   buttonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
