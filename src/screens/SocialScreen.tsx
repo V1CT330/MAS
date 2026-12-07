@@ -768,7 +768,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     {menuOpen && !isStandalonePage?<View style={s.moreMenu}>
       <TouchableOpacity onPress={()=>{setMenuOpen(false);onExit();}}><Text style={s.moreMenuText}>App Store</Text></TouchableOpacity>
       <TouchableOpacity onPress={()=>{setSection("Find Investors");setProfilePage(null);setMenuOpen(false);}}><Text style={s.moreMenuText}>Find Investors</Text></TouchableOpacity>
-      {["Collabo","Grants","Crowdfund"].map(label=><TouchableOpacity key={label} onPress={()=>{setMenuOpen(false);Alert.alert(label,`${label} opportunities are not available in the native app yet.`);}}><Text style={s.moreMenuText}>{label}</Text></TouchableOpacity>)}
+      {["Collabo","Grants","Crowdfund"].map(label=><TouchableOpacity key={label} onPress={()=>{setMenuOpen(false);Alert.alert(label,`${label} opportunities are coming soon. Check back for updates.`);}}><Text style={s.moreMenuText}>{label}</Text></TouchableOpacity>)}
       <TouchableOpacity onPress={()=>{setSection("Monetization");setProfilePage(null);setMenuOpen(false);}}><Text style={s.moreMenuText}>Monetise</Text></TouchableOpacity>
       <TouchableOpacity onPress={()=>{setSection("My profile");setProfilePage(null);setMenuOpen(false);}}><Text style={s.moreMenuText}>My Profile</Text></TouchableOpacity>
       <TouchableOpacity onPress={()=>{setMenuOpen(false);void load();}}><Text style={s.moreMenuText}>Refresh Social</Text></TouchableOpacity>
