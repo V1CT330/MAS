@@ -250,11 +250,11 @@ export default function NativePublishingScreen({ onSaved }: Props) {
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 36 },
   intro: { marginBottom: 14 },
-  eyebrow: { color: "#5F6B7A", fontSize: 10, fontWeight: "700", letterSpacing: 1.1 },
-  heading: { color: "#1F1F1F", fontSize: 23, fontWeight: "700", marginTop: 4 },
+  eyebrow: { color: "#5F6B7A", fontSize: 10, fontWeight: "600", letterSpacing: 1.1 },
+  heading: { color: "#1F1F1F", fontSize: 23, fontWeight: "600", marginTop: 4 },
   subheading: { color: "#444746", fontSize: 13, lineHeight: 19, marginTop: 6 },
   panel: { padding: 0 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
-  label: { color: "#3C4043", fontSize: 12, fontWeight: "700", marginTop: 13, marginBottom: 7 },
+  label: { color: "#3C4043", fontSize: 12, fontWeight: "600", marginTop: 13, marginBottom: 7 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { minHeight: 48, justifyContent: "center", borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 9 },
   chipActive: { backgroundColor: "#D3E3FD", borderColor: "#8AB4F8" },
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   fileTitle: { color: "#1F1F1F", fontSize: 13, fontWeight: "600" },
   helper: { color: "#444746", fontSize: 11, marginTop: 4 },
   primaryButton: { marginTop: 18, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
-  primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
+  primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", letterSpacing: 0.2, textAlign: "center" },
   disabled: { opacity: 0.72 },
   message: { color: "#3C4043", fontSize: 12, lineHeight: 18, marginTop: 12 },
 });
