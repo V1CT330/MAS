@@ -315,6 +315,7 @@ export default function NativeStoreListingDetailScreen({
           title={listing.name}
           frameStyle={[styles.screenshotFrame, isWebsite && styles.websiteScreenshotFrame]}
           imageStyle={styles.screenshot}
+          showTitle={false}
         />
 
         {listing.description ? <View style={styles.panel}>
