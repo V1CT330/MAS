@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, type StyleProp, type ViewStyle, type ImageStyle } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
 export default function NativeScreenshotGallery({
   screenshots,
