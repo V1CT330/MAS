@@ -7,12 +7,14 @@ export default function NativeScreenshotGallery({
   frameStyle,
   imageStyle,
   showTitle = true,
+  compact = false,
 }: {
   screenshots: Array<string | null | undefined>;
   title: string;
   frameStyle: StyleProp<ViewStyle>;
   imageStyle: StyleProp<ImageStyle>;
   showTitle?: boolean;
+  compact?: boolean;
 }) {
   const images = screenshots.filter((item): item is string => typeof item === "string" && /^https?:\/\//i.test(item));
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -22,7 +24,7 @@ export default function NativeScreenshotGallery({
 
   return (
     <>
-      <View style={styles.section}>
+      <View style={[styles.section, compact && styles.compactSection]}>
         {showTitle ? <Text style={styles.sectionTitle}>Screenshots</Text> : null}
         <FlatList
           horizontal
@@ -79,8 +81,9 @@ export default function NativeScreenshotGallery({
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: 20 },
+  section: { marginTop: 12 },
+  compactSection: { marginTop: 8 },
   sectionTitle: { fontSize: 18, fontWeight: "800", color: "#111827", marginBottom: 10 },
-  strip: { gap: 12, paddingVertical: 4, paddingRight: 8 },
+  strip: { gap: 8, paddingVertical: 2, paddingRight: 8 },
   viewer: { flex: 1, backgroundColor: "#F8FAFF", justifyContent: "center" },
 });
