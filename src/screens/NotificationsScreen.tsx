@@ -103,12 +103,12 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
           onPress={() => void markAllRead()}
           style={[styles.markButton, (busy || unreadCount === 0) && styles.disabled]}
         >
-          <Ionicons name="checkmark-done-outline" size={15} color="#1877F2" /><Text style={styles.markText}>{busy ? "Please wait…" : "Mark all read"}</Text>
+          <Ionicons name="checkmark-done-outline" size={15} color="#0B57D0" /><Text style={styles.markText}>{busy ? "Please wait…" : "Mark all read"}</Text>
         </TouchableOpacity>
       </View>
 
       {loading ? (
-        <View style={styles.loading}><ActivityIndicator color="#1877F2" /><Text style={styles.stateText}>Loading notifications…</Text></View>
+        <View style={styles.loading}><ActivityIndicator color="#0B57D0" /><Text style={styles.stateText}>Loading notifications…</Text></View>
       ) : null}
 
       {error ? (
@@ -140,12 +140,12 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
             onPress={() => void dismiss(item.id)}
             style={styles.dismiss}
           >
-            <Ionicons name="close" size={18} color="#1769D2" />
+            <Ionicons name="close" size={18} color="#0B57D0" />
           </TouchableOpacity>
         </View>
       ))}
       <TouchableOpacity accessibilityRole="button" disabled={loading || busy} onPress={() => void load()} style={styles.refresh}>
-        <Ionicons name="refresh-outline" size={16} color="#1769D2" /><Text style={styles.refreshText}>Refresh notifications</Text>
+        <Ionicons name="refresh-outline" size={16} color="#0B57D0" /><Text style={styles.refreshText}>Refresh notifications</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -168,22 +168,22 @@ const styles = StyleSheet.create({
   headingCopy: { flex: 1, minWidth: 0 },
   heading: { color: "#111827", fontSize: 24, lineHeight: 30, fontWeight: "800", letterSpacing: -0.4 },
   subtitle: { color: "#475569", fontSize: 12, lineHeight: 18, marginTop: 5 },
-  unreadSummary: { color: "#1877F2", fontSize: 11, fontWeight: "700", marginTop: 8 },
-  markButton: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#1877F2", paddingHorizontal: 11, paddingVertical: 10, borderRadius: 9, minHeight: 44, justifyContent: "center" },
-  markText: { color: "#1877F2", fontSize: 11, fontWeight: "800" },
+  unreadSummary: { color: "#0B57D0", fontSize: 11, fontWeight: "700", marginTop: 8 },
+  markButton: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#0B57D0", paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, minHeight: 44, justifyContent: "center" },
+  markText: { color: "#0B57D0", fontSize: 11, fontWeight: "800" },
   loading: { minHeight: 130, alignItems: "center", justifyContent: "center", gap: 10, backgroundColor: "transparent" },
   stateText: { color: "#475569", fontSize: 12 },
-  card: { flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#DCE3ED", paddingVertical: 14, paddingHorizontal: 0, marginBottom: 0 },
+  card: { flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#DADCE0", paddingVertical: 14, paddingHorizontal: 0, marginBottom: 0 },
   unreadCard: { backgroundColor: "#FFFFFF" },
   cardBody: { flex: 1, minWidth: 0 },
   titleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 7 },
   title: { color: "#111827", fontSize: 14, lineHeight: 20, fontWeight: "800", flexShrink: 1 },
-  newBadge: { backgroundColor: "#E8F1FF", borderRadius: 5, paddingHorizontal: 6, paddingVertical: 3 },
-  newBadgeText: { color: "#1769D2", fontSize: 9, fontWeight: "900", letterSpacing: 0.4 },
+  newBadge: { backgroundColor: "#E8F0FE", borderRadius: 5, paddingHorizontal: 6, paddingVertical: 3 },
+  newBadgeText: { color: "#0B57D0", fontSize: 9, fontWeight: "900", letterSpacing: 0.4 },
   body: { color: "#344054", fontSize: 12, lineHeight: 19, marginTop: 7 },
   date: { color: "#64748B", fontSize: 10, lineHeight: 15, marginTop: 8 },
   dismiss: { width: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  dismissText: { color: "#1769D2", fontSize: 11, fontWeight: "800" },
+  dismissText: { color: "#0B57D0", fontSize: 11, fontWeight: "800" },
   empty: { backgroundColor: "transparent", paddingHorizontal: 24, paddingVertical: 34, alignItems: "center", marginTop: 4 },
   emptyTitle: { color: "#111827", fontSize: 15, fontWeight: "800" },
   emptyText: { color: "#64748B", fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 6 },
@@ -193,5 +193,5 @@ const styles = StyleSheet.create({
   retryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
   disabled: { opacity: 0.45 },
   refresh: { minHeight: 44, flexDirection: "row", gap: 6, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
-  refreshText: { color: "#1769D2", fontSize: 11, fontWeight: "700" },
+  refreshText: { color: "#0B57D0", fontSize: 11, fontWeight: "700" },
 });
