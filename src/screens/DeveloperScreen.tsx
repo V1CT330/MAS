@@ -346,7 +346,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           <View style={styles.drawerPanel}>
             <View style={styles.drawerHeader}>
               <View style={styles.drawerBrand}>
-                <View style={styles.drawerBrandMark}><Text style={styles.drawerBrandMarkText}>A</Text></View>
+                <Image source={require("../../assets/mas-logo-mark.png")} style={styles.drawerBrandImage} resizeMode="contain" />
                 <Text style={styles.drawerTitle}>Developer console</Text>
               </View>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Ionicons name="close" size={25} color="#4B5563" /></TouchableOpacity>
@@ -681,8 +681,7 @@ const styles = StyleSheet.create({
   drawerPanel: { width: "76%", maxWidth: 360, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 18, paddingHorizontal: 12, paddingBottom: 12, elevation: 12 },
   drawerHeader: { minHeight: 62, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 10 },
   drawerBrand: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
-  drawerBrandMark: { width: 38, height: 38, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#E8F0FE" },
-  drawerBrandMarkText: { color: "#1765CC", fontSize: 25, fontWeight: "800", fontFamily: "Roboto" },
+  drawerBrandImage: { width: 38, height: 42 },
   drawerTitle: { color: "#171717", fontSize: 19, fontWeight: "700", fontFamily: "Roboto" },
   drawerClose: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
   drawerSectionLabel: { color: "#666666", fontSize: 14, fontWeight: "700", letterSpacing: 2.2, fontFamily: "Roboto", marginTop: 16, marginBottom: 12, paddingHorizontal: 12 },
