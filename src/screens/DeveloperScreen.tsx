@@ -639,7 +639,7 @@ function Button({ title, onPress }: { title: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F2F5FA" },
+  root: { flex: 1, backgroundColor: "#F8F9FA" },
   childScreen: { flex: 1, backgroundColor: "#FFFFFF" },
   childContent: { flex: 1, minHeight: 0 },
   workflowBack: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 14 },
