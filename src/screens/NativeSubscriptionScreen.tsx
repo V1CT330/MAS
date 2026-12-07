@@ -66,12 +66,12 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
       <Text style={s.copy}>You can continue publishing without a Pro subscription.</Text>
       <View style={[s.statusPill, active ? s.active : s.inactive]}><Text style={s.statusText}>{active ? (trialing ? "Free trial" : cancelled ? "Cancelled · access remains active" : "Active") : "Free plan"}</Text></View>
       {periodEnd ? <Text style={s.copy}>{cancelled ? "Access ends" : trialing ? "Trial ends" : "Current period ends"} {periodEnd}</Text> : null}
-      <Text style={s.body}>{active ? (trialing ? "Your Developer Pro trial is active. Pro access continues until the trial period ends." : "Your Pro entitlement is currently active.") : "New Developer Pro subscriptions are paused. Basic Developer Mode and per-listing publishing remain separate."}</Text>
-      <TouchableOpacity accessibilityRole="button" disabled style={[s.button, s.disabled]}>
-        <Text style={s.buttonText}>New Pro subscriptions are paused</Text>
+      <Text style={s.body}>{active ? (trialing ? "Your Developer Pro trial is active until its end date." : "Your existing Developer Pro access is active.") : "New Developer Pro subscriptions are paused. Basic Developer Mode and per-listing publishing remain available."}</Text>
+      {!active ? <View style={s.statusPill}><Text style={s.statusText}>New subscriptions paused</Text></View> : null}
+      <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.button}>
+        <Text style={s.buttonText}>Return to Developer Mode</Text>
       </TouchableOpacity>
-      <Text style={s.note}>Subscription checkout and cancellation are not yet implemented in the native app. This screen will not redirect you to a website.</Text>
-      <Text style={s.note}>New Pro trials are paused. Existing Pro access remains available only until its recorded expiry date. Payments and cancellations remain server-side; this screen never writes subscription status directly.</Text>
+      {active ? <Text style={s.note}>Your current access remains available until its recorded end date.</Text> : null}
     </View>
 
     <View style={s.section}>
