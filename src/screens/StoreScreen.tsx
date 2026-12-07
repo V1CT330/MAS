@@ -21,7 +21,7 @@ import NativeDeveloperProfileScreen from "./NativeDeveloperProfileScreen";
 import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
-const ACCENT = "#1877F2";
+const ACCENT = "#0B57D0";
 
 async function resolveStoreImageUrl(value: string | null | undefined): Promise<string | null> {
   const raw = value?.trim();
