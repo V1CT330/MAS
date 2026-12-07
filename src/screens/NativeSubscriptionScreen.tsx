@@ -55,9 +55,9 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
     ? new Date(subscription.current_period_end).toLocaleDateString()
     : null;
 
-  if (loading) return <View style={s.center}><ActivityIndicator color="#1A73E8" /></View>;
+  if (loading) return <View style={s.center}><ActivityIndicator color="#0B57D0" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content}>
-    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Premium developer tools</Text>
     <Text style={s.copy}>Developer Pro is postponed while MAS completes launch readiness.</Text>
@@ -102,25 +102,25 @@ const s = StyleSheet.create({
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
   backText: { color: "#0B57D0", fontSize: 13, fontWeight: "600" },
   eyebrow: { color: "#0B57D0", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  title: { color: "#111827", fontSize: 25, fontWeight: "700", marginTop: 4 },
-  copy: { color: "#475569", fontSize: 12, lineHeight: 18, marginTop: 6 },
-  panel: { backgroundColor: "#FFF", borderRadius: 20, padding: 16, marginTop: 16, borderWidth: 1, borderColor: "#DADCE0" },
+  title: { color: "#1F1F1F", fontSize: 28, lineHeight: 36, fontWeight: "700", marginTop: 4 },
+  copy: { color: "#444746", fontSize: 14, lineHeight: 20, lineHeight: 18, marginTop: 6 },
+  panel: { backgroundColor: "#F8F9FA", borderRadius: 16, padding: 20, marginTop: 16, borderWidth: 1, borderColor: "#DADCE0" },
   price: { color: "#111827", fontSize: 29, fontWeight: "700" },
   statusPill: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: 12 },
-  active: { backgroundColor: "#E8F0FE" },
+  active: { backgroundColor: "#D3E3FD" },
   inactive: { backgroundColor: "#CBD5E1" },
-  statusText: { color: "#334155", fontSize: 11, fontWeight: "700" },
-  body: { color: "#334155", fontSize: 13, lineHeight: 19, marginTop: 12 },
+  statusText: { color: "#1F1F1F", fontSize: 12, fontWeight: "700" },
+  body: { color: "#444746", fontSize: 14, lineHeight: 20, lineHeight: 19, marginTop: 12 },
   button: { minHeight: 44, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#0B57D0", marginTop: 16, paddingHorizontal: 12 },
   buttonText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
   disabled: { opacity: 0.5 },
-  note: { color: "#475569", fontSize: 10, lineHeight: 15, marginTop: 12 },
+  note: { color: "#444746", fontSize: 12, lineHeight: 15, marginTop: 12 },
   section: { marginTop: 22 },
-  heading: { color: "#111827", fontSize: 15, fontWeight: "700" },
+  heading: { color: "#1F1F1F", fontSize: 16, fontWeight: "700" },
   benefit: { flexDirection: "row", alignItems: "flex-start", gap: 9, marginTop: 12 },
   check: { color: "#1877F2", fontWeight: "800" },
-  benefitText: { color: "#334155", fontSize: 12, flex: 1 },
+  benefitText: { color: "#444746", fontSize: 14, flex: 1 },
   refresh: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   refreshText: { color: "#0B57D0", fontSize: 12, fontWeight: "700" },
-  message: { color: "#334155", fontSize: 12, lineHeight: 18, marginTop: 8 },
+  message: { color: "#444746", fontSize: 14, lineHeight: 18, marginTop: 8 },
 });
