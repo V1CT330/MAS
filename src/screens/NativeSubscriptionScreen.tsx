@@ -57,7 +57,7 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
 
   if (loading) return <View style={s.center}><ActivityIndicator color="#0B57D0" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content}>
-    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back-outline" size={20} color="#0B57D0" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Premium developer tools</Text>
     <Text style={s.copy}>Developer Pro is postponed while MAS completes launch readiness.</Text>
@@ -82,7 +82,7 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
         "Advanced analytics and growth insights",
         "Priority Spotlight consideration",
         "Eligible local Kwacha payment support",
-      ].map((item) => <View key={item} style={s.benefit}><Ionicons name="checkmark-circle" size={16} color="#188038" /><Text style={s.benefitText}>{item}</Text></View>)}
+      ].map((item) => <View key={item} style={s.benefit}><Ionicons name="checkmark-circle-outline" size={20} color="#188038" /><Text style={s.benefitText}>{item}</Text></View>)}
     </View>
 
     <View style={s.section}>
@@ -108,8 +108,8 @@ const s = StyleSheet.create({
   price: { color: "#1F1F1F", fontSize: 29, fontWeight: "700" },
   statusPill: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: 12 },
   active: { backgroundColor: "#D3E3FD" },
-  inactive: { backgroundColor: "#CBD5E1" },
-  statusText: { color: "#1F1F1F", fontSize: 12, fontWeight: "700" },
+  inactive: { backgroundColor: "#FEF7E0" },
+  statusText: { color: "#B06000", fontSize: 12, fontWeight: "700" },
   body: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 12 },
   button: { minHeight: 44, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#0B57D0", marginTop: 16, paddingHorizontal: 12 },
   buttonText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
