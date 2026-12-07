@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 32 },
   headingRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, justifyContent: "space-between", marginBottom: 18 },
   headingCopy: { flex: 1, minWidth: 0 },
-  heading: { color: "#1F1F1F", fontSize: 24, lineHeight: 30, fontWeight: "800", letterSpacing: -0.4 },
+  heading: { color: "#1F1F1F", fontSize: 28, lineHeight: 36, fontWeight: "800", letterSpacing: -0.4 },
   subtitle: { color: "#444746", fontSize: 12, lineHeight: 18, marginTop: 5 },
   unreadSummary: { color: "#0B57D0", fontSize: 11, fontWeight: "700", marginTop: 8 },
   markButton: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#0B57D0", paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, minHeight: 44, justifyContent: "center" },
