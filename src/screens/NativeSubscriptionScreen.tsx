@@ -60,10 +60,10 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
     <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back-outline" size={20} color="#0B57D0" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Premium developer tools</Text>
-    <Text style={s.copy}>Developer Pro is postponed while MAS completes launch readiness.</Text>
+    <Text style={s.copy}>Developer Pro is temporarily unavailable. Basic Developer Mode and per-listing publishing remain available.</Text>
 
     <View style={s.panel}>
-      <Text style={s.copy}>No Pro price or new checkout is currently offered.</Text>
+      <Text style={s.copy}>You can continue publishing without a Pro subscription.</Text>
       <View style={[s.statusPill, active ? s.active : s.inactive]}><Text style={s.statusText}>{active ? (trialing ? "Free trial" : cancelled ? "Cancelled · access remains active" : "Active") : "Free plan"}</Text></View>
       {periodEnd ? <Text style={s.copy}>{cancelled ? "Access ends" : trialing ? "Trial ends" : "Current period ends"} {periodEnd}</Text> : null}
       <Text style={s.body}>{active ? (trialing ? "Your Developer Pro trial is active. Pro access continues until the trial period ends." : "Your Pro entitlement is currently active.") : "New Developer Pro subscriptions are paused. Basic Developer Mode and per-listing publishing remain separate."}</Text>
@@ -88,7 +88,7 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
     <View style={s.section}>
       <Text style={s.heading}>Important</Text>
       <Text style={s.copy}>Developer Pro is not required to receive legitimate future earnings. Identity verification is free and cannot be purchased through a subscription.</Text>
-      <Text style={s.copy}>MAS does not currently offer a developer wallet or withdrawals. Those features remain unavailable until a verified payment ledger and payout system are implemented.</Text>
+      <Text style={s.copy}>A developer wallet and withdrawals are not available yet. We’ll share an update when you can receive and manage earnings here.</Text>
     </View>
     <TouchableOpacity onPress={() => void refresh()} style={s.refresh}><Text style={s.refreshText}>Refresh subscription status</Text></TouchableOpacity>
     {message ? <Text accessibilityRole="alert" style={s.message}>{message}</Text> : null}
