@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     question: "What premium developer tools are available?",
-    answer: "Developer Pro is postponed and is not currently available for purchase or trial. Developer accounts remain free. Each published app or website costs MK1,000 per month or MK12,000 per year, billed separately per listing. Drafts and rejected listings are not billed. Advanced analytics, beta testing and team collaboration are planned for a future release.",
+    answer: "Developer Pro is not available for purchase or trial yet. Developer accounts remain free. Each published app or website costs MK1,000 per month or MK12,000 per year, billed separately per listing. Drafts and rejected listings are not billed. Advanced analytics, beta testing and team collaboration are planned for a future release.",
   },
   {
     question: "Do I need KYC to publish?",
