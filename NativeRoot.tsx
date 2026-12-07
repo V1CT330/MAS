@@ -34,6 +34,8 @@ export default function NativeRoot() {
     };
     const refreshUser = async () => {
       try {
+        // Read the persisted native session first. getUser() requires a network
+        // round-trip and can falsely make a valid offline session look signed out.
         const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
         if (mounted) {
@@ -53,6 +55,8 @@ export default function NativeRoot() {
       setHasSession(Boolean(session));
       setAuthErrorMessage(null);
       if (event === "SIGNED_IN" && session) {
+        // Recheck even for the same user: a new invitation may have arrived
+        // since the previous session check.
         setTimeout(() => {
           if (mounted) void attemptInvitationAcceptance(session);
         }, 0);
