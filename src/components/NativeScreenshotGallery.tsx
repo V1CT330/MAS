@@ -40,9 +40,6 @@ export default function NativeScreenshotGallery({
               style={frameStyle}
             >
               <Image source={{ uri: item }} style={imageStyle} resizeMode="contain" />
-              <View pointerEvents="none" style={styles.expandHint}>
-                <Ionicons name="expand-outline" size={13} color="#FFFFFF" />
-              </View>
             </TouchableOpacity>
           )}
         />
@@ -56,18 +53,6 @@ export default function NativeScreenshotGallery({
         onRequestClose={() => setActiveIndex(null)}
       >
         <View style={styles.viewer}>
-          <View style={styles.viewerHeader}>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Close screenshot preview"
-              onPress={() => setActiveIndex(null)}
-              style={styles.closeButton}
-            >
-              <Ionicons name="close" size={26} color="#FFFFFF" />
-            </TouchableOpacity>
-            <Text numberOfLines={1} style={styles.viewerTitle}>{title}</Text>
-            <Text style={styles.counter}>{activeIndex === null ? "" : `${activeIndex + 1} / ${images.length}`}</Text>
-          </View>
           {activeIndex !== null ? (
             <FlatList
               data={images}
@@ -82,13 +67,12 @@ export default function NativeScreenshotGallery({
                 setActiveIndex(Math.max(0, Math.min(images.length - 1, next)));
               }}
               renderItem={({ item }) => (
-                <View style={{ width, height: height - 86, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 }}>
+                <View style={{ width, height, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 }}>
                   <Image source={{ uri: item }} style={{ width: "100%", height: "100%" }} resizeMode="contain" />
                 </View>
               )}
             />
           ) : null}
-          <Text style={styles.swipeHint}>Swipe to view more</Text>
         </View>
       </Modal>
     </>
@@ -99,11 +83,5 @@ const styles = StyleSheet.create({
   section: { marginTop: 20 },
   sectionTitle: { fontSize: 18, fontWeight: "800", color: "#111827", marginBottom: 10 },
   strip: { gap: 12, paddingVertical: 4, paddingRight: 8 },
-  expandHint: { position: "absolute", right: 9, bottom: 9, width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(15,23,42,0.68)" },
-  viewer: { flex: 1, backgroundColor: "#080B12", justifyContent: "space-between" },
-  viewerHeader: { minHeight: 58, paddingTop: 7, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10 },
-  closeButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  viewerTitle: { flex: 1, color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
-  counter: { color: "#CBD5E1", fontSize: 12, fontWeight: "700", minWidth: 42, textAlign: "right" },
-  swipeHint: { color: "#94A3B8", fontSize: 11, textAlign: "center", paddingBottom: 18 },
+  viewer: { flex: 1, backgroundColor: "#F8FAFF", justifyContent: "center" },
 });
