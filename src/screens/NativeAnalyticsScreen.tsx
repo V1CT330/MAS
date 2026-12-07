@@ -324,7 +324,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
     {!loading && !error && !pro ? <View style={styles.proSection}>
       <Text style={styles.proTag}>DEVELOPER PRO</Text>
       <Text style={styles.sectionTitle}>Advanced analytics is planned for a future premium release</Text>
-      <Text style={styles.subtitle}>Performance trends, audience breakdowns and product comparisons are postponed until MAS is ready to launch its premium tools. They are not required for basic publishing.</Text>
+      <Text style={styles.subtitle}>More detailed performance insights are coming soon. Your current publishing tools remain available.</Text>
       <Text style={styles.subtitle}>No new Developer Pro subscriptions or trials are currently available.</Text>
     </View> : null}
     {!loading && !error && pro ? <>
