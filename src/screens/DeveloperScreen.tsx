@@ -546,7 +546,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         <View style={styles.panelHeader}>
           <View><Text style={styles.kicker}>PREMIUM TOOLS</Text><Text style={styles.panelTitle}>Developer Pro</Text></View>
           <View style={[styles.reputationBadge, proActive ? styles.proActiveBadge : styles.proPostponedBadge]}>
-            <Text style={styles.reputationBadgeText}>{proActive ? "Legacy access" : "Postponed"}</Text>
+            <Text style={styles.reputationBadgeText}>{proActive ? "Active" : "Coming soon"}</Text>
           </View>
         </View>
         <Text style={styles.body}>{proActive
