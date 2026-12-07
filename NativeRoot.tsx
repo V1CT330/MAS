@@ -34,8 +34,6 @@ export default function NativeRoot() {
     };
     const refreshUser = async () => {
       try {
-        // Read the persisted native session first. getUser() requires a network
-        // round-trip and can falsely make a valid offline session look signed out.
         const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
         if (mounted) {
@@ -55,8 +53,6 @@ export default function NativeRoot() {
       setHasSession(Boolean(session));
       setAuthErrorMessage(null);
       if (event === "SIGNED_IN" && session) {
-        // Recheck even for the same user: a new invitation may have arrived
-        // since the previous session check.
         setTimeout(() => {
           if (mounted) void attemptInvitationAcceptance(session);
         }, 0);
@@ -128,7 +124,7 @@ export default function NativeRoot() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   developerSafeArea: { backgroundColor: "#FFFFFF" },
-  header: { minHeight: 56, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
+  header: { minHeight: 56, flexShrink: 0, zIndex: 20, elevation: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
   headerFrame: { width: "100%", maxWidth: 1024, minHeight: 44, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 12 },
   brandLogo: { width: 28, height: 28 },
   searchShell: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
@@ -138,8 +134,8 @@ const styles = StyleSheet.create({
   socialBack: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: "#1877F2", backgroundColor: "#FFFFFF" },
   socialBackText: { color: "#1765CC", fontSize: 12, fontWeight: "700" },
   tabsFrame: { width: "100%", maxWidth: 1024, alignSelf: "center", flexDirection: "row" },
-  body: { flex: 1, width: "100%" },
-  contentFrame: { flex: 1, width: "100%", maxWidth: 1024, alignSelf: "center" },
+  body: { flex: 1, minHeight: 0, width: "100%" },
+  contentFrame: { flex: 1, minHeight: 0, width: "100%", maxWidth: 1024, alignSelf: "center" },
   bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
   bottomTab: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
   bottomIconPill: { width: 64, height: 28, borderRadius: 999, alignItems: "center", justifyContent: "center" },
