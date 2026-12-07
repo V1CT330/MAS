@@ -69,7 +69,7 @@ export default function NativeTestingScreen({ onBack, onUpgrade, onSelectListing
       {loading ? <ActivityIndicator color="#0B57D0" style={{ marginTop: 24 }} /> : null}
       {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.retry}><Text style={styles.link}>Retry</Text></TouchableOpacity></View> : null}
       {!loading && !error && !hasPro ? <View style={styles.card}>
-        <Text style={styles.cardTitle}>Beta testing tools are postponed</Text>
+        <Text style={styles.cardTitle}>Beta testing tools are coming soon</Text>
         <Text style={styles.body}>Beta testing will be introduced after MAS completes launch readiness. It is not required for basic publishing.</Text>
         <TouchableOpacity style={styles.primary} onPress={onUpgrade}><Text style={styles.primaryText}>View premium tools status</Text></TouchableOpacity>
       </View> : null}
