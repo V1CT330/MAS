@@ -352,12 +352,12 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
               })}
             </ScrollView>
             <View style={styles.drawerFooter}>
+              <TouchableOpacity accessibilityRole="button" disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.drawerModeButton}>
+                <Text style={styles.drawerModeText}>{switchingMode ? "Switching…" : "Switch to User Mode"}</Text>
+              </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" onPress={() => openTool("/console/resources")} style={styles.drawerSupportButton}>
                 <Ionicons name="help-circle-outline" size={21} color="#555555" />
                 <Text style={styles.drawerSupportText}>Support</Text>
-              </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.drawerModeButton}>
-                <Text style={styles.drawerModeText}>{switchingMode ? "Switching…" : "Switch to User Mode"}</Text>
               </TouchableOpacity>
             </View>
           </View>
