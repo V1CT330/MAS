@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOp
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
 
-const BLUE = "#1877F2";
+const BLUE = "#0B57D0";
 const OPPORTUNITIES = [
   { title: "App Spotlight", detail: "A single product highlighted across the store surfaces." },
   { title: "Developer Spotlight", detail: "Your studio profile featured to the community." },
@@ -110,12 +110,12 @@ export default function NativeSpotlightScreen({ onBack }: { onBack: () => void }
 }
 
 const s = StyleSheet.create({
- screen:{flex:1,backgroundColor:"#F5F8FC"},content:{padding:16,paddingBottom:36,gap:13},
- back:{minHeight:44,flexDirection:"row",alignItems:"center",gap:7},backText:{color:BLUE,fontSize:13,fontWeight:"700"},
- eyebrow:{color:"#64748B",fontSize:10,fontWeight:"800",letterSpacing:1.1},title:{fontSize:27,fontWeight:"800",color:"#172B4D"},copy:{fontSize:13,lineHeight:20,color:"#526174",marginTop:5},
- panel:{backgroundColor:"#FFF",borderWidth:1,borderColor:"#E1E8F0",borderRadius:16,padding:15,gap:10},panelTitle:{fontSize:16,fontWeight:"800",color:"#172B4D"},
- row:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},badge:{overflow:"hidden",borderRadius:20,backgroundColor:"#EEF2F7",paddingHorizontal:10,paddingVertical:6,color:"#475569",fontSize:11,fontWeight:"700",textTransform:"capitalize"},good:{backgroundColor:"#E8F7EF",color:"#167347"},neutral:{backgroundColor:"#F1F5F9"},
- option:{flexDirection:"row",alignItems:"center",gap:10,paddingVertical:11,paddingHorizontal:10,borderWidth:1,borderColor:"#E2E8F0",borderRadius:12},optionActive:{borderColor:BLUE,backgroundColor:"#EFF6FF"},flex:{flex:1,minWidth:0},optionTitle:{fontSize:13,fontWeight:"700",color:"#263448"},small:{fontSize:11,lineHeight:16,color:"#64748B",marginTop:3},
- label:{fontSize:12,fontWeight:"700",color:"#344054",marginTop:5},chips:{gap:7,paddingVertical:3},chip:{borderWidth:1,borderColor:"#D8E1ED",borderRadius:20,paddingHorizontal:12,paddingVertical:8},chipActive:{backgroundColor:BLUE,borderColor:BLUE},chipText:{fontSize:11,color:"#526174",fontWeight:"600"},chipTextActive:{color:"#FFF"},
- textarea:{minHeight:120,textAlignVertical:"top",borderWidth:1,borderColor:"#D8E1ED",borderRadius:10,padding:12,color:"#172B4D",fontSize:13,backgroundColor:"#FFF"},primary:{minHeight:46,backgroundColor:BLUE,borderRadius:24,alignItems:"center",justifyContent:"center",marginTop:7},primaryText:{color:"#FFF",fontSize:13,fontWeight:"800"},disabled:{opacity:.6},application:{flexDirection:"row",alignItems:"center",gap:8,paddingVertical:10,borderTopWidth:1,borderTopColor:"#EEF2F6"},message:{color:"#334155",fontSize:12,lineHeight:18,backgroundColor:"#EAF2FF",padding:12,borderRadius:10}
+ screen: {flex:1,backgroundColor:"#F5F8FC"},content:{padding:16,paddingBottom:36,gap:13},
+ back: {minHeight:44,flexDirection:"row",alignItems:"center",gap:7},backText:{color:BLUE,fontSize:13,fontWeight:"700"},
+ eyebrow: {color:"#444746",fontSize:10,fontWeight:"800",letterSpacing:1.1},title:{fontSize:27,fontWeight:"800",color:"#1F1F1F"},copy:{fontSize:13,lineHeight:20,color:"#444746",marginTop:5},
+ panel: {backgroundColor: "#F8F9FA",borderWidth:1,borderColor: "#DADCE0",borderRadius: 16,padding:15,gap:10},panelTitle:{fontSize:16,fontWeight:"800",color:"#1F1F1F"},
+ row: {flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},badge:{overflow:"hidden",borderRadius:20,backgroundColor:"#EEF2F7",paddingHorizontal:10,paddingVertical:6,color:"#444746",fontSize:11,fontWeight:"700",textTransform:"capitalize"},good:{backgroundColor:"#E8F7EF",color:"#167347"},neutral:{backgroundColor:"#F1F5F9"},
+ option: {flexDirection:"row",alignItems:"center",gap:10,paddingVertical:11,paddingHorizontal:10,borderWidth:1,borderColor:"#DADCE0",borderRadius:12},optionActive:{borderColor:BLUE,backgroundColor:"#D3E3FD"},flex:{flex:1,minWidth:0},optionTitle:{fontSize:13,fontWeight:"700",color:"#1F1F1F"},small:{fontSize:11,lineHeight:16,color:"#444746",marginTop:3},
+ label: {fontSize:12,fontWeight:"700",color:"#1F1F1F",marginTop:5},chips:{gap:7,paddingVertical:3},chip:{borderWidth:1,borderColor:"#DADCE0",borderRadius:20,paddingHorizontal:12,paddingVertical:8},chipActive:{backgroundColor:BLUE,borderColor:BLUE},chipText:{fontSize:11,color:"#444746",fontWeight:"600"},chipTextActive:{color:"#FFF"},
+ textarea: {minHeight:120,textAlignVertical:"top",borderWidth:1,borderColor:"#DADCE0",borderRadius:10,padding:12,color:"#1F1F1F",fontSize:13,backgroundColor:"#FFF"},primary:{minHeight:46,backgroundColor:BLUE,borderRadius:24,alignItems:"center",justifyContent:"center",marginTop:7},primaryText:{color:"#FFF",fontSize:13,fontWeight:"800"},disabled:{opacity:.6},application:{flexDirection:"row",alignItems:"center",gap:8,paddingVertical:10,borderTopWidth:1,borderTopColor:"#EEF2F6"},message:{color:"#334155",fontSize:12,lineHeight:18,backgroundColor:"#D3E3FD",padding:12,borderRadius:10}
 });

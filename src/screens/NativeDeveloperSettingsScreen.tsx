@@ -276,9 +276,9 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
     </View>
   );
 
-  if (loading) return <View style={s.center}><ActivityIndicator color="#1A73E8" /></View>;
+  if (loading) return <View style={s.center}><ActivityIndicator color="#0B57D0" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Account settings</Text>
     <Text style={s.copy}>Manage the public identity and contact links attached to your developer account. Security-sensitive actions stay in MAS secure account pages.</Text>
@@ -356,31 +356,31 @@ const s = StyleSheet.create({
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
-  backText: { color: "#1A73E8", fontSize: 13, fontWeight: "600" },
-  eyebrow: { color: "#1A73E8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  title: { color: "#111827", fontSize: 25, fontWeight: "700", marginTop: 4 },
-  copy: { color: "#475569", fontSize: 12, lineHeight: 18, marginTop: 6 },
-  panel: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 14, marginTop: 14 },
-  actionSection: { paddingVertical: 14, marginTop: 10, borderTopWidth: 1, borderTopColor: "#E2E8F0" },
-  heading: { color: "#111827", fontSize: 15, fontWeight: "700", marginBottom: 8 },
+  backText: { color: "#0B57D0", fontSize: 13, fontWeight: "600" },
+  eyebrow: { color: "#0B57D0", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  title: { color: "#1F1F1F", fontSize: 25, fontWeight: "700", marginTop: 4 },
+  copy: { color: "#444746", fontSize: 12, lineHeight: 18, marginTop: 6 },
+  panel: { backgroundColor: "#F8F9FA", borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16, paddingHorizontal: 14, paddingVertical: 14, marginTop: 14 },
+  actionSection: { paddingVertical: 14, marginTop: 10, borderTopWidth: 1, borderTopColor: "#DADCE0" },
+  heading: { color: "#1F1F1F", fontSize: 15, fontWeight: "700", marginBottom: 8 },
   field: { marginTop: 9 },
-  label: { color: "#475569", fontSize: 11, fontWeight: "600" },
-  input: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 8, paddingHorizontal: 11, marginTop: 6, color: "#111827", backgroundColor: "#FFF" },
+  label: { color: "#444746", fontSize: 11, fontWeight: "600" },
+  input: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 8, paddingHorizontal: 11, marginTop: 6, color: "#1F1F1F", backgroundColor: "#FFF" },
   bio: { minHeight: 96, paddingTop: 10 },
-  helper: { color: "#475569", fontSize: 11, marginTop: 5 },
-  button: { alignSelf: "flex-start", marginTop: 12, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  helper: { color: "#444746", fontSize: 11, marginTop: 5 },
+  button: { alignSelf: "flex-start", marginTop: 12, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   buttonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
-  secondary: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#1877F2" },
-  secondaryText: { color: "#1A73E8" },
+  secondary: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#0B57D0" , borderRadius: 999},
+  secondaryText: { color: "#0B57D0" },
   message: { color: "#334155", fontSize: 12, lineHeight: 18, marginTop: 12 },
-  coverFrame: { width: "100%", height: 136, overflow: "hidden", borderRadius: 8, backgroundColor: "#CBD5E1", marginTop: 12 },
+  coverFrame: { width: "100%", height: 136, overflow: "hidden", borderRadius: 8, backgroundColor: "#DADCE0", marginTop: 12 },
   coverImage: { width: "100%", height: "100%", resizeMode: "cover" },
   coverPlaceholder: { flex: 1, alignItems: "center", justifyContent: "center" },
-  placeholderText: { color: "#475569", fontSize: 12 },
+  placeholderText: { color: "#444746", fontSize: 12 },
   avatarRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16 },
-  avatarImage: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#CBD5E1" },
-  avatarPlaceholder: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#CBD5E1" },
+  avatarImage: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#DADCE0" },
+  avatarPlaceholder: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#DADCE0" },
   avatarInfo: { flex: 1, minWidth: 0 },
-  avatarName: { color: "#111827", fontSize: 13, fontWeight: "700" },
+  avatarName: { color: "#1F1F1F", fontSize: 13, fontWeight: "700" },
   refresh: { minHeight: 44, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
 });

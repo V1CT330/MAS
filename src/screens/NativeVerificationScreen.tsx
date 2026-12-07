@@ -160,9 +160,9 @@ export default function NativeVerificationScreen({ onBack }: Props) {
 
   const statusLabel = status === "approved" ? "Verified" : status === "pending" ? "Pending review" : status === "rejected" ? "Needs attention" : "Not started";
 
-  if (loading) return <View style={s.center}><ActivityIndicator color="#1A73E8" /></View>;
+  if (loading) return <View style={s.center}><ActivityIndicator color="#0B57D0" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Verification</Text>
     <Text style={s.copy}>Verify your identity to build trust with users and meet MAS publishing requirements.</Text>
@@ -218,35 +218,35 @@ const s = StyleSheet.create({
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
-  backText: { color: "#1A73E8", fontSize: 13, fontWeight: "600" },
-  eyebrow: { color: "#1A73E8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  title: { color: "#111827", fontSize: 25, fontWeight: "700", marginTop: 4 },
-  copy: { color: "#475569", fontSize: 12, lineHeight: 18, marginTop: 6 },
-  statusRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, paddingVertical: 14, marginTop: 8, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
+  backText: { color: "#0B57D0", fontSize: 13, fontWeight: "600" },
+  eyebrow: { color: "#0B57D0", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  title: { color: "#1F1F1F", fontSize: 25, fontWeight: "700", marginTop: 4 },
+  copy: { color: "#444746", fontSize: 12, lineHeight: 18, marginTop: 6 },
+  statusRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, paddingVertical: 14, marginTop: 8, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   statusCopy: { flex: 1, minWidth: 0 },
-  statusBadge: { flexShrink: 0, borderRadius: 6, paddingHorizontal: 9, paddingVertical: 6, marginTop: 1 },
+  statusBadge: { flexShrink: 0, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 6, marginTop: 1 },
   statusBadgeText: { fontSize: 11, fontWeight: "700" },
-  statusBadgeApproved: { backgroundColor: "#E8F5EF" },
+  statusBadgeApproved: { backgroundColor: "#E8F5EF" , borderRadius: 999},
   statusBadgeApprovedText: { color: "#217653" },
-  statusBadgePending: { backgroundColor: "#FFF4DF" },
+  statusBadgePending: { backgroundColor: "#FFF4DF" , borderRadius: 999},
   statusBadgePendingText: { color: "#8A641E" },
-  statusBadgeRejected: { backgroundColor: "#FCEDEA" },
+  statusBadgeRejected: { backgroundColor: "#FCEDEA" , borderRadius: 999},
   statusBadgeRejectedText: { color: "#A33E36" },
-  statusBadgeNeutral: { backgroundColor: "#CBD5E1" },
-  statusBadgeNeutralText: { color: "#475569" },
-  panel: { backgroundColor: "#FFF", borderRadius: 12, padding: 14, marginTop: 14, borderWidth: 1, borderColor: "#E2E8F0" },
-  label: { color: "#475569", fontSize: 11, fontWeight: "600" },
-  heading: { color: "#111827", fontSize: 15, fontWeight: "700" },
+  statusBadgeNeutral: { backgroundColor: "#DADCE0" , borderRadius: 999},
+  statusBadgeNeutralText: { color: "#444746" },
+  panel: { backgroundColor: "#F8F9FA", borderRadius: 16, padding: 14, marginTop: 14, borderWidth: 1, borderColor: "#DADCE0" },
+  label: { color: "#444746", fontSize: 11, fontWeight: "600" },
+  heading: { color: "#1F1F1F", fontSize: 15, fontWeight: "700" },
   whySection: { marginTop: 20, paddingTop: 2, gap: 7 },
-  whyItem: { color: "#475569", fontSize: 12, lineHeight: 18 },
-  input: { minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 9, paddingHorizontal: 11, marginTop: 10, color: "#111827", backgroundColor: "#FFF" },
-  file: { minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 9, paddingHorizontal: 11, justifyContent: "center", marginTop: 10 },
-  fileText: { color: "#475569", fontSize: 12 },
-  button: { backgroundColor: "#1A73E8", minHeight: 44, borderRadius: 9, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 12 },
+  whyItem: { color: "#444746", fontSize: 12, lineHeight: 18 },
+  input: { minHeight: 44, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 9, paddingHorizontal: 11, marginTop: 10, color: "#1F1F1F", backgroundColor: "#FFF" },
+  file: { minHeight: 44, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 9, paddingHorizontal: 11, justifyContent: "center", marginTop: 10 },
+  fileText: { color: "#444746", fontSize: 12 },
+  button: { backgroundColor: "#0B57D0", minHeight: 44, borderRadius: 999, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 12 },
   buttonText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
   disabled: { opacity: 0.55 },
   refresh: { minHeight: 44, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
-  refreshText: { color: "#1A73E8", fontSize: 12, fontWeight: "700" },
+  refreshText: { color: "#0B57D0", fontSize: 12, fontWeight: "700" },
   message: { color: "#334155", fontSize: 12, lineHeight: 18, marginTop: 8 },
-  note: { color: "#475569", fontSize: 11, lineHeight: 17, marginTop: 8 },
+  note: { color: "#444746", fontSize: 11, lineHeight: 17, marginTop: 8 },
 });

@@ -307,7 +307,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
   };
 
   return <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
-    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.backText}>Developer dashboard</Text></TouchableOpacity>
     <View style={styles.headerRow}>
       <View style={styles.headerCopy}>
         <Text style={styles.kicker}>DEVELOPER MODE</Text>
@@ -315,10 +315,10 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
         <Text style={styles.subtitle}>Product performance from your MAS developer account.</Text>
       </View>
       {!loading && !error && pro ? <TouchableOpacity onPress={() => void exportCsv()} disabled={exporting || productRows.length === 0} style={[styles.exportButton, (exporting || productRows.length === 0) && styles.disabled]}>
-        <Ionicons name="download-outline" size={16} color="#1A73E8" /><Text style={styles.exportText}>{exporting ? "Preparing…" : "Export CSV"}</Text>
+        <Ionicons name="download-outline" size={16} color="#0B57D0" /><Text style={styles.exportText}>{exporting ? "Preparing…" : "Export CSV"}</Text>
       </TouchableOpacity> : null}
     </View>
-    {loading ? <ActivityIndicator color="#1A73E8" style={{ marginTop: 28 }} /> : null}
+    {loading ? <ActivityIndicator color="#0B57D0" style={{ marginTop: 28 }} /> : null}
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
     {exportError ? <Text accessibilityRole="alert" style={styles.inlineError}>{exportError}</Text> : null}
     {!loading && !error && !pro ? <View style={styles.proSection}>
@@ -414,7 +414,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
         <Text style={styles.footnote}>Only recorded events are included. Unique users, retention, revenue, search attribution and crash rates are not estimated.</Text>
       </View>
     </> : null}
-    <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Ionicons name="refresh-outline" size={16} color="#1A73E8" /><Text style={styles.refreshText}>Refresh analytics</Text></TouchableOpacity>
+    <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Ionicons name="refresh-outline" size={16} color="#0B57D0" /><Text style={styles.refreshText}>Refresh analytics</Text></TouchableOpacity>
   </ScrollView>;
 }
 
@@ -422,72 +422,72 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#F8F9FA" },
   content: { padding: 16, paddingBottom: 36 },
   back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingRight: 12 },
-  backText: { color: "#1A73E8", fontSize: 13, fontWeight: "600" },
+  backText: { color: "#0B57D0", fontSize: 13, fontWeight: "600" },
   headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginTop: 12 },
   headerCopy: { flex: 1, minWidth: 0 },
-  exportButton: { flexDirection: "row", gap: 6, minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: "#E2E8F0", alignItems: "center", justifyContent: "center", marginTop: 2 },
-  exportText: { color: "#1A73E8", fontSize: 11, fontWeight: "700" },
-  kicker: { color: "#1A73E8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  heading: { color: "#202124", fontSize: 25, fontWeight: "700", marginTop: 4 },
-  subtitle: { color: "#475569", fontSize: 12, lineHeight: 18, marginTop: 5 },
+  exportButton: { flexDirection: "row", gap: 6, minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: "#DADCE0", alignItems: "center", justifyContent: "center", marginTop: 2 },
+  exportText: { color: "#0B57D0", fontSize: 11, fontWeight: "700" },
+  kicker: { color: "#0B57D0", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  heading: { color: "#1F1F1F", fontSize: 25, fontWeight: "700", marginTop: 4 },
+  subtitle: { color: "#444746", fontSize: 12, lineHeight: 18, marginTop: 5 },
   error: { color: "#B3261E", backgroundColor: "#FCE8E6", padding: 12, marginTop: 14, fontSize: 12 },
   inlineError: { color: "#B3261E", fontSize: 11, marginTop: 8 },
-  section: { marginTop: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
-  proSection: { marginTop: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
-  proTag: { color: "#1A73E8", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  sectionTitle: { color: "#202124", fontSize: 16, fontWeight: "700" },
-  sectionLabel: { color: "#475569", fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 8 },
+  section: { marginTop: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  proSection: { marginTop: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  proTag: { color: "#0B57D0", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  sectionTitle: { color: "#1F1F1F", fontSize: 16, fontWeight: "700" },
+  sectionLabel: { color: "#444746", fontSize: 10, fontWeight: "800", letterSpacing: 0.8, marginBottom: 8 },
   ranges: { flexDirection: "row", gap: 8, paddingRight: 8 },
-  range: { minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 13, backgroundColor: "#FFF", borderWidth: 1, borderColor: "#E2E8F0" },
-  rangeActive: { backgroundColor: "#E8F0FE", borderColor: "#AECBFA" },
-  rangeText: { color: "#475569", fontSize: 11, fontWeight: "600" },
+  range: { minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 13, backgroundColor: "#FFF", borderWidth: 1, borderColor: "#DADCE0" },
+  rangeActive: { backgroundColor: "#D3E3FD", borderColor: "#AECBFA" },
+  rangeText: { color: "#444746", fontSize: 11, fontWeight: "600" },
   rangeTextActive: { color: "#174EA6" },
   dateRow: { flexDirection: "row", alignItems: "flex-end", gap: 8, marginTop: 12 },
   dateField: { flex: 1, minWidth: 0 },
-  inputLabel: { color: "#475569", fontSize: 10, marginBottom: 5 },
-  dateInput: { height: 40, borderWidth: 1, borderColor: "#E2E8F0", backgroundColor: "#FFF", paddingHorizontal: 8, color: "#202124", fontSize: 11 },
-  applyButton: { minHeight: 44, paddingHorizontal: 12, alignItems: "center", justifyContent: "center", backgroundColor: "#1A73E8" },
+  inputLabel: { color: "#444746", fontSize: 10, marginBottom: 5 },
+  dateInput: { height: 40, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFF", paddingHorizontal: 8, color: "#1F1F1F", fontSize: 11 },
+  applyButton: { minHeight: 44, paddingHorizontal: 12, alignItems: "center", justifyContent: "center", backgroundColor: "#0B57D0" , borderRadius: 999},
   applyText: { color: "#FFF", fontSize: 11, fontWeight: "700" },
   disabled: { opacity: 0.45 },
-  periodText: { color: "#475569", fontSize: 10, marginTop: 10 },
-  searchInput: { height: 42, borderWidth: 1, borderColor: "#E2E8F0", backgroundColor: "#FFF", paddingHorizontal: 12, color: "#202124", fontSize: 12 },
+  periodText: { color: "#444746", fontSize: 10, marginTop: 10 },
+  searchInput: { height: 42, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFF", paddingHorizontal: 12, color: "#1F1F1F", fontSize: 12 },
   productFilters: { flexDirection: "row", gap: 7, paddingTop: 10, paddingRight: 8 },
-  productFilter: { maxWidth: 180, minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 11, borderWidth: 1, borderColor: "#E2E8F0", backgroundColor: "#FFF" },
-  productFilterActive: { backgroundColor: "#E8F0FE", borderColor: "#AECBFA" },
-  productFilterText: { color: "#475569", fontSize: 11, fontWeight: "600" },
+  productFilter: { maxWidth: 180, minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 11, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFF" },
+  productFilterActive: { backgroundColor: "#D3E3FD", borderColor: "#AECBFA" },
+  productFilterText: { color: "#444746", fontSize: 11, fontWeight: "600" },
   productFilterTextActive: { color: "#174EA6" },
-  metrics: { flexDirection: "row", flexWrap: "wrap", marginTop: 14, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
-  metric: { width: "50%", paddingVertical: 12, paddingRight: 10, borderTopWidth: 1, borderTopColor: "#E2E8F0" },
-  metricValue: { color: "#202124", fontSize: 21, fontWeight: "700" },
-  metricLabel: { color: "#475569", fontSize: 10, marginTop: 5 },
+  metrics: { flexDirection: "row", flexWrap: "wrap", marginTop: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  metric: { width: "50%", paddingVertical: 12, paddingRight: 10, borderTopWidth: 1, borderTopColor: "#DADCE0" , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
+  metricValue: { color: "#1F1F1F", fontSize: 21, fontWeight: "700" },
+  metricLabel: { color: "#444746", fontSize: 10, marginTop: 5 },
   chartRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 11 },
-  dateLabel: { width: 54, color: "#475569", fontSize: 9 },
+  dateLabel: { width: 54, color: "#444746", fontSize: 9 },
   bars: { flex: 1, gap: 4 },
-  barTrack: { height: 7, backgroundColor: "#CBD5E1", overflow: "hidden" },
+  barTrack: { height: 7, backgroundColor: "#DADCE0", overflow: "hidden" },
   bar: { height: 7 },
-  viewsBar: { backgroundColor: "#1A73E8" },
-  installBar: { backgroundColor: "#4285E8" },
-  values: { width: 58, color: "#475569", fontSize: 9, textAlign: "right" },
+  viewsBar: { backgroundColor: "#0B57D0" },
+  installBar: { backgroundColor: "#0B57D0" },
+  values: { width: 58, color: "#444746", fontSize: 9, textAlign: "right" },
   legend: { flexDirection: "row", gap: 16, marginTop: 14 },
-  legendViews: { color: "#1A73E8", fontSize: 10 },
-  legendInstalls: { color: "#4285E8", fontSize: 10 },
+  legendViews: { color: "#0B57D0", fontSize: 10 },
+  legendInstalls: { color: "#0B57D0", fontSize: 10 },
   audienceRow: { flexDirection: "row", gap: 16, marginTop: 14 },
   audienceColumn: { flex: 1, minWidth: 0 },
-  breakdownRow: { flexDirection: "row", justifyContent: "space-between", gap: 8, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
-  breakdownName: { flex: 1, color: "#475569", fontSize: 11 },
-  breakdownValue: { color: "#202124", fontSize: 11, fontWeight: "700" },
-  productRow: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
+  breakdownRow: { flexDirection: "row", justifyContent: "space-between", gap: 8, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  breakdownName: { flex: 1, color: "#444746", fontSize: 11 },
+  breakdownValue: { color: "#1F1F1F", fontSize: 11, fontWeight: "700" },
+  productRow: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   productHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   productCopy: { flex: 1, minWidth: 0 },
-  productName: { color: "#202124", fontSize: 13, fontWeight: "700" },
-  productMeta: { color: "#475569", fontSize: 10, marginTop: 3, textTransform: "capitalize" },
+  productName: { color: "#1F1F1F", fontSize: 13, fontWeight: "700" },
+  productMeta: { color: "#444746", fontSize: 10, marginTop: 3, textTransform: "capitalize" },
   productMetrics: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 10 },
   productStat: { flexGrow: 1, flexBasis: "28%", minWidth: 70, alignItems: "flex-start" },
-  productValue: { color: "#202124", fontSize: 12, fontWeight: "700" },
-  empty: { color: "#475569", fontSize: 11, paddingVertical: 12 },
-  footnote: { color: "#475569", fontSize: 10, lineHeight: 16, marginTop: 9 },
-  primary: { minHeight: 44, backgroundColor: "#1A73E8", alignItems: "center", justifyContent: "center", marginTop: 16, paddingHorizontal: 16 },
+  productValue: { color: "#1F1F1F", fontSize: 12, fontWeight: "700" },
+  empty: { color: "#444746", fontSize: 11, paddingVertical: 12 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
+  footnote: { color: "#444746", fontSize: 10, lineHeight: 16, marginTop: 9 },
+  primary: { minHeight: 44, backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", marginTop: 16, paddingHorizontal: 16 , borderRadius: 999},
   primaryText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
   refresh: { minHeight: 44, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 6 },
-  refreshText: { color: "#1A73E8", fontSize: 12, fontWeight: "700" },
+  refreshText: { color: "#0B57D0", fontSize: 12, fontWeight: "700" },
 });

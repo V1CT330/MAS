@@ -320,12 +320,12 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         <View style={styles.shellHeaderCopy}>
           <Text numberOfLines={1} style={styles.shellTitle}>{developerName}</Text>
           <View style={styles.identityRow}>
-            <Ionicons name={kyc === "approved" ? "checkmark-circle" : "shield-checkmark-outline"} size={17} color={kyc === "approved" ? "#0284C7" : "#64748B"} />
+            <Ionicons name={kyc === "approved" ? "checkmark-circle" : "shield-checkmark-outline"} size={17} color={kyc === "approved" ? "#0284C7" : "#444746"} />
             <Text style={styles.identityHeaderText}>{kyc === "approved" ? "Verified developer" : `Verification ${kyc}`}</Text>
           </View>
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={unreadCount ? "Developer notifications, " + unreadCount + " unread" : "Developer notifications"} onPress={() => setActiveWorkflow("notifications")} style={styles.headerIconButton}>
-          <Ionicons name="notifications-outline" size={25} color="#172B4D" />
+          <Ionicons name="notifications-outline" size={25} color="#1F1F1F" />
           {unreadCount > 0 ? <View style={styles.notificationDot} /> : null}
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Developer profile and settings" onPress={() => setActiveWorkflow("settings")} style={styles.headerAvatar}>
@@ -346,7 +346,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
               {LINKS.map((item) => {
                 const active = item.workflow === activeWorkflow;
                 return <TouchableOpacity key={item.path} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => openTool(item.path)} style={[styles.drawerItem, active && styles.drawerItemActive]}>
-                  <View style={styles.drawerItemIcon}><Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>["name"]} size={23} color={active ? "#2563EB" : "#666666"} /></View>
+                  <View style={styles.drawerItemIcon}><Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>["name"]} size={23} color={active ? "#0B57D0" : "#666666"} /></View>
                   <Text style={[styles.drawerItemTitle, active && styles.drawerItemTitleActive]}>{item.title}</Text>
                 </TouchableOpacity>;
               })}
@@ -376,7 +376,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   if (userId && authorizedUserId === userId && activeWorkflow === "verification") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeVerificationScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "subscription") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSubscriptionScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "settings") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperSettingsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (userId && authorizedUserId === userId && activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("dashboard")} style={styles.workflowBack}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.workflowBackText}>Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("dashboard")} style={styles.workflowBack}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.workflowBackText}>Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "resources") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeResourcesScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "team") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTeamScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onUpgrade={() => setActiveWorkflow("subscription")} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "wallet") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeWalletScreen onBack={() => setActiveWorkflow("dashboard")} onOpenSubscription={() => setActiveWorkflow("subscription")} /></View></View>;
@@ -418,7 +418,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("analytics")} style={styles.heroSecondaryButton}>
               <Text style={styles.heroSecondaryText}>View analytics</Text>
-              <Ionicons name="arrow-forward" size={16} color="#172B4D" />
+              <Ionicons name="arrow-forward" size={16} color="#1F1F1F" />
             </TouchableOpacity>
           </View>
         </View>
@@ -443,7 +443,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             <Text style={styles.body}>Views and installs recorded across your products.</Text>
           </View>
           <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("analytics")} style={styles.textAction}>
-            <View style={styles.textActionContent}><Text style={styles.textActionLabel}>Full report</Text><Ionicons name="arrow-forward" size={14} color="#1A73E8" /></View>
+            <View style={styles.textActionContent}><Text style={styles.textActionLabel}>Full report</Text><Ionicons name="arrow-forward" size={14} color="#0B57D0" /></View>
           </TouchableOpacity>
         </View>
         <View style={styles.performanceGrid}>
@@ -482,9 +482,9 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       <View style={styles.panel}>
         <Text style={styles.kicker}>PUBLISHING HEALTH</Text>
         <Text style={styles.panelTitle}>Your catalogue</Text>
-        {loading ? <ActivityIndicator color="#1A73E8" style={styles.inlineLoader} /> : products.length === 0 ? (
+        {loading ? <ActivityIndicator color="#0B57D0" style={styles.inlineLoader} /> : products.length === 0 ? (
           <View style={styles.emptyState}>
-            <Ionicons name="rocket-outline" size={21} color="#64748B" />
+            <Ionicons name="rocket-outline" size={21} color="#444746" />
             <Text style={styles.emptyTitle}>Start publishing</Text>
             <Text style={styles.body}>Create your first product listing to begin building your store presence.</Text>
             <Button title="Create listing" onPress={() => setActiveWorkflow("publishing")} />
@@ -498,7 +498,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           <Text style={styles.metricNote}>{liveReadyCount} of {publishedCount} live listings meet every readiness check.</Text>
           {[
             { label: "Published", value: publishedCount, color: "#16A36A" },
-            { label: "In review", value: pendingCount, color: "#4285E8" },
+            { label: "In review", value: pendingCount, color: "#0B57D0" },
             { label: "Drafts", value: draftCount, color: "#94A3B8" },
             { label: "Rejected", value: rejectedCount, color: "#D65A54" },
           ].map((item) => <View key={item.label} style={styles.healthRow}>
@@ -506,7 +506,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             <Text style={styles.healthCount}>{item.value}</Text>
           </View>)}
           <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("quality")} style={styles.healthAction}>
-            <Text style={styles.textActionLabel}>Review listing quality</Text><Ionicons name="arrow-forward" size={15} color="#1A73E8" />
+            <Text style={styles.textActionLabel}>Review listing quality</Text><Ionicons name="arrow-forward" size={15} color="#0B57D0" />
           </TouchableOpacity>
         </>}
       </View>
@@ -518,7 +518,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             <Text style={styles.textActionLabel}>Show all</Text>
           </TouchableOpacity>
         </View>
-        {loading ? <ActivityIndicator color="#1A73E8" style={styles.inlineLoader} /> : recentProducts.length ? recentProducts.map((product) => (
+        {loading ? <ActivityIndicator color="#0B57D0" style={styles.inlineLoader} /> : recentProducts.length ? recentProducts.map((product) => (
           <TouchableOpacity key={product.id} accessibilityRole="button" onPress={() => setSelectedProduct(product)} style={styles.product}>
             <View style={styles.productIcon}>{productIconUrls[product.id] ? <Image source={{ uri: productIconUrls[product.id] }} style={styles.recentProductImage} /> : <Text style={styles.productIconText}>{product.name.slice(0, 1).toUpperCase()}</Text>}</View>
             <View style={styles.productInfo}>
@@ -526,7 +526,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
               <Text numberOfLines={1} style={styles.metricNote}>{Number(product.downloads ?? 0).toLocaleString()} {product.kind === "website" ? "visits" : "installs"} · {Number(product.rating_count ?? 0)} ratings</Text>
             </View>
             <Text style={[styles.status, product.status === "published" ? styles.statusLive : product.status === "rejected" ? styles.statusRejected : product.status === "pending" ? styles.statusPending : styles.statusNeutral]}>{displayStatus(product.status)}</Text>
-            <Ionicons name="chevron-forward" size={17} color="#64748B" />
+            <Ionicons name="chevron-forward" size={17} color="#444746" />
           </TouchableOpacity>
         )) : <Text style={styles.body}>No products yet. Publish your first product to start building your catalogue.</Text>}
       </View>
@@ -565,15 +565,15 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         {actionItems.length ? actionItems.slice(0, 5).map((item) => <TouchableOpacity key={item.key} accessibilityRole="button" onPress={item.action} style={styles.actionRow}>
           <View style={[styles.actionMark, item.tone === "warning" ? styles.actionMarkWarning : styles.actionMarkInfo]} />
           <View style={styles.actionCopy}><Text style={styles.actionTitle}>{item.title}</Text><Text style={styles.body}>{item.description}</Text></View>
-          <Ionicons name="chevron-forward" size={18} color="#64748B" />
+          <Ionicons name="chevron-forward" size={18} color="#444746" />
         </TouchableOpacity>) : <View style={styles.allCaughtUp}>
-          <View style={styles.allCaughtUpRow}><Ionicons name="checkmark-circle" size={17} color="#1765CC" /><Text style={styles.allCaughtUpTitle}>You are all caught up</Text></View>
+          <View style={styles.allCaughtUpRow}><Ionicons name="checkmark-circle" size={17} color="#0B57D0" /><Text style={styles.allCaughtUpTitle}>You are all caught up</Text></View>
           <Text style={styles.body}>Nothing is blocked. Keep your listings complete and up to date.</Text>
         </View>}
         {kyc !== "approved" ? <TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("verification")} style={styles.actionRow}>
           <View style={[styles.actionMark, styles.actionMarkInfo]} />
           <View style={styles.actionCopy}><Text style={styles.actionTitle}>Developer verification</Text><Text style={styles.body}>Current status: {kyc}. Open verification to review the next step.</Text></View>
-          <Ionicons name="chevron-forward" size={18} color="#64748B" />
+          <Ionicons name="chevron-forward" size={18} color="#444746" />
         </TouchableOpacity> : null}
       </View>
 
@@ -595,10 +595,10 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
             <Text style={[styles.filterText, statusFilter === status && styles.filterTextActive]}>{status === "all" ? "All" : displayStatus(status)}</Text>
           </TouchableOpacity>)}
         </ScrollView>
-        {loading ? <ActivityIndicator color="#1A73E8" style={styles.inlineLoader} /> : filteredProducts.length ? filteredProducts.map((product) => <TouchableOpacity key={product.id} accessibilityRole="button" onPress={() => setSelectedProduct(product)} style={styles.filteredProduct}>
+        {loading ? <ActivityIndicator color="#0B57D0" style={styles.inlineLoader} /> : filteredProducts.length ? filteredProducts.map((product) => <TouchableOpacity key={product.id} accessibilityRole="button" onPress={() => setSelectedProduct(product)} style={styles.filteredProduct}>
           <View style={styles.productInfo}><Text numberOfLines={1} style={styles.productName}>{product.name}</Text><Text style={styles.body}>{product.kind} · {Number(product.downloads ?? 0).toLocaleString()} installs</Text></View>
           <Text style={[styles.status, product.status === "published" ? styles.statusLive : product.status === "rejected" ? styles.statusRejected : product.status === "pending" ? styles.statusPending : styles.statusNeutral]}>{displayStatus(product.status)}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#64748B" />
+          <Ionicons name="chevron-forward" size={18} color="#444746" />
         </TouchableOpacity>) : products.length ? <Text style={styles.body}>No products match this search or status.</Text> : <View style={styles.emptyState}>
           <Text style={styles.emptyTitle}>No products yet</Text>
           <Text style={styles.body}>Publish an app, website or digital product to build your catalogue.</Text>
@@ -615,7 +615,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         <View style={styles.modalCard}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Product overview</Text>
-            <TouchableOpacity onPress={() => setSelectedProduct(null)} accessibilityRole="button" accessibilityLabel="Close product overview" style={styles.modalClose}><Ionicons name="close" size={23} color="#526174" /></TouchableOpacity>
+            <TouchableOpacity onPress={() => setSelectedProduct(null)} accessibilityRole="button" accessibilityLabel="Close product overview" style={styles.modalClose}><Ionicons name="close" size={23} color="#444746" /></TouchableOpacity>
           </View>
           <Text style={styles.productHeading}>{selectedProduct.name}</Text>
           <Text style={styles.body}>{selectedProduct.kind} · Updated {selectedProduct.updated_at ? new Date(selectedProduct.updated_at).toLocaleDateString() : "date unavailable"}</Text>
@@ -648,31 +648,31 @@ const styles = StyleSheet.create({
   notificationDot: { position: "absolute", top: 8, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: "#D94841", borderWidth: 1, borderColor: "#FFFFFF" },
   headerAvatar: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: "#D5DFEA", alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: "#FFFFFF", flexShrink: 0 },
   headerAvatarImage: { width: 36, height: 36, borderRadius: 18 },
-  headerAvatarText: { color: "#1765CC", fontSize: 16, fontWeight: "700" },
+  headerAvatarText: { color: "#0B57D0", fontSize: 16, fontWeight: "700" },
   dashboardCard: { backgroundColor: "transparent", borderRadius: 0, paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0, gap: 24 },
   heroActions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   heroPrimaryButton: { minHeight: 40, flexGrow: 1, flexBasis: 140, borderRadius: 24, backgroundColor: "#0B57D0", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 14 },
   heroPrimaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
-  heroSecondaryButton: { minHeight: 40, flexGrow: 1, flexBasis: 120, borderRadius: 24, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D7DEE8", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 14 },
+  heroSecondaryButton: { minHeight: 40, flexGrow: 1, flexBasis: 120, borderRadius: 24, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DADCE0", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 14 },
   heroSecondaryText: { color: "#444746", fontSize: 14, fontWeight: "600" },
   shellHeader: { minHeight: 76, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "#FFFFFF" },
   shellHeaderCopy: { flex: 1, minWidth: 0 },
   shellEyebrow: { color: "#444746", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
-  shellTitle: { color: "#263448", fontSize: 16, fontWeight: "500" },
+  shellTitle: { color: "#1F1F1F", fontSize: 16, fontWeight: "500" },
   identityCheck: { color: "#0284C7", fontSize: 15, fontWeight: "900" },
-  identityHeaderText: { color: "#64748B", fontSize: 13, fontWeight: "500" },
+  identityHeaderText: { color: "#444746", fontSize: 13, fontWeight: "500" },
   switchSpaceButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#FFFFFF" },
   switchSpaceText: { color: "#0B57D0", fontSize: 12, fontWeight: "700" },
   menuButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   menuGlyph: { width: 32, height: 26, justifyContent: "space-between", paddingVertical: 1 },
-  menuGlyphLine: { width: 32, height: 3, borderRadius: 2, backgroundColor: "#172B4D" },
+  menuGlyphLine: { width: 32, height: 3, borderRadius: 2, backgroundColor: "#1F1F1F" },
   drawerOverlay: { flex: 1, flexDirection: "row", backgroundColor: "rgba(0,0,0,0.78)" },
   drawerScrim: { flex: 1 },
   drawerPanel: { width: 260, maxWidth: 260, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 12, paddingHorizontal: 12, paddingBottom: 12, elevation: 12 },
   drawerHeader: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 8 },
   drawerBrand: { flexDirection: "row", alignItems: "center", gap: 8, flex: 1 },
   drawerBrandImage: { width: 24, height: 24 },
-  drawerTitle: { color: "#171717", fontSize: 14, fontWeight: "700" },
+  drawerTitle: { color: "#1F1F1F", fontSize: 14, fontWeight: "700" },
   drawerClose: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
   drawerSectionLabel: { color: "#666666", fontSize: 11, fontWeight: "700", letterSpacing: 1.5, marginTop: 4, marginBottom: 8, paddingHorizontal: 12 },
   drawerScroll: { flex: 1, backgroundColor: "#FFFFFF" },
@@ -681,37 +681,37 @@ const styles = StyleSheet.create({
   drawerItemActive: { backgroundColor: "#D3E3FD" },
   drawerItemIcon: { width: 18, height: 18, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   drawerItemTitle: { color: "#666666", fontSize: 14, fontWeight: "500" },
-  drawerItemTitleActive: { color: "#2563EB", fontWeight: "500" },
+  drawerItemTitleActive: { color: "#0B57D0", fontWeight: "500" },
   drawerFooter: { backgroundColor: "#FFFFFF", paddingTop: 8, paddingHorizontal: 8 },
   drawerSupportButton: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12 },
   drawerSupportText: { color: "#555555", fontSize: 14, fontWeight: "500" },
   drawerModeButton: { minHeight: 40, alignItems: "center", justifyContent: "center" },
-  drawerModeText: { color: "#2563EB", fontSize: 13, fontWeight: "600" },
+  drawerModeText: { color: "#0B57D0", fontSize: 13, fontWeight: "600" },
   content: { backgroundColor: "#F8F9FA", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   loadingState: { flex: 1, alignItems: "center", justifyContent: "center" },
   welcome: { backgroundColor: "transparent", borderRadius: 0, borderWidth: 0, padding: 0, gap: 12 },
   welcomeCopy: { gap: 3 },
-  kicker: { color: "#64748B", fontSize: 11, fontWeight: "700", letterSpacing: 1.1 },
+  kicker: { color: "#444746", fontSize: 11, fontWeight: "700", letterSpacing: 1.1 },
   heading: { color: "#1F1F1F", fontSize: 28, lineHeight: 36, fontWeight: "600", marginTop: 8 },
-  body: { color: "#64748B", fontSize: 14, lineHeight: 24, marginTop: 8 },
+  body: { color: "#444746", fontSize: 14, lineHeight: 24, marginTop: 8 },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, flexWrap: "wrap" },
   identityDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#0B57D0" },
   identityText: { color: "#444746", fontSize: 12, fontWeight: "600" },
-  identityDivider: { height: 12, width: 1, backgroundColor: "#DCE4EF", marginHorizontal: 2 },
+  identityDivider: { height: 12, width: 1, backgroundColor: "#DADCE0", marginHorizontal: 2 },
   sectionHeadingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  section: { color: "#27364A", fontSize: 16, fontWeight: "700" },
-  sectionMeta: { color: "#526174", fontSize: 11, fontWeight: "800", letterSpacing: 0.9 },
+  section: { color: "#1F1F1F", fontSize: 16, fontWeight: "700" },
+  sectionMeta: { color: "#444746", fontSize: 11, fontWeight: "800", letterSpacing: 0.9 },
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 0 },
   metric: { minHeight: 0, justifyContent: "flex-start", paddingVertical: 18, paddingHorizontal: 18, backgroundColor: "#F8F9FA", borderWidth: 1, borderColor: "#DADCE0", borderTopWidth: 3, borderRadius: 16, shadowColor: "#102A43", shadowOpacity: 0.035, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 0 },
   metricGreen: { borderTopColor: "#39A96B" }, metricBlue: { borderTopColor: "#4597D8" }, metricNeutral: { borderTopColor: "#A8ADB5" }, metricAmber: { borderTopColor: "#E0A12D" },
   metricValue: { color: "#1F1F1F", fontSize: 30, fontWeight: "600", marginTop: 12, fontVariant: ["tabular-nums"] },
-  metricLabel: { color: "#64748B", fontSize: 14, fontWeight: "600" },
-  metricNote: { color: "#64748B", fontSize: 12, marginTop: 5, lineHeight: 17 },
+  metricLabel: { color: "#444746", fontSize: 14, fontWeight: "600" },
+  metricNote: { color: "#444746", fontSize: 12, marginTop: 5, lineHeight: 17 },
   panel: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16, paddingHorizontal: 20, paddingVertical: 20, gap: 12, shadowColor: "#102A43", shadowOpacity: 0.035, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 0 },
   panelHeader: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
   panelTitle: { color: "#1F1F1F", fontSize: 18, fontWeight: "700", marginTop: 4 },
-  count: { color: "#526174", fontSize: 11, fontWeight: "700" },
+  count: { color: "#444746", fontSize: 11, fontWeight: "700" },
   textAction: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center", paddingVertical: 5 },
   textActionLabel: { color: "#0B57D0", fontSize: 11, fontWeight: "700" },
   textActionContent: { flexDirection: "row", alignItems: "center", gap: 4 },
@@ -721,31 +721,31 @@ const styles = StyleSheet.create({
   trendDay: { flex: 1, minWidth: 0, height: "100%", alignItems: "center", justifyContent: "flex-end", gap: 5 },
   trendBars: { width: "100%", height: 94, flexDirection: "row", alignItems: "flex-end", justifyContent: "center", gap: 2 },
   trendBar: { width: 5, minHeight: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
-  trendViews: { backgroundColor: "#4285E8" },
+  trendViews: { backgroundColor: "#0B57D0" },
   trendInstalls: { backgroundColor: "#20A36B" },
-  trendDate: { color: "#64748B", fontSize: 8 },
+  trendDate: { color: "#444746", fontSize: 8 },
   trendLegend: { flexDirection: "row", gap: 18, marginTop: 8 },
   trendLegendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   trendLegendDot: { width: 7, height: 7, borderRadius: 4 },
-  performanceLabel: { color: "#526174", fontSize: 13 },
-  performanceValue: { color: "#263448", fontSize: 20, fontWeight: "700", marginTop: 3, fontVariant: ["tabular-nums"] },
+  performanceLabel: { color: "#444746", fontSize: 13 },
+  performanceValue: { color: "#1F1F1F", fontSize: 20, fontWeight: "700", marginTop: 3, fontVariant: ["tabular-nums"] },
   countPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },
-  countPillWarning: { backgroundColor: "#FEF7E0" }, countPillGood: { backgroundColor: "#EAF2FF" },
+  countPillWarning: { backgroundColor: "#FEF7E0" }, countPillGood: { backgroundColor: "#D3E3FD" },
   countPillText: { fontSize: 12, fontWeight: "700" },
-  countPillWarningText: { color: "#B06000" }, countPillGoodText: { color: "#1765CC" },
-  actionRow: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
+  countPillWarningText: { color: "#B06000" }, countPillGoodText: { color: "#0B57D0" },
+  actionRow: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: "#DADCE0" },
   actionMark: { width: 8, height: 8, borderRadius: 4 },
-  actionMarkWarning: { backgroundColor: "#D97757" }, actionMarkInfo: { backgroundColor: "#4285E8" },
-  actionCopy: { flex: 1, minWidth: 0 }, actionTitle: { color: "#334257", fontSize: 14, fontWeight: "700" },
+  actionMarkWarning: { backgroundColor: "#D97757" }, actionMarkInfo: { backgroundColor: "#0B57D0" },
+  actionCopy: { flex: 1, minWidth: 0 }, actionTitle: { color: "#1F1F1F", fontSize: 14, fontWeight: "700" },
   allCaughtUp: { backgroundColor: "transparent", borderRadius: 0, paddingVertical: 10, paddingHorizontal: 0 },
   allCaughtUpTitle: { color: "#0B57D0", fontSize: 12, fontWeight: "700" },
   allCaughtUpRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  product: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 11, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
-  productIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#EAF1FC", alignItems: "center", justifyContent: "center" },
+  product: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 11, borderTopWidth: 1, borderTopColor: "#DADCE0" },
+  productIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#D3E3FD", alignItems: "center", justifyContent: "center" },
   productIconText: { color: "#2767B7", fontSize: 16, fontWeight: "700" },
   recentProductImage: { width: 40, height: 40, borderRadius: 12 },
   healthSummary: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 14 },
-  healthValue: { color: "#202A3A", fontSize: 30, fontWeight: "600" },
+  healthValue: { color: "#1F1F1F", fontSize: 30, fontWeight: "600" },
   healthPercent: { color: "#16834D", fontSize: 14, fontWeight: "700" },
   healthTrack: { height: 8, borderRadius: 5, overflow: "hidden", backgroundColor: "#E8EDF4", marginTop: 12 },
   healthFill: { height: 8, borderRadius: 5, backgroundColor: "#16A36A" },
@@ -753,27 +753,27 @@ const styles = StyleSheet.create({
   healthRow: { minHeight: 37, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "#E7ECF2" },
   healthLabel: { flexDirection: "row", alignItems: "center", gap: 9 },
   healthBullet: { width: 8, height: 8, borderRadius: 4 },
-  healthCount: { color: "#263448", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  healthCount: { color: "#1F1F1F", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
   healthAction: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 9 },
   reputationBadge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: "#EEF2F7" },
-  reputationBadgeText: { color: "#526174", fontSize: 11, fontWeight: "700" },
+  reputationBadgeText: { color: "#444746", fontSize: 11, fontWeight: "700" },
   reputationValueRow: { flexDirection: "row", alignItems: "baseline", gap: 5, marginTop: 15 },
-  reputationValue: { color: "#202A3A", fontSize: 31, fontWeight: "600" },
+  reputationValue: { color: "#1F1F1F", fontSize: 31, fontWeight: "600" },
   proActiveBadge: { backgroundColor: "#E7F7EE" },
   proPostponedBadge: { backgroundColor: "#F2F4F7" },
   productInfo: { flex: 1, minWidth: 0 }, productName: { color: "#2B394D", fontSize: 14, fontWeight: "700" },
   status: { overflow: "hidden", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5, fontSize: 11, fontWeight: "700" },
-  statusLive: { color: "#0B57D0", backgroundColor: "#D3E3FD" }, statusRejected: { color: "#A33E36", backgroundColor: "#FCEDEA" }, statusPending: { color: "#B06000", backgroundColor: "#FEF7E0" }, statusNeutral: { color: "#444746", backgroundColor: "#CBD5E1" },
+  statusLive: { color: "#0B57D0", backgroundColor: "#D3E3FD" }, statusRejected: { color: "#A33E36", backgroundColor: "#FCEDEA" }, statusPending: { color: "#B06000", backgroundColor: "#FEF7E0" }, statusNeutral: { color: "#444746", backgroundColor: "#DADCE0" },
   chevron: { color: "#8996A8", fontSize: 20 },
-  emptyState: { backgroundColor: "#F7F9FC", borderRadius: 14, padding: 14 }, emptyTitle: { color: "#334257", fontSize: 15, fontWeight: "700" },
-  search: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: "#DCE4EF", borderRadius: 8, backgroundColor: "#FBFCFE", paddingHorizontal: 12, color: "#263448", marginTop: 5 },
+  emptyState: { backgroundColor: "#F7F9FC", borderRadius: 14, padding: 14 }, emptyTitle: { color: "#1F1F1F", fontSize: 15, fontWeight: "700" },
+  search: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 8, backgroundColor: "#FBFCFE", paddingHorizontal: 12, color: "#1F1F1F", marginTop: 5 },
   filters: { flexDirection: "row", gap: 7, paddingVertical: 8 },
-  filter: { borderWidth: 1, borderColor: "#DCE4EF", borderRadius: 8, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: "#FFFFFF" },
-  filterActive: { backgroundColor: "#D3E3FD", borderColor: "#C8DAFA" },
+  filter: { borderWidth: 1, borderColor: "#DADCE0", borderRadius: 8, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: "#FFFFFF" },
+  filterActive: { backgroundColor: "#D3E3FD", borderColor: "#D3E3FD" },
   filterText: { color: "#596A80", fontSize: 12, fontWeight: "600" }, filterTextActive: { color: "#174EA6" },
   inlineLoader: { marginVertical: 14 },
-  filteredProduct: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 11, borderTopWidth: 1, borderTopColor: "#CBD5E1" },
-  button: { alignSelf: "flex-start", marginTop: 5, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  filteredProduct: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 11, borderTopWidth: 1, borderTopColor: "#DADCE0" },
+  button: { alignSelf: "flex-start", marginTop: 5, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   buttonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
   toolRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
   toolCopy: { flex: 1, minWidth: 0 }, linkTitle: { color: "#2869B7", fontSize: 14, fontWeight: "700" },
@@ -785,17 +785,17 @@ const styles = StyleSheet.create({
   retryButton: { minHeight: 38, justifyContent: "center", paddingHorizontal: 14, borderRadius: 20, backgroundColor: "#0B57D0" },
   retryButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
   refreshNotice: { flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 4, paddingVertical: 8 },
-  refreshNoticeText: { color: "#526174", fontSize: 12, fontWeight: "600" },
+  refreshNoticeText: { color: "#444746", fontSize: 12, fontWeight: "600" },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.38)" },
   modalCard: { backgroundColor: "#FFFFFF", borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 28 },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  modalTitle: { color: "#526174", fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8 },
+  modalTitle: { color: "#444746", fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8 },
   modalClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  productHeading: { color: "#202A3A", fontSize: 21, fontWeight: "700", marginTop: 12 },
-  detailStatus: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 18, paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1, borderColor: "#CBD5E1" },
-  detailLabel: { color: "#526174", fontSize: 12 },
+  productHeading: { color: "#1F1F1F", fontSize: 21, fontWeight: "700", marginTop: 12 },
+  detailStatus: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 18, paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1, borderColor: "#DADCE0" },
+  detailLabel: { color: "#444746", fontSize: 12 },
   detailGrid: { flexDirection: "row", gap: 8, marginTop: 12 },
   detailMetric: { flex: 1, backgroundColor: "#F7F9FC", borderRadius: 8, paddingVertical: 10, paddingHorizontal: 9 },
-  detailValue: { color: "#263448", fontSize: 17, fontWeight: "700" },
+  detailValue: { color: "#1F1F1F", fontSize: 17, fontWeight: "700" },
   cancel: { alignItems: "center", padding: 12, marginTop: 4 },
 });

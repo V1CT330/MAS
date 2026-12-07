@@ -80,7 +80,7 @@ export default function NativeReviewsScreen({ onBack, onSelectListing }: Props) 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text>
+        <Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.backText}>Developer dashboard</Text>
       </TouchableOpacity>
       <Text style={styles.eyebrow}>PRODUCT FEEDBACK</Text>
       <Text style={styles.title}>Reviews</Text>
@@ -93,7 +93,7 @@ export default function NativeReviewsScreen({ onBack, onSelectListing }: Props) 
       </View>
 
       {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><Action title="Try again" onPress={() => void load()} /></View> : null}
-      {loading ? <ActivityIndicator color="#1877F2" style={styles.loader} /> : reviews.length === 0 && !error ? (
+      {loading ? <ActivityIndicator color="#0B57D0" style={styles.loader} /> : reviews.length === 0 && !error ? (
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>{listings.length ? "No reviews yet" : "No products published yet"}</Text>
           <Text style={styles.description}>{listings.length ? "Reviews will appear here when people rate your products." : "Publish your first product to start receiving feedback."}</Text>
@@ -113,7 +113,7 @@ export default function NativeReviewsScreen({ onBack, onSelectListing }: Props) 
                   {review.developer_reply?.trim() ? "Replied" : "Awaiting reply"}
                 </Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => onSelectListing(review.listing_id)} style={styles.openButton}>
-                  <View style={styles.openContent}><Text style={styles.openText}>Open product to reply</Text><Ionicons name="chevron-forward" size={16} color="#1A73E8" /></View>
+                  <View style={styles.openContent}><Text style={styles.openText}>Open product to reply</Text><Ionicons name="chevron-forward" size={16} color="#0B57D0" /></View>
                 </TouchableOpacity>
               </View>
             </View>
@@ -135,34 +135,34 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 16, paddingBottom: 36 },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
-  backText: { color: "#1765CC", fontSize: 13, fontWeight: "700" },
-  eyebrow: { color: "#1765CC", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  title: { color: "#172B4D", fontSize: 26, fontWeight: "800", marginTop: 4 },
-  description: { color: "#475569", fontSize: 13, lineHeight: 19, marginTop: 5 },
+  backText: { color: "#0B57D0", fontSize: 13, fontWeight: "700" },
+  eyebrow: { color: "#0B57D0", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  title: { color: "#1F1F1F", fontSize: 26, fontWeight: "800", marginTop: 4 },
+  description: { color: "#444746", fontSize: 13, lineHeight: 19, marginTop: 5 },
   metrics: { flexDirection: "row", gap: 9, marginTop: 18, marginBottom: 18 },
-  metric: { flex: 1, minHeight: 76, justifyContent: "center", padding: 11, borderRadius: 11, backgroundColor: "#F5F8FE", borderWidth: 1, borderColor: "#E4ECF8" },
-  metricValue: { color: "#172B4D", fontSize: 20, fontWeight: "800" },
-  metricLabel: { color: "#475569", fontSize: 10, fontWeight: "600", marginTop: 4 },
+  metric: { flex: 1, minHeight: 76, justifyContent: "center", padding: 11, borderRadius: 16, backgroundColor: "#F8F9FA", borderWidth: 1, borderColor: "#DADCE0" },
+  metricValue: { color: "#1F1F1F", fontSize: 20, fontWeight: "800" },
+  metricLabel: { color: "#444746", fontSize: 10, fontWeight: "600", marginTop: 4 },
   loader: { marginTop: 28 },
-  empty: { padding: 18, backgroundColor: "#F7F9FC", borderRadius: 12, borderWidth: 1, borderColor: "#E8EEF7" },
-  emptyTitle: { color: "#172B4D", fontSize: 15, fontWeight: "700" },
+  empty: { padding: 18, backgroundColor: "#F8F9FA", borderRadius: 16, borderWidth: 1, borderColor: "#DADCE0" },
+  emptyTitle: { color: "#1F1F1F", fontSize: 15, fontWeight: "700" },
   list: { gap: 10 },
-  review: { padding: 14, borderRadius: 12, borderWidth: 1, borderColor: "#E6ECF4", backgroundColor: "#FFFFFF" },
+  review: { padding: 14, borderRadius: 16, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#F8F9FA" },
   reviewTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   stars: { color: "#D69B20", fontSize: 15, letterSpacing: 1 },
   date: { color: "#8290A4", fontSize: 11 },
-  product: { color: "#24364D", fontSize: 13, fontWeight: "700", marginTop: 9 },
-  body: { color: "#3F4F64", fontSize: 13, lineHeight: 19, marginTop: 5 },
+  product: { color: "#1F1F1F", fontSize: 13, fontWeight: "700", marginTop: 9 },
+  body: { color: "#444746", fontSize: 13, lineHeight: 19, marginTop: 5 },
   muted: { color: "#8290A4", fontSize: 12, marginTop: 5 },
-  replyRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#E2E8F0" },
+  replyRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#DADCE0" },
   replyStatus: { fontSize: 11, fontWeight: "700" },
-  replied: { color: "#1765CC" },
+  replied: { color: "#0B57D0" },
   pending: { color: "#9A6700" },
   openButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
-  openText: { color: "#1765CC", fontSize: 11, fontWeight: "700" },
+  openText: { color: "#0B57D0", fontSize: 11, fontWeight: "700" },
   openContent: { flexDirection: "row", alignItems: "center", gap: 4 },
   error: { backgroundColor: "#FFF7ED", borderColor: "#FED7AA", borderWidth: 1, borderRadius: 10, padding: 12 },
   errorText: { color: "#9A3412", fontSize: 12, lineHeight: 18 },
-  action: { marginTop: 10, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  action: { marginTop: 10, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   actionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
 });

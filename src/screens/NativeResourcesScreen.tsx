@@ -200,7 +200,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text>
+        <Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.backText}>Developer dashboard</Text>
       </TouchableOpacity>
 
       <View style={styles.header}>
@@ -222,7 +222,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 style={styles.accordionTrigger}
               >
                 <Text style={styles.accordionTitle}>{guide.title}</Text>
-                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#1A73E8" />
+                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#0B57D0" />
               </TouchableOpacity>
               {open ? <Text style={styles.guideBody}>{guide.body}</Text> : null}
             </View>
@@ -243,7 +243,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 style={styles.accordionTrigger}
               >
                 <Text style={styles.accordionTitle}>{faq.question}</Text>
-                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#1A73E8" />
+                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#0B57D0" />
               </TouchableOpacity>
               {open ? <Text style={styles.guideBody}>{faq.answer}</Text> : null}
             </View>
@@ -285,7 +285,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
           <Text style={styles.primaryButtonText}>{submitting ? "Posting…" : "Post request"}</Text>
         </TouchableOpacity>
 
-        {loading ? <ActivityIndicator color="#1A73E8" style={styles.loader} /> : requests.length ? requests.map((request) => {
+        {loading ? <ActivityIndicator color="#0B57D0" style={styles.loader} /> : requests.length ? requests.map((request) => {
           const voted = votedRequestIds.includes(request.id);
           const voting = votingId === request.id;
           return (
@@ -298,7 +298,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 onPress={() => void castVote(request.id)}
                 style={[styles.voteButton, (voted || Boolean(votingId) || Boolean(voteError)) && styles.voteButtonDisabled]}
               >
-                <View style={styles.voteContent}>{voting ? <ActivityIndicator size="small" color="#1A73E8" /> : voted ? <Ionicons name="checkmark-circle" size={15} color="#1765CC" /> : <Ionicons name="thumbs-up-outline" size={15} color="#53657D" />}<Text style={[styles.voteText, voted && styles.voteTextActive]}>{voted ? "Voted" : request.vote_count}</Text></View>
+                <View style={styles.voteContent}>{voting ? <ActivityIndicator size="small" color="#0B57D0" /> : voted ? <Ionicons name="checkmark-circle" size={15} color="#0B57D0" /> : <Ionicons name="thumbs-up-outline" size={15} color="#444746" />}<Text style={[styles.voteText, voted && styles.voteTextActive]}>{voted ? "Voted" : request.vote_count}</Text></View>
               </TouchableOpacity>
               <View style={styles.requestCopy}>
                 <Text style={styles.requestTitle}>{request.title}</Text>
@@ -334,34 +334,34 @@ export default function NativeResourcesScreen({ onBack }: Props) {
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40, gap: 16, backgroundColor: "#FFFFFF" },
   back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingRight: 12 },
-  backText: { color: "#1A73E8", fontSize: 14, fontWeight: "600" },
+  backText: { color: "#0B57D0", fontSize: 14, fontWeight: "600" },
   header: { gap: 3, marginBottom: 4 },
   eyebrow: { color: "#5F78A0", fontSize: 11, fontWeight: "800", letterSpacing: 1 },
-  title: { color: "#202A3A", fontSize: 24, fontWeight: "700", marginTop: 4 },
-  copy: { color: "#475569", fontSize: 14, lineHeight: 20, marginTop: 4 },
-  section: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#E2E8F0", gap: 10 },
-  sectionTitle: { color: "#27364A", fontSize: 17, fontWeight: "700" },
-  accordionItem: { borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
+  title: { color: "#1F1F1F", fontSize: 24, fontWeight: "700", marginTop: 4 },
+  copy: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 4 },
+  section: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0", gap: 10 },
+  sectionTitle: { color: "#1F1F1F", fontSize: 17, fontWeight: "700" },
+  accordionItem: { borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   accordionTrigger: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingVertical: 9 },
-  accordionTitle: { flex: 1, color: "#334257", fontSize: 14, fontWeight: "600" },
+  accordionTitle: { flex: 1, color: "#1F1F1F", fontSize: 14, fontWeight: "600" },
 
-  guideBody: { color: "#475569", fontSize: 13, lineHeight: 20, paddingBottom: 13 },
-  input: { width: "100%", minHeight: 46, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 8, backgroundColor: "#FBFCFE", paddingHorizontal: 12, color: "#263448", fontSize: 14, marginTop: 3 },
+  guideBody: { color: "#444746", fontSize: 13, lineHeight: 20, paddingBottom: 13 },
+  input: { width: "100%", minHeight: 46, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 8, backgroundColor: "#FBFCFE", paddingHorizontal: 12, color: "#1F1F1F", fontSize: 14, marginTop: 3 },
   textarea: { minHeight: 96, paddingTop: 12 },
-  primaryButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 8, backgroundColor: "#1A73E8", marginTop: 2 },
+  primaryButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 999, backgroundColor: "#0B57D0", marginTop: 2 },
   primaryButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   buttonDisabled: { opacity: 0.55 },
   loader: { marginVertical: 18 },
-  requestRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
-  voteButton: { minWidth: 76, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 9, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 7, backgroundColor: "#FFFFFF" },
+  requestRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  voteButton: { minWidth: 76, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 9, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 999, backgroundColor: "#FFFFFF" },
   voteButtonDisabled: { backgroundColor: "#F1F5F9" },
   voteContent: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
-  voteText: { color: "#53657D", fontSize: 12, fontWeight: "700" },
-  voteTextActive: { color: "#1765CC" },
+  voteText: { color: "#444746", fontSize: 12, fontWeight: "700" },
+  voteTextActive: { color: "#0B57D0" },
   requestCopy: { flex: 1, minWidth: 0 },
-  requestTitle: { color: "#27364A", fontSize: 14, fontWeight: "700" },
-  requestMeta: { color: "#526174", fontSize: 11, marginTop: 5, textTransform: "capitalize" },
-  empty: { paddingVertical: 16, gap: 4 },
+  requestTitle: { color: "#1F1F1F", fontSize: 14, fontWeight: "700" },
+  requestMeta: { color: "#444746", fontSize: 11, marginTop: 5, textTransform: "capitalize" },
+  empty: { paddingVertical: 16, gap: 4 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
   errorBlock: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: "#F2D4CC" },
   errorText: { color: "#9A3412", fontSize: 13, lineHeight: 19 },
   retry: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },

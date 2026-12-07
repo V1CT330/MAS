@@ -101,7 +101,7 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text>
+        <Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.backText}>Developer dashboard</Text>
       </TouchableOpacity>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>DEVELOPER WORKSPACE</Text>
@@ -109,7 +109,7 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
         <Text style={styles.copy}>How complete and discoverable each listing is right now.</Text>
       </View>
 
-      {loading ? <ActivityIndicator color="#1A73E8" style={styles.loader} /> : error ? (
+      {loading ? <ActivityIndicator color="#0B57D0" style={styles.loader} /> : error ? (
         <View style={styles.messageBlock}>
           <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.retry}>
@@ -137,7 +137,7 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
                 <Text style={styles.copy}>{listing.kind.replace("_", " ")} · {statusLabel(listing.status)}</Text>
               </View>
               <TouchableOpacity accessibilityRole="button" onPress={() => onSelectListing(listing.id)} style={styles.open}>
-                <View style={styles.openContent}><Text style={styles.openText}>Open</Text><Ionicons name="chevron-forward" size={16} color="#1A73E8" /></View>
+                <View style={styles.openContent}><Text style={styles.openText}>Open</Text><Ionicons name="chevron-forward" size={16} color="#0B57D0" /></View>
               </TouchableOpacity>
             </View>
 
@@ -164,30 +164,30 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 36, gap: 14 },
   back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingRight: 12 },
-  backText: { color: "#1A73E8", fontSize: 14, fontWeight: "600" },
+  backText: { color: "#0B57D0", fontSize: 14, fontWeight: "600" },
   header: { gap: 3, marginBottom: 4 },
   eyebrow: { color: "#5F78A0", fontSize: 11, fontWeight: "800", letterSpacing: 1 },
-  title: { color: "#202A3A", fontSize: 24, fontWeight: "700", marginTop: 4 },
-  copy: { color: "#66758A", fontSize: 14, lineHeight: 20, marginTop: 4 },
+  title: { color: "#1F1F1F", fontSize: 24, fontWeight: "700", marginTop: 4 },
+  copy: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 4 },
   loader: { marginVertical: 24 },
-  listing: { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "#E2E8F0", gap: 13 },
+  listing: { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "#DADCE0", gap: 13 },
   listingHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
   listingCopy: { flex: 1, minWidth: 0 },
-  listingTitle: { color: "#27364A", fontSize: 15, fontWeight: "700" },
+  listingTitle: { color: "#1F1F1F", fontSize: 15, fontWeight: "700" },
   open: { minHeight: 44, justifyContent: "center", paddingVertical: 7, paddingHorizontal: 12 },
   openContent: { flexDirection: "row", alignItems: "center", gap: 4 },
-  openText: { color: "#1A73E8", fontSize: 13, fontWeight: "700" },
+  openText: { color: "#0B57D0", fontSize: 13, fontWeight: "700" },
   scoreBlock: { gap: 6 },
   scoreHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  scoreLabel: { color: "#66758A", fontSize: 13, fontWeight: "600" },
-  scoreValue: { color: "#27364A", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  scoreLabel: { color: "#444746", fontSize: 13, fontWeight: "600" },
+  scoreValue: { color: "#1F1F1F", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
   track: { height: 7, backgroundColor: "#E8EEF7", overflow: "hidden", borderRadius: 4 },
-  progress: { height: 7, backgroundColor: "#1A73E8", borderRadius: 4 },
+  progress: { height: 7, backgroundColor: "#0B57D0", borderRadius: 4 },
   optimisationProgress: { backgroundColor: "#26966D" },
   missingList: { gap: 5, paddingTop: 2 },
-  missingItem: { color: "#66758A", fontSize: 13, lineHeight: 19 },
+  missingItem: { color: "#444746", fontSize: 13, lineHeight: 19 },
   complete: { color: "#217653", fontSize: 13, fontWeight: "600" },
-  empty: { paddingVertical: 20, gap: 8 },
+  empty: { paddingVertical: 20, gap: 8 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
   messageBlock: { paddingVertical: 12, gap: 8 },
   error: { color: "#9A3412", fontSize: 14, lineHeight: 20 },
   retry: { alignSelf: "flex-start", paddingVertical: 8 },

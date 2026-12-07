@@ -63,10 +63,10 @@ export default function NativeTestingScreen({ onBack, onUpgrade, onSelectListing
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
-      <TouchableOpacity onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.link}>Developer dashboard</Text></TouchableOpacity>
+      <TouchableOpacity onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.link}>Developer dashboard</Text></TouchableOpacity>
       <Text style={styles.heading}>Beta testing</Text>
       <Text style={styles.body}>Invite testers per product, then track who is on each testing channel.</Text>
-      {loading ? <ActivityIndicator color="#1877F2" style={{ marginTop: 24 }} /> : null}
+      {loading ? <ActivityIndicator color="#0B57D0" style={{ marginTop: 24 }} /> : null}
       {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.retry}><Text style={styles.link}>Retry</Text></TouchableOpacity></View> : null}
       {!loading && !error && !hasPro ? <View style={styles.card}>
         <Text style={styles.cardTitle}>Beta testing tools are postponed</Text>
@@ -97,17 +97,17 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 18, paddingBottom: 36 },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 10, marginBottom: 8 },
-  link: { color: "#1877F2", fontSize: 13, fontWeight: "700" },
-  heading: { color: "#111827", fontSize: 23, fontWeight: "800" },
-  body: { color: "#475569", fontSize: 13, lineHeight: 20, marginTop: 7 },
-  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 13, padding: 15, marginTop: 16 },
-  cardTitle: { color: "#111827", fontSize: 16, fontWeight: "800" },
-  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
+  link: { color: "#0B57D0", fontSize: 13, fontWeight: "700" },
+  heading: { color: "#1F1F1F", fontSize: 23, fontWeight: "800" },
+  body: { color: "#444746", fontSize: 13, lineHeight: 20, marginTop: 7 },
+  card: { backgroundColor: "#F8F9FA", borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16, padding: 15, marginTop: 16 },
+  cardTitle: { color: "#1F1F1F", fontSize: 16, fontWeight: "800" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   flex: { flex: 1, minWidth: 0 },
-  name: { color: "#111827", fontSize: 13, fontWeight: "700" },
-  meta: { color: "#64748B", fontSize: 11, marginTop: 4 },
-  status: { color: "#35506F", backgroundColor: "#EFF4FA", borderRadius: 30, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700" },
-  primary: { marginTop: 14, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  name: { color: "#1F1F1F", fontSize: 13, fontWeight: "700" },
+  meta: { color: "#444746", fontSize: 11, marginTop: 4 },
+  status: { color: "#35506F", backgroundColor: "#EFF4FA", borderRadius: 999, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700" },
+  primary: { marginTop: 14, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
   error: { backgroundColor: "#FFF7ED", borderRadius: 10, padding: 12, marginTop: 14 },
   errorText: { color: "#9A3412", fontSize: 12, marginBottom: 8 },

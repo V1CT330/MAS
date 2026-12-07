@@ -8,7 +8,7 @@ export default function NativeWalletScreen({ onBack, onOpenSubscription }: Props
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
       <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Ionicons name="arrow-back" size={18} color="#1A73E8" /><Text style={styles.backText}>Developer dashboard</Text>
+        <Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.backText}>Developer dashboard</Text>
       </TouchableOpacity>
       <View style={styles.intro}>
         <Text style={styles.eyebrow}>WALLET STATUS · SETUP PENDING</Text>
@@ -24,7 +24,7 @@ export default function NativeWalletScreen({ onBack, onOpenSubscription }: Props
       <View style={styles.infoRow}>
         <Text style={styles.infoTitle}>Payments</Text>
         <Text style={styles.body}>Developer Pro is postponed and no Pro checkout is available. Per-listing publishing fees are handled separately. Marketplace purchases and Social creator payments still need their own verified transaction flows.</Text>
-        <TouchableOpacity accessibilityRole="button" onPress={onOpenSubscription} style={styles.subscriptionLink}><Text style={styles.link}>View premium tools status</Text><Ionicons name="chevron-forward" size={17} color="#1A73E8" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={onOpenSubscription} style={styles.subscriptionLink}><Text style={styles.link}>View premium tools status</Text><Ionicons name="chevron-forward" size={17} color="#0B57D0" /></TouchableOpacity>
       </View>
       <View style={styles.infoRow}>
         <Text style={styles.infoTitle}>Payout protection</Text>
@@ -39,18 +39,18 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 18, paddingBottom: 36 },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 10, marginBottom: 8 },
-  backText: { color: "#1877F2", fontSize: 13, fontWeight: "700" },
-  intro: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#D7DEE8" },
+  backText: { color: "#0B57D0", fontSize: 13, fontWeight: "700" },
+  intro: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   eyebrow: { color: "#A16207", fontSize: 11, fontWeight: "800", letterSpacing: 0.6 },
-  heading: { color: "#111827", fontSize: 21, fontWeight: "800", marginTop: 8 },
-  body: { color: "#475569", fontSize: 13, lineHeight: 20, marginTop: 7 },
-  metrics: { borderBottomWidth: 1, borderBottomColor: "#D7DEE8" },
-  metric: { paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
-  metricTitle: { color: "#111827", fontSize: 14, fontWeight: "700" },
-  section: { color: "#111827", fontSize: 18, fontWeight: "800", marginTop: 22, marginBottom: 5 },
-  infoRow: { paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" },
-  infoTitle: { color: "#111827", fontSize: 15, fontWeight: "700" },
-  link: { color: "#1877F2", fontSize: 13, fontWeight: "700", marginTop: 9 },
+  heading: { color: "#1F1F1F", fontSize: 21, fontWeight: "800", marginTop: 8 },
+  body: { color: "#444746", fontSize: 13, lineHeight: 20, marginTop: 7 },
+  metrics: { borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  metric: { paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: "#DADCE0" , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
+  metricTitle: { color: "#1F1F1F", fontSize: 14, fontWeight: "700" },
+  section: { color: "#1F1F1F", fontSize: 18, fontWeight: "800", marginTop: 22, marginBottom: 5 },
+  infoRow: { paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  infoTitle: { color: "#1F1F1F", fontSize: 15, fontWeight: "700" },
+  link: { color: "#0B57D0", fontSize: 13, fontWeight: "700", marginTop: 9 },
   subscriptionLink: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   warning: { color: "#A16207", fontSize: 12, fontWeight: "700", marginTop: 9 },
 });

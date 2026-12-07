@@ -154,7 +154,7 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
 function Empty({ text }: { text: string }) {
   return (
     <View style={styles.empty}>
-      <Ionicons name="notifications-off-outline" size={22} color="#64748B" />
+      <Ionicons name="notifications-off-outline" size={22} color="#444746" />
       <Text style={styles.emptyTitle}>You're all caught up</Text>
       <Text style={styles.emptyText}>{text}</Text>
     </View>
@@ -186,10 +186,10 @@ const styles = StyleSheet.create({
   dismissText: { color: "#0B57D0", fontSize: 11, fontWeight: "800" },
   empty: { backgroundColor: "transparent", paddingHorizontal: 24, paddingVertical: 34, alignItems: "center", marginTop: 4 },
   emptyTitle: { color: "#1F1F1F", fontSize: 15, fontWeight: "800" },
-  emptyText: { color: "#64748B", fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 6 },
+  emptyText: { color: "#444746", fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 6 },
   errorCard: { backgroundColor: "#FFF7ED", borderWidth: 1, borderColor: "#FED7AA", borderRadius: 12, padding: 13, marginBottom: 12 },
   error: { color: "#9A3412", fontSize: 12, lineHeight: 18 },
-  retryButton: { alignSelf: "flex-start", marginTop: 10, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  retryButton: { alignSelf: "flex-start", marginTop: 10, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   retryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
   disabled: { opacity: 0.45 },
   refresh: { minHeight: 44, flexDirection: "row", gap: 6, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },

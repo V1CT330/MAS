@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 import type { StoreListing } from "./StoreScreen";
 import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
 
-const BLUE = "#1877F2";
+const BLUE = "#0B57D0";
 
 type DeveloperProfile = {
   id: string;
@@ -143,7 +143,7 @@ export default function NativeDeveloperProfileScreen({
     <View style={styles.root}>
       <View style={styles.topBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to app details" onPress={onBack} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#111827" />
+          <Ionicons name="arrow-back" size={22} color="#1F1F1F" />
         </TouchableOpacity>
         <Text style={styles.topTitle}>Developer profile</Text>
         <View style={styles.topSpacer} />
@@ -209,7 +209,7 @@ export default function NativeDeveloperProfileScreen({
                   <Text numberOfLines={2} style={styles.listingTagline}>{item.tagline || item.category}</Text>
                   <Text style={styles.listingMeta}>{item.kind === "website" ? "Website" : "App"} · {Number(item.downloads ?? 0).toLocaleString()} {item.kind === "website" ? "visits" : "installs"}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#64748B" />
+                <Ionicons name="chevron-forward" size={18} color="#444746" />
               </TouchableOpacity>
               <NativeScreenshotGallery
                 screenshots={item.screenshotDisplayUrls ?? []}
@@ -228,49 +228,49 @@ export default function NativeDeveloperProfileScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
-  topBar: { minHeight: 54, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  topBar: { minHeight: 54, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   backButton: { width: 42, height: 44, alignItems: "center", justifyContent: "center" },
-  topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#111827" },
+  topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#1F1F1F" },
   topSpacer: { width: 42 },
   content: { paddingBottom: 36 },
-  cover: { width: "100%", height: 150, backgroundColor: "#EAF2FF" },
-  coverFallback: { width: "100%", height: 112, backgroundColor: "#EAF2FF" },
-  identityCard: { marginHorizontal: 16, marginTop: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" },
+  cover: { width: "100%", height: 150, backgroundColor: "#D3E3FD" },
+  coverFallback: { width: "100%", height: 112, backgroundColor: "#D3E3FD" },
+  identityCard: { marginHorizontal: 16, marginTop: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#F8F9FA" },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatarShell: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: "#D7E6FA", backgroundColor: "#F1F6FD", overflow: "hidden", alignItems: "center", justifyContent: "center" },
   avatar: { width: 64, height: 64, borderRadius: 32 },
   avatarLetter: { color: BLUE, fontSize: 24, fontWeight: "800" },
   identityCopy: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  name: { flexShrink: 1, color: "#111827", fontSize: 20, fontWeight: "800" },
-  verified: { color: BLUE, fontSize: 11, fontWeight: "700", marginTop: 3 },
-  bio: { color: "#475569", fontSize: 13, lineHeight: 20, marginTop: 13 },
+  name: { flexShrink: 1, color: "#1F1F1F", fontSize: 20, fontWeight: "800" },
+  verified: { color: BLUE, fontSize: 11, fontWeight: "700", marginTop: 3 , borderRadius: 999},
+  bio: { color: "#444746", fontSize: 13, lineHeight: 20, marginTop: 13 },
   socialRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  socialLink: { minHeight: 34, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, borderRadius: 17, backgroundColor: "#EFF6FF" },
+  socialLink: { minHeight: 34, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, borderRadius: 17, backgroundColor: "#D3E3FD" },
   socialText: { color: BLUE, fontSize: 11, fontWeight: "700" },
   section: { marginTop: 22, paddingHorizontal: 16 },
-  sectionTitle: { color: "#111827", fontSize: 18, fontWeight: "800" },
-  sectionSubtitle: { color: "#64748B", fontSize: 12, marginTop: 4, marginBottom: 10 },
-  projectCard: { borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 14, overflow: "hidden", backgroundColor: "#FFFFFF", marginTop: 10 },
+  sectionTitle: { color: "#1F1F1F", fontSize: 18, fontWeight: "800" },
+  sectionSubtitle: { color: "#444746", fontSize: 12, marginTop: 4, marginBottom: 10 },
+  projectCard: { borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16, overflow: "hidden", backgroundColor: "#F8F9FA", marginTop: 10 },
   projectImage: { width: "100%", height: 142, backgroundColor: "#F1F5F9" },
   projectCopy: { padding: 13 },
-  projectTitle: { color: "#111827", fontSize: 15, fontWeight: "800" },
-  projectType: { color: "#64748B", fontSize: 10, textTransform: "capitalize", marginTop: 4 },
-  projectDescription: { color: "#475569", fontSize: 12, lineHeight: 18, marginTop: 7 },
+  projectTitle: { color: "#1F1F1F", fontSize: 15, fontWeight: "800" },
+  projectType: { color: "#444746", fontSize: 10, textTransform: "capitalize", marginTop: 4 },
+  projectDescription: { color: "#444746", fontSize: 12, lineHeight: 18, marginTop: 7 },
   projectLink: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", marginTop: 10, minHeight: 36 },
   projectLinkText: { color: BLUE, fontSize: 12, fontWeight: "700" },
-  listingCard: { marginTop: 10, padding: 12, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 14, backgroundColor: "#FFFFFF" },
+  listingCard: { marginTop: 10, padding: 12, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16, backgroundColor: "#F8F9FA" },
   listingHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
   listingIcon: { width: 58, height: 58, borderRadius: 15, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.16, shadowRadius: 5, elevation: 4 },
   iconFallback: { alignItems: "center", justifyContent: "center" },
   iconLetter: { color: BLUE, fontSize: 20, fontWeight: "800" },
   listingCopy: { flex: 1, minWidth: 0 },
-  listingName: { color: "#111827", fontSize: 14, fontWeight: "700" },
-  listingTagline: { color: "#64748B", fontSize: 11, marginTop: 3 },
-  listingMeta: { color: "#475569", fontSize: 10, marginTop: 5 },
-  previewFrame: { width: 108, height: 154, borderRadius: 11, overflow: "hidden", borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#F8FAFC", padding: 3 },
+  listingName: { color: "#1F1F1F", fontSize: 14, fontWeight: "700" },
+  listingTagline: { color: "#444746", fontSize: 11, marginTop: 3 },
+  listingMeta: { color: "#444746", fontSize: 10, marginTop: 5 },
+  previewFrame: { width: 108, height: 154, borderRadius: 11, overflow: "hidden", borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#F8FAFC", padding: 3 },
   previewImage: { width: "100%", height: "100%", borderRadius: 8, backgroundColor: "#EFF4FA" },
-  empty: { color: "#64748B", fontSize: 12, paddingVertical: 12 },
+  empty: { color: "#444746", fontSize: 12, paddingVertical: 12 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
   errorBox: { marginHorizontal: 16, marginTop: 12, padding: 12, borderRadius: 10, backgroundColor: "#FFF7ED" },
   errorText: { color: "#9A3412", fontSize: 12, lineHeight: 17 },
   retry: { alignSelf: "flex-start", paddingVertical: 9 },

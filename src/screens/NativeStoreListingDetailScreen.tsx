@@ -16,7 +16,7 @@ import { supabase } from "../lib/supabase";
 import type { StoreListing } from "./StoreScreen";
 import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
 
-const BLUE = "#1877F2";
+const BLUE = "#0B57D0";
 
 type VersionRow = {
   id: string;
@@ -271,7 +271,7 @@ export default function NativeStoreListingDetailScreen({
     <View style={styles.root}>
       <View style={styles.topBar}>
         <TouchableOpacity onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to store" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#111827" />
+          <Ionicons name="arrow-back" size={22} color="#1F1F1F" />
         </TouchableOpacity>
         <Text style={styles.topTitle} numberOfLines={1}>App details</Text>
         <View style={styles.topSpacer} />
@@ -347,7 +347,7 @@ export default function NativeStoreListingDetailScreen({
             </TouchableOpacity>
           </View> : <Text style={styles.body}>Sign in to leave a review.</Text>}
           {loading ? <ActivityIndicator color={BLUE} /> : reviews.length ? reviews.map((review) => <View key={review.id} style={styles.reviewRow}>
-            <View style={styles.reviewStars}>{[1, 2, 3, 4, 5].map((value) => <Ionicons key={value} name={value <= Math.round(review.rating) ? "star" : "star-outline"} size={14} color={value <= Math.round(review.rating) ? "#3B82F6" : "#CBD5E1"} />)}</View>
+            <View style={styles.reviewStars}>{[1, 2, 3, 4, 5].map((value) => <Ionicons key={value} name={value <= Math.round(review.rating) ? "star" : "star-outline"} size={14} color={value <= Math.round(review.rating) ? "#3B82F6" : "#DADCE0"} />)}</View>
             {review.body ? <Text style={styles.body}>{review.body}</Text> : null}
             <Text style={styles.muted}>{formatDate(review.created_at)}</Text>
           </View>) : <Text style={styles.muted}>No reviews yet.</Text>}
@@ -364,55 +364,55 @@ export default function NativeStoreListingDetailScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, minHeight: 0, backgroundColor: "#FFFFFF" },
-  topBar: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: "#E5E7EB", backgroundColor: "#FFFFFF" },
+  topBar: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0", backgroundColor: "#FFFFFF" },
   backButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
-  topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#111827" },
+  topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#1F1F1F" },
   topSpacer: { width: 42 },
   content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
-  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 16 },
+  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16 },
   appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 5 },
   iconFallback: { alignItems: "center", justifyContent: "center" },
   iconLetter: { fontSize: 26, fontWeight: "800", color: BLUE },
   headerCopy: { flex: 1, minWidth: 0 },
-  appName: { fontSize: 21, lineHeight: 27, fontWeight: "800", color: "#111827" },
+  appName: { fontSize: 21, lineHeight: 27, fontWeight: "800", color: "#1F1F1F" },
   developerLink: { alignSelf: "flex-start", marginTop: 4 },
-  developerName: { fontSize: 13, color: "#1769D2", fontWeight: "600" },
-  developerLinkHint: { fontSize: 10, color: "#64748B", marginTop: 2 },
+  developerName: { fontSize: 13, color: "#0B57D0", fontWeight: "600" },
+  developerLinkHint: { fontSize: 10, color: "#444746", marginTop: 2 },
   badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 9 },
-  badge: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: "#EAF2FF", color: BLUE, fontSize: 10, fontWeight: "800", textTransform: "capitalize" },
-  badgeOutline: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: "#CBD5E1", color: "#475569", fontSize: 10, fontWeight: "700" },
+  badge: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: "#D3E3FD", color: BLUE, fontSize: 10, fontWeight: "800", textTransform: "capitalize" },
+  badgeOutline: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: "#DADCE0", color: "#444746", fontSize: 10, fontWeight: "700" },
   verified: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 999, backgroundColor: BLUE },
   verifiedText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
   stats: { flexDirection: "row", gap: 9, marginTop: 14 },
-  stat: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 13, paddingHorizontal: 4, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 13, backgroundColor: "#FFFFFF" },
-  statValue: { fontSize: 18, fontWeight: "800", color: "#111827" },
-  statLabel: { fontSize: 10, color: "#64748B", marginTop: 3, textAlign: "center" },
-  primaryButton: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 16, marginTop: 16, borderRadius: 10, backgroundColor: BLUE },
+  stat: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 13, paddingHorizontal: 4, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 13, backgroundColor: "#FFFFFF" },
+  statValue: { fontSize: 18, fontWeight: "800", color: "#1F1F1F" },
+  statLabel: { fontSize: 10, color: "#444746", marginTop: 3, textAlign: "center" },
+  primaryButton: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 16, marginTop: 16, borderRadius: 999, backgroundColor: BLUE },
   primaryText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
-  secondaryButton: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 9, borderRadius: 10, borderWidth: 1, borderColor: BLUE, backgroundColor: "#FFFFFF" },
+  secondaryButton: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 9, borderRadius: 999, borderWidth: 1, borderColor: BLUE, backgroundColor: "#FFFFFF" },
   secondaryText: { color: BLUE, fontSize: 14, fontWeight: "700" },
   disabled: { opacity: 0.55 },
-  notice: { marginTop: 10, padding: 11, borderRadius: 9, backgroundColor: "#EFF6FF", color: "#1D4ED8", fontSize: 12, lineHeight: 17 },
+  notice: { marginTop: 10, padding: 11, borderRadius: 9, backgroundColor: "#D3E3FD", color: "#1D4ED8", fontSize: 12, lineHeight: 17 },
   error: { marginBottom: 10, padding: 10, borderRadius: 8, backgroundColor: "#FFF7ED", color: "#9A3412", fontSize: 12 },
   section: { marginTop: 20 },
-  sectionTitle: { fontSize: 18, fontWeight: "800", color: "#111827", marginBottom: 10 },
+  sectionTitle: { fontSize: 18, fontWeight: "800", color: "#1F1F1F", marginBottom: 10 },
   screenshots: { gap: 12, paddingVertical: 4, paddingRight: 8 },
-  screenshotFrame: { width: 192, height: 240, borderRadius: 14, borderWidth: 1, borderColor: "#CBD5E1", padding: 4, backgroundColor: "#F8FAFC", overflow: "hidden" },
+  screenshotFrame: { width: 192, height: 240, borderRadius: 14, borderWidth: 1, borderColor: "#DADCE0", padding: 4, backgroundColor: "#F8FAFC", overflow: "hidden" },
   websiteScreenshotFrame: { width: 300, height: 150 },
   screenshot: { width: "100%", height: "100%", borderRadius: 10, backgroundColor: "#EFF4FA" },
-  panel: { marginTop: 18, padding: 16, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 14, backgroundColor: "#FFFFFF" },
-  body: { fontSize: 13, lineHeight: 20, color: "#475569" },
-  muted: { fontSize: 11, lineHeight: 17, color: "#64748B", marginTop: 4 },
-  versionRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
-  versionTitle: { fontSize: 13, fontWeight: "700", color: "#111827" },
+  panel: { marginTop: 18, padding: 16, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16, backgroundColor: "#F8F9FA" },
+  body: { fontSize: 13, lineHeight: 20, color: "#444746" },
+  muted: { fontSize: 11, lineHeight: 17, color: "#444746", marginTop: 4 },
+  versionRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  versionTitle: { fontSize: 13, fontWeight: "700", color: "#1F1F1F" },
   reviewForm: { padding: 12, marginBottom: 14, borderRadius: 12, backgroundColor: "#F1F5F9" },
   stars: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
   starButton: { minWidth: 36, minHeight: 40, alignItems: "center", justifyContent: "center" },
-  reviewInput: { minHeight: 88, maxHeight: 150, marginTop: 10, padding: 12, borderRadius: 9, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#FFFFFF", color: "#111827", textAlignVertical: "top", fontSize: 14 },
-  reviewButton: { minHeight: 40, alignSelf: "flex-start", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 9, borderRadius: 8, backgroundColor: BLUE },
+  reviewInput: { minHeight: 88, maxHeight: 150, marginTop: 10, padding: 12, borderRadius: 9, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF", color: "#1F1F1F", textAlignVertical: "top", fontSize: 14 },
+  reviewButton: { minHeight: 40, alignSelf: "flex-start", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 9, borderRadius: 999, backgroundColor: BLUE },
   reviewButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
-  reviewRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#E5E7EB" },
+  reviewRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   reviewStars: { flexDirection: "row", alignItems: "center", gap: 2 },
   trust: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 18, paddingHorizontal: 2 },
-  trustText: { flex: 1, fontSize: 11, lineHeight: 16, color: "#64748B" },
+  trustText: { flex: 1, fontSize: 11, lineHeight: 16, color: "#444746" },
 });
