@@ -313,7 +313,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="dark" />
-      <NativeStatusBar barStyle="dark-content" backgroundColor="#F6F7FB" />
+      <NativeStatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
       <View style={[styles.container, mode === "developer" && styles.developerContainer, mode === "social" && socialDetailFullScreen && styles.socialProfileContainer]}>
         {mode === "developer" ? <DeveloperScreen onExit={() => setMode("user")} /> : mode === "social" && socialDetailFullScreen ? <View style={styles.nativeScreen}>{renderContent()}</View> : <>
           <View style={styles.topBar}><View><Text style={styles.overline}>Malawian App Store</Text><Text style={styles.title}>{mode === "social" ? "Social" : "MAS storefront"}</Text></View><Text style={styles.liveBadge}>{isSupabaseConfigured ? "Live" : "Preview"}</Text></View>
@@ -328,7 +328,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F6F7FB" },
+  safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   container: { flex: 1, paddingHorizontal: 16, paddingTop: Platform.OS === "android" ? 8 : 4 },
   developerContainer: { paddingHorizontal: 0, paddingTop: 0 },
   socialProfileContainer: { paddingHorizontal: 0, paddingTop: 0 },
