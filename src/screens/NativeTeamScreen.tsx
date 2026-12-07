@@ -150,9 +150,9 @@ export default function NativeTeamScreen({ onBack, onUpgrade }: Props) {
       <Text style={styles.title}>Team collaboration</Text>
       <Text style={styles.subtitle}>Invite collaborators, manage access and review workspace activity.</Text>
     </View>
-    {loading ? <View style={styles.center}><ActivityIndicator color={BLUE} /><Text style={styles.muted}>Checking Developer Pro access…</Text></View> :
+    {loading ? <View style={styles.center}><ActivityIndicator color={BLUE} /><Text style={styles.muted}>Checking your plan…</Text></View> :
       error ? <View style={styles.card}><Text style={styles.cardTitle}>Unable to load workspace</Text><Text style={styles.muted}>{error}</Text><Action label="Retry" onPress={() => void load()} /></View> :
-      !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team collaboration is postponed</Text><Text style={styles.muted}>Team collaboration will be introduced after MAS completes launch readiness. It is not required for basic publishing.</Text><Action label="View premium tools status" onPress={onUpgrade} /></View> :
+      !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team tools are coming soon</Text><Text style={styles.muted}>You can still publish and manage your own listings. Team access will be announced when it becomes available.</Text><Action label="View plan details" onPress={onUpgrade} /></View> :
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Invite a member</Text>
