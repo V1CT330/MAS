@@ -83,7 +83,7 @@ export default function NativeScreenshotGallery({
 const styles = StyleSheet.create({
   section: { marginTop: 12 },
   compactSection: { marginTop: 8 },
-  sectionTitle: { fontSize: 18, fontWeight: "600", color: "#1F1F1F", marginBottom: 10 },
+  sectionTitle: { fontFamily: "Roboto", fontSize: 18, fontWeight: "600", color: "#1F1F1F", marginBottom: 10 },
   strip: { gap: 8, paddingVertical: 2, paddingRight: 8 },
   viewer: { flex: 1, backgroundColor: "#F8FAFF", justifyContent: "center" },
 });
