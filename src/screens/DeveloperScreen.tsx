@@ -307,7 +307,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       case "/advertise": setActiveWorkflow("advertise"); break;
       case "/spotlight": setActiveWorkflow("spotlight"); break;
       case "/console/security": setActiveWorkflow("security"); break;
-      default: setError("This developer tool is not available in the native app yet."); break;
+      default: setError("This section is not available yet. Return to your dashboard or contact MAS support for help."); break;
     }
   };
 
@@ -551,7 +551,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         </View>
         <Text style={styles.body}>{proActive
           ? "Your legacy Developer Pro access remains active until " + (subscription?.current_period_end?.slice(0, 10) ?? "the recorded end date") + "."
-          : "Developer Mode is free. Each published app or website costs MK1,000/month or MK12,000/year. Developer Pro is postponed."}</Text>
+          : "Developer Mode is free. Publishing costs MK1,000 per month or MK12,000 per year for each app or website. Premium tools are coming soon."}</Text>
         <Button title={proActive ? "Manage legacy access" : "Premium tools status"} onPress={() => setActiveWorkflow("subscription")} />
       </View>
 
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   reputationValueRow: { flexDirection: "row", alignItems: "baseline", gap: 5, marginTop: 15 },
   reputationValue: { color: "#1F1F1F", fontSize: 31, fontWeight: "600" },
   proActiveBadge: { backgroundColor: "#E7F7EE" },
-  proPostponedBadge: { backgroundColor: "#F2F4F7" },
+  proPostponedBadge: { backgroundColor: "#FEF7E0" },
   productInfo: { flex: 1, minWidth: 0 }, productName: { color: "#2B394D", fontSize: 14, fontWeight: "700" },
   status: { overflow: "hidden", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5, fontSize: 11, fontWeight: "700" },
   statusLive: { color: "#0B57D0", backgroundColor: "#D3E3FD" }, statusRejected: { color: "#A33E36", backgroundColor: "#FCEDEA" }, statusPending: { color: "#B06000", backgroundColor: "#FEF7E0" }, statusNeutral: { color: "#444746", backgroundColor: "#DADCE0" },
