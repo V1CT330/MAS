@@ -69,7 +69,7 @@ export default function NativeTestingScreen({ onBack, onUpgrade, onSelectListing
       {loading ? <ActivityIndicator color="#0B57D0" style={{ marginTop: 24 }} /> : null}
       {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.retry}><Text style={styles.link}>Retry</Text></TouchableOpacity></View> : null}
       {!loading && !error && !hasPro ? <View style={styles.card}>
-        <Text style={styles.cardTitle}>Beta testing tools are postponed</Text>
+        <Text style={styles.cardTitle}>Beta testing tools are coming soon</Text>
         <Text style={styles.body}>Beta testing will be introduced after MAS completes launch readiness. It is not required for basic publishing.</Text>
         <TouchableOpacity style={styles.primary} onPress={onUpgrade}><Text style={styles.primaryText}>View premium tools status</Text></TouchableOpacity>
       </View> : null}
@@ -97,19 +97,19 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 18, paddingBottom: 36 },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 10, marginBottom: 8 },
-  link: { color: "#0B57D0", fontSize: 13, fontWeight: "700" },
-  heading: { color: "#1F1F1F", fontSize: 23, fontWeight: "800" },
-  body: { color: "#444746", fontSize: 13, lineHeight: 20, marginTop: 7 },
+  link: { color: "#0B57D0", fontFamily: "Roboto", fontSize: 13, fontWeight: "600" },
+  heading: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 23, fontWeight: "600" },
+  body: { color: "#444746", fontFamily: "Roboto", fontSize: 13, lineHeight: 20, marginTop: 7 },
   card: { backgroundColor: "#F8F9FA", borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16, padding: 15, marginTop: 16 },
-  cardTitle: { color: "#1F1F1F", fontSize: 16, fontWeight: "800" },
+  cardTitle: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 16, fontWeight: "600" },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   flex: { flex: 1, minWidth: 0 },
-  name: { color: "#1F1F1F", fontSize: 13, fontWeight: "700" },
-  meta: { color: "#444746", fontSize: 11, marginTop: 4 },
-  status: { color: "#35506F", backgroundColor: "#EFF4FA", borderRadius: 999, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700" },
+  name: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 13, fontWeight: "600" },
+  meta: { color: "#444746", fontFamily: "Roboto", fontSize: 11, marginTop: 4 },
+  status: { color: "#35506F", backgroundColor: "#EFF4FA", borderRadius: 999, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontFamily: "Roboto", fontSize: 10, fontWeight: "600" },
   primary: { marginTop: 14, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
-  primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
+  primaryText: { color: "#FFFFFF", fontFamily: "Roboto", fontSize: 14, fontWeight: "600", letterSpacing: 0.2, textAlign: "center" },
   error: { backgroundColor: "#FFF7ED", borderRadius: 10, padding: 12, marginTop: 14 },
-  errorText: { color: "#9A3412", fontSize: 12, marginBottom: 8 },
+  errorText: { color: "#9A3412", fontFamily: "Roboto", fontSize: 12, marginBottom: 8 },
   retry: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
 });

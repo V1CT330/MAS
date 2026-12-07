@@ -150,9 +150,9 @@ export default function NativeTeamScreen({ onBack, onUpgrade }: Props) {
       <Text style={styles.title}>Team collaboration</Text>
       <Text style={styles.subtitle}>Invite collaborators, manage access and review workspace activity.</Text>
     </View>
-    {loading ? <View style={styles.center}><ActivityIndicator color={BLUE} /><Text style={styles.muted}>Checking Developer Pro access…</Text></View> :
+    {loading ? <View style={styles.center}><ActivityIndicator color={BLUE} /><Text style={styles.muted}>Checking your plan…</Text></View> :
       error ? <View style={styles.card}><Text style={styles.cardTitle}>Unable to load workspace</Text><Text style={styles.muted}>{error}</Text><Action label="Retry" onPress={() => void load()} /></View> :
-      !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team collaboration is postponed</Text><Text style={styles.muted}>Team collaboration will be introduced after MAS completes launch readiness. It is not required for basic publishing.</Text><Action label="View premium tools status" onPress={onUpgrade} /></View> :
+      !hasPro ? <View style={styles.card}><Text style={styles.pill}>DEVELOPER PRO</Text><Text style={styles.cardTitle}>Team tools are coming soon</Text><Text style={styles.muted}>You can still publish and manage your own listings. Team access will be announced when it becomes available.</Text><Action label="View plan details" onPress={onUpgrade} /></View> :
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Invite a member</Text>
@@ -184,35 +184,35 @@ function Action({ label, onPress, disabled }: { label: string; onPress: () => vo
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F7F9FC" },
+  root: { flex: 1, backgroundColor: "#FFFFFF" },
   header: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 16, backgroundColor: "#FFF", borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
-  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, alignSelf: "flex-start" }, backText: { color: BLUE, fontSize: 13, fontWeight: "700" },
-  eyebrow: { color: "#444746", fontSize: 10, fontWeight: "800", letterSpacing: 1, marginTop: 7 },
-  title: { color: "#182230", fontSize: 24, fontWeight: "800", marginTop: 5 },
-  subtitle: { color: "#444746", fontSize: 13, lineHeight: 19, marginTop: 5 },
+  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, alignSelf: "flex-start" }, backText: { color: BLUE, fontFamily: "Roboto", fontSize: 13, fontWeight: "600" },
+  eyebrow: { color: "#444746", fontFamily: "Roboto", fontSize: 10, fontWeight: "600", letterSpacing: 1, marginTop: 7 },
+  title: { color: "#182230", fontFamily: "Roboto", fontSize: 24, fontWeight: "600", marginTop: 5 },
+  subtitle: { color: "#444746", fontFamily: "Roboto", fontSize: 13, lineHeight: 19, marginTop: 5 },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   card: { backgroundColor: "#F8F9FA", borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16, padding: 16, gap: 10 },
-  cardTitle: { color: "#1F1F1F", fontSize: 17, fontWeight: "800" },
-  count: { color: "#444746", fontSize: 13 },
-  label: { color: "#1F1F1F", fontSize: 12, fontWeight: "700", marginTop: 5 },
+  cardTitle: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 17, fontWeight: "600" },
+  count: { color: "#444746", fontFamily: "Roboto", fontSize: 13 },
+  label: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 12, fontWeight: "600", marginTop: 5 },
   input: { borderWidth: 1, borderColor: "#DADCE0", borderRadius: 11, paddingHorizontal: 12, minHeight: 46, color: "#1F1F1F", backgroundColor: "#FFF" },
   roleRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   roleOption: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: "#DCE3ED", backgroundColor: "#FFF" },
   roleSelected: { backgroundColor: "#D3E3FD", borderColor: BLUE },
-  roleText: { color: "#444746", fontSize: 12, fontWeight: "700" },
+  roleText: { color: "#444746", fontFamily: "Roboto", fontSize: 12, fontWeight: "600" },
   roleTextSelected: { color: BLUE },
-  hint: { color: "#444746", fontSize: 11 },
+  hint: { color: "#444746", fontFamily: "Roboto", fontSize: 11 },
   primary: { minHeight: 46, borderRadius: 999, backgroundColor: BLUE, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 5 },
-  disabled: { opacity: 0.55 }, primaryText: { color: "#FFF", fontSize: 13, fontWeight: "800" },
+  disabled: { opacity: 0.55 }, primaryText: { color: "#FFF", fontFamily: "Roboto", fontSize: 13, fontWeight: "600" },
   member: { borderTopWidth: 1, borderTopColor: "#DADCE0", paddingTop: 12, gap: 8 },
-  memberInfo: { gap: 3 }, memberEmail: { color: "#1F1F1F", fontSize: 13, fontWeight: "700" },
+  memberInfo: { gap: 3 }, memberEmail: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 13, fontWeight: "600" },
   smallRole: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: "#DCE3ED" },
-  smallRoleText: { color: "#444746", fontSize: 10, fontWeight: "700" },
-  muted: { color: "#444746", fontSize: 12, lineHeight: 18 }, mutedSmall: { color: "#444746", fontSize: 10 },
-  textAction: { alignSelf: "flex-start", paddingVertical: 7 }, actionText: { color: BLUE, fontSize: 12, fontWeight: "700" },
-  remove: { alignSelf: "flex-start", paddingVertical: 7 }, removeText: { color: "#B42318", fontSize: 12, fontWeight: "700" },
+  smallRoleText: { color: "#444746", fontFamily: "Roboto", fontSize: 10, fontWeight: "600" },
+  muted: { color: "#444746", fontFamily: "Roboto", fontSize: 12, lineHeight: 18 }, mutedSmall: { color: "#444746", fontFamily: "Roboto", fontSize: 10 },
+  textAction: { alignSelf: "flex-start", paddingVertical: 7 }, actionText: { color: BLUE, fontFamily: "Roboto", fontSize: 12, fontWeight: "600" },
+  remove: { alignSelf: "flex-start", paddingVertical: 7 }, removeText: { color: "#B42318", fontFamily: "Roboto", fontSize: 12, fontWeight: "600" },
   activity: { borderTopWidth: 1, borderTopColor: "#DADCE0", paddingTop: 9, gap: 3 },
-  activityText: { color: "#1F1F1F", fontSize: 12, lineHeight: 17 },
-  pill: { color: BLUE, fontSize: 10, fontWeight: "800", letterSpacing: 1 , borderRadius: 999},
+  activityText: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 12, lineHeight: 17 },
+  pill: { color: BLUE, fontFamily: "Roboto", fontSize: 10, fontWeight: "600", letterSpacing: 1 , borderRadius: 999},
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
 });

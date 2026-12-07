@@ -60,18 +60,18 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
     <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back-outline" size={20} color="#0B57D0" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Premium developer tools</Text>
-    <Text style={s.copy}>Developer Pro is postponed while MAS completes launch readiness.</Text>
+    <Text style={s.copy}>Developer Pro is temporarily unavailable. Basic Developer Mode and per-listing publishing remain available.</Text>
 
     <View style={s.panel}>
-      <Text style={s.copy}>No Pro price or new checkout is currently offered.</Text>
+      <Text style={s.copy}>You can continue publishing without a Pro subscription.</Text>
       <View style={[s.statusPill, active ? s.active : s.inactive]}><Text style={s.statusText}>{active ? (trialing ? "Free trial" : cancelled ? "Cancelled · access remains active" : "Active") : "Free plan"}</Text></View>
       {periodEnd ? <Text style={s.copy}>{cancelled ? "Access ends" : trialing ? "Trial ends" : "Current period ends"} {periodEnd}</Text> : null}
-      <Text style={s.body}>{active ? (trialing ? "Your Developer Pro trial is active. Pro access continues until the trial period ends." : "Your Pro entitlement is currently active.") : "New Developer Pro subscriptions are paused. Basic Developer Mode and per-listing publishing remain separate."}</Text>
-      <TouchableOpacity accessibilityRole="button" disabled style={[s.button, s.disabled]}>
-        <Text style={s.buttonText}>New Pro subscriptions are paused</Text>
+      <Text style={s.body}>{active ? (trialing ? "Your Developer Pro trial is active until its end date." : "Your existing Developer Pro access is active.") : "New Developer Pro subscriptions are paused. Basic Developer Mode and per-listing publishing remain available."}</Text>
+      {!active ? <View style={s.statusPill}><Text style={s.statusText}>New subscriptions paused</Text></View> : null}
+      <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.button}>
+        <Text style={s.buttonText}>Return to Developer Mode</Text>
       </TouchableOpacity>
-      <Text style={s.note}>Subscription checkout and cancellation are not yet implemented in the native app. This screen will not redirect you to a website.</Text>
-      <Text style={s.note}>New Pro trials are paused. Existing Pro access remains available only until its recorded expiry date. Payments and cancellations remain server-side; this screen never writes subscription status directly.</Text>
+      {active ? <Text style={s.note}>Your current access remains available until its recorded end date.</Text> : null}
     </View>
 
     <View style={s.section}>
@@ -88,7 +88,7 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
     <View style={s.section}>
       <Text style={s.heading}>Important</Text>
       <Text style={s.copy}>Developer Pro is not required to receive legitimate future earnings. Identity verification is free and cannot be purchased through a subscription.</Text>
-      <Text style={s.copy}>MAS does not currently offer a developer wallet or withdrawals. Those features remain unavailable until a verified payment ledger and payout system are implemented.</Text>
+      <Text style={s.copy}>A developer wallet and withdrawals are not available yet. We’ll share an update when you can receive and manage earnings here.</Text>
     </View>
     <TouchableOpacity onPress={() => void refresh()} style={s.refresh}><Text style={s.refreshText}>Refresh subscription status</Text></TouchableOpacity>
     {message ? <Text accessibilityRole="alert" style={s.message}>{message}</Text> : null}
@@ -100,27 +100,27 @@ const s = StyleSheet.create({
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
-  backText: { color: "#0B57D0", fontSize: 13, fontWeight: "600" },
-  eyebrow: { color: "#0B57D0", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
-  title: { color: "#1F1F1F", fontSize: 28, lineHeight: 36, fontWeight: "700", marginTop: 4 },
-  copy: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 6 },
+  backText: { color: "#0B57D0", fontFamily: "Roboto", fontSize: 13, fontWeight: "600" },
+  eyebrow: { color: "#0B57D0", fontFamily: "Roboto", fontSize: 10, fontWeight: "600", letterSpacing: 1 },
+  title: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 28, lineHeight: 36, fontWeight: "600", marginTop: 4 },
+  copy: { color: "#444746", fontFamily: "Roboto", fontSize: 14, lineHeight: 20, marginTop: 6 },
   panel: { backgroundColor: "#F8F9FA", borderRadius: 16, padding: 20, marginTop: 16, borderWidth: 1, borderColor: "#DADCE0" },
-  price: { color: "#1F1F1F", fontSize: 29, fontWeight: "700" },
+  price: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 29, fontWeight: "600" },
   statusPill: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: 12 },
   active: { backgroundColor: "#D3E3FD" },
   inactive: { backgroundColor: "#FEF7E0" },
-  statusText: { color: "#B06000", fontSize: 12, fontWeight: "700" },
-  body: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 12 },
+  statusText: { color: "#B06000", fontFamily: "Roboto", fontSize: 12, fontWeight: "600" },
+  body: { color: "#444746", fontFamily: "Roboto", fontSize: 14, lineHeight: 20, marginTop: 12 },
   button: { minHeight: 44, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#0B57D0", marginTop: 16, paddingHorizontal: 12 },
-  buttonText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
+  buttonText: { color: "#FFF", fontFamily: "Roboto", fontSize: 12, fontWeight: "600" },
   disabled: { opacity: 0.5 },
-  note: { color: "#444746", fontSize: 12, lineHeight: 15, marginTop: 12 },
+  note: { color: "#444746", fontFamily: "Roboto", fontSize: 12, lineHeight: 15, marginTop: 12 },
   section: { marginTop: 22 },
-  heading: { color: "#1F1F1F", fontSize: 16, fontWeight: "700" },
+  heading: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 16, fontWeight: "600" },
   benefit: { flexDirection: "row", alignItems: "flex-start", gap: 9, marginTop: 12 },
-  check: { color: "#0B57D0", fontWeight: "800" },
-  benefitText: { color: "#444746", fontSize: 14, flex: 1 },
+  check: { color: "#0B57D0", fontWeight: "600" },
+  benefitText: { color: "#444746", fontFamily: "Roboto", fontSize: 14, flex: 1 },
   refresh: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
-  refreshText: { color: "#0B57D0", fontSize: 12, fontWeight: "700" },
-  message: { color: "#444746", fontSize: 14, lineHeight: 18, marginTop: 8 },
+  refreshText: { color: "#0B57D0", fontFamily: "Roboto", fontSize: 12, fontWeight: "600" },
+  message: { color: "#444746", fontFamily: "Roboto", fontSize: 14, lineHeight: 18, marginTop: 8 },
 });
