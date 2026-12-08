@@ -85,6 +85,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const [dismissedFriendIds, setDismissedFriendIds] = useState<Set<string>>(() => new Set());
   const [profilePage, setProfilePage] = useState<string | null>(null);
   const [profileTab, setProfileTab] = useState<"Posts"|"Photos"|"Listings"|"About">("Posts");
+  const [profileEditorOpen, setProfileEditorOpen] = useState(false);
+  const [profileEditorName, setProfileEditorName] = useState("");
+  const [profileEditorBio, setProfileEditorBio] = useState("");
+  const [profileSaveBusy, setProfileSaveBusy] = useState(false);
+  const [profileMediaBusy, setProfileMediaBusy] = useState<"avatar"|"cover"|null>(null);
+  const [profileStats, setProfileStats] = useState<Record<string,{posts:number|null;friends:number|null;listings:number|null;apps:number|null}>>({});
   const [focusedPostId, setFocusedPostId] = useState<string | null>(null);
   const [focusedCommentId, setFocusedCommentId] = useState<string | null>(null);
   const [section, setSection] = useState<"Feed" | "Friends" | "Messages" | "Notifications" | "Search" | "Find Investors" | "Monetization" | "My profile">("Feed");
@@ -234,7 +240,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       const [postRes, connectionRes, messageRes, meRes, peopleRes, alertRes, investRes, directoryRes, opportunitiesRes, adsRes, listingsRes, projectsRes, storyRes] = await Promise.all([
         supabase.from("social_posts").select("id,author_id,body,created_at,media_url,media_type").order("created_at", { ascending: false }).limit(50),
         supabase.from("social_connections").select("id,requester_id,recipient_id,status,created_at").or("requester_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: false }),
-        supabase.from("social_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: true }).limit(300),
+        supabase.from("social_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: false }).limit(300),
         supabase.from("public_profiles").select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").eq("id", me).maybeSingle(),
         supabase.from("public_profiles").select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").order("display_name",{ascending:true}).limit(100),
         supabase.from("social_notifications").select("id,title,body,read,created_at,target_type,actor_id,post_id,comment_id,connection_id").eq("user_id",me).order("created_at",{ascending:false}).limit(50),
@@ -344,6 +350,31 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   useEffect(() => { if (focusedPostId && (!commentTarget || commentTarget.postId !== focusedPostId)) setCommentTarget({postId:focusedPostId,parentId:null}); }, [focusedPostId, commentTarget]);
 
   const acceptedIds = useMemo(() => new Set(connections.filter(c => c.status === "accepted").map(c => c.requester_id === userId ? c.recipient_id : c.requester_id)), [connections,userId]);
+  const visibleProfileId = profilePage || (section === "My profile" ? userId : null);
+  useEffect(() => {
+    if (!visibleProfileId) return;
+    let cancelled = false;
+    const loadExactProfileStats = async () => {
+      setProfileStats(current => ({...current,[visibleProfileId]:{posts:null,friends:null,listings:null,apps:null}}));
+      const [postCount,friendCount,listingCount,appCount] = await Promise.all([
+        supabase.from("social_posts").select("id",{count:"exact",head:true}).eq("author_id",visibleProfileId),
+        supabase.from("social_connections").select("id",{count:"exact",head:true}).eq("status","accepted").or("requester_id.eq."+visibleProfileId+",recipient_id.eq."+visibleProfileId),
+        supabase.from("listings").select("id",{count:"exact",head:true}).eq("developer_id",visibleProfileId).eq("status","published"),
+        supabase.from("listings").select("id",{count:"exact",head:true}).eq("developer_id",visibleProfileId).eq("status","published").eq("kind","app"),
+      ]);
+      if (cancelled) return;
+      const failures = [postCount.error,friendCount.error,listingCount.error,appCount.error].filter(Boolean);
+      if (failures.length) setError(failures.map(item=>item?.message).join(" "));
+      setProfileStats(current => ({...current,[visibleProfileId]:{
+        posts:postCount.error?null:(postCount.count??0),
+        friends:friendCount.error?null:(friendCount.count??0),
+        listings:listingCount.error?null:(listingCount.count??0),
+        apps:appCount.error?null:(appCount.count??0),
+      }}));
+    };
+    void loadExactProfileStats();
+    return () => { cancelled = true; };
+  }, [visibleProfileId]);
   const people = useMemo(() => Object.values(profiles).filter(p => p.id !== userId), [profiles,userId]);
   const storyGroups = useMemo(() => {
     const grouped: Record<string,Story[]> = {};
@@ -371,21 +402,21 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     return () => { clearTimeout(timer); storyProgress.stopAnimation(); };
   }, [activeStory?.id, activeStoryIndex, activeStoryUserId, stories]);
   const commentsByPost = useMemo(() => { const out: Record<string, Comment[]> = {}; for (const c of comments) (out[c.post_id] ??= []).push(c); return out; }, [comments]);
-  const threadMessages = messages.filter(m => selectedPerson && ((m.sender_id === userId && m.recipient_id === selectedPerson) || (m.sender_id === selectedPerson && m.recipient_id === userId)));
-  const nameForSearch = (profile: Profile) => profile.developer_name || profile.display_name || "MAS member";
+  const threadMessages = messages.filter(m => selectedPerson && ((m.sender_id === userId && m.recipient_id === selectedPerson) || (m.sender_id === selectedPerson && m.recipient_id === userId))).sort((a,b)=>new Date(a.created_at).getTime()-new Date(b.created_at).getTime());
+  const nameForSearch = (profile: Profile) => profile.display_name || profile.developer_name || "MAS member";
   const conversationPeople = useMemo(() => {
     const term = messageSearchTerm.trim().toLocaleLowerCase();
     return people
       .filter(person => newMessageMode || acceptedIds.has(person.id) || messages.some(message => message.sender_id === person.id || message.recipient_id === person.id))
       .filter(person => !term || nameForSearch(person).toLocaleLowerCase().includes(term))
       .sort((a,b) => {
-        const aLast = [...messages].reverse().find(message => message.sender_id===a.id || message.recipient_id===a.id);
-        const bLast = [...messages].reverse().find(message => message.sender_id===b.id || message.recipient_id===b.id);
+        const aLast = messages.find(message => message.sender_id===a.id || message.recipient_id===a.id);
+        const bLast = messages.find(message => message.sender_id===b.id || message.recipient_id===b.id);
         return new Date(bLast?.created_at ?? 0).getTime() - new Date(aLast?.created_at ?? 0).getTime();
       });
   }, [people,acceptedIds,messages,messageSearchTerm,newMessageMode,nameForSearch]);
   const activeMessageFriends = useMemo(() => people.filter(person => acceptedIds.has(person.id)).sort((a,b) => nameForSearch(a).localeCompare(nameForSearch(b))), [people,acceptedIds,nameForSearch]);
-  const name = (id: string) => profiles[id]?.developer_name || profiles[id]?.display_name || "MAS member";
+  const name = (id: string) => profiles[id]?.display_name || profiles[id]?.developer_name || "MAS member";
   const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
   const searchSponsored = sponsored.filter(ad => ad.placements?.includes("social_search"));
   const searchAdCardWidth = Math.max(280, Dimensions.get("window").width - 40);
@@ -482,6 +513,73 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     } finally {
       setSearchInstallId(null);
     }
+  };
+
+  const openProfileEditor = () => {
+    if (!userId) { onRequireAuth(); return; }
+    const profile = profiles[userId];
+    if (!profile) { Alert.alert("Profile unavailable","Your profile could not be loaded. Refresh and try again."); return; }
+    setProfileEditorName(profile.display_name || profile.developer_name || "");
+    setProfileEditorBio(profile.bio || "");
+    setProfileEditorOpen(true);
+  };
+
+  const saveProfileEditor = async () => {
+    if (!userId || profileSaveBusy) return;
+    const displayName = profileEditorName.trim();
+    const bio = profileEditorBio.trim();
+    if (displayName.length > 80 || bio.length > 300) {
+      Alert.alert("Check your details","Display name must be 80 characters or fewer and bio 300 characters or fewer.");
+      return;
+    }
+    setProfileSaveBusy(true);
+    try {
+      const {data,error:updateError} = await supabase.from("profiles").update({display_name:displayName||null,bio:bio||null}).eq("id",userId).select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").maybeSingle();
+      if (updateError) throw updateError;
+      if (!data) throw new Error("Your profile was not updated. Check your account permissions and try again.");
+      setProfiles(current=>({...current,[userId]:{...current[userId],...(data as Profile)}}));
+      setProfileEditorOpen(false);
+    } catch(e) {
+      Alert.alert("Could not save profile",e instanceof Error?e.message:"Please try again.");
+    } finally { setProfileSaveBusy(false); }
+  };
+
+  const pickProfileImage = async (target:"avatar"|"cover") => {
+    if (!userId || profileMediaBusy) return;
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) { Alert.alert("Photo access needed","Allow photo library access to update your profile image."); return; }
+    const result = await ImagePicker.launchImageLibraryAsync({mediaTypes:["images"],allowsEditing:true,aspect:target==="avatar"?[1,1]:[16,5],quality:0.82});
+    if (result.canceled || !result.assets[0]) return;
+    const asset = result.assets[0];
+    const mimeType = asset.mimeType || "image/jpeg";
+    if (!["image/jpeg","image/png","image/webp"].includes(mimeType)) { Alert.alert("Unsupported image","Choose a JPG, PNG or WebP image."); return; }
+    if (asset.fileSize && asset.fileSize > 10*1024*1024) { Alert.alert("Image too large","Choose an image smaller than 10 MB."); return; }
+    setProfileMediaBusy(target);
+    try {
+      const publicUrl = await uploadFile(asset.uri,asset.fileName||(target+"-"+Date.now()+".jpg"),mimeType,userId);
+      const column = target==="avatar"?"avatar_url":"cover_image_url";
+      const {error:updateError} = await supabase.from("profiles").update({[column]:publicUrl}).eq("id",userId);
+      if (updateError) throw updateError;
+      setProfiles(current=>({...current,[userId]:{...current[userId],[column]:publicUrl}}));
+      if (target==="avatar") {
+        setOwnAvatarUrl(publicUrl);
+        setProfileAvatarUrls(current=>({...current,[userId]:publicUrl}));
+      } else setProfileCoverUrls(current=>({...current,[userId]:publicUrl}));
+    } catch(e) {
+      Alert.alert("Upload failed",e instanceof Error?e.message:"Could not update your profile image.");
+    } finally { setProfileMediaBusy(null); }
+  };
+
+  const shareProfile = async (id:string) => {
+    const message = name(id)+" on MAS\nhttps://malawian-app-store-j6pm.vercel.app\nProfile ID: "+id;
+    try { await Share.share({message,title:"MAS profile"}); }
+    catch(e) { Alert.alert("Could not share profile",e instanceof Error?e.message:"Please try again."); }
+  };
+  const showProfileOptions = (id:string,isOwner:boolean) => {
+    const actions = isOwner
+      ? [{text:"Edit profile",onPress:openProfileEditor},{text:"Share profile",onPress:()=>void shareProfile(id)},{text:"Cancel",style:"cancel" as const}]
+      : [{text:"Share profile",onPress:()=>void shareProfile(id)},{text:"Cancel",style:"cancel" as const}];
+    Alert.alert("Profile options",name(id),actions);
   };
 
   const sharePost = async (post: Post) => {
@@ -825,30 +923,31 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     return <View style={s.profilePage}>
       <View style={s.profileCoverWrap}>
         {profileCoverUrls[id] ? <Image source={{uri:profileCoverUrls[id]}} style={s.cover} resizeMode="cover" onError={() => setProfileCoverUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.coverPlaceholder}><MaterialCommunityIcons name="image-outline" size={38} color="#FFFFFF" /></View>}
-        {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update cover photo" onPress={()=>Alert.alert("Profile editing","Profile photo and bio editing are not implemented in the current Social screen yet.")} style={s.coverCamera}><MaterialCommunityIcons name="camera" size={17} color="#FFFFFF"/></TouchableOpacity> : null}
+        {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update cover photo" onPress={()=>void pickProfileImage("cover")} style={s.coverCamera}><MaterialCommunityIcons name="camera" size={17} color="#FFFFFF"/></TouchableOpacity> : null}
       </View>
       <View style={s.profileIdentity}>
         <View style={s.profileAvatarOverlap}>
           {profileAvatarUrls[id] ? <Image source={{uri:profileAvatarUrls[id]}} style={s.avatarLarge} resizeMode="cover" onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.avatarLarge}><Text style={s.avatarText}>{name(id).slice(0,1).toUpperCase()}</Text></View>}
-          {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update profile photo" onPress={()=>Alert.alert("Profile editing","Profile photo and bio editing are not implemented in the current Social screen yet.")} style={s.avatarCamera}><MaterialCommunityIcons name="camera" size={14} color="#FFFFFF"/></TouchableOpacity> : null}
+          {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update profile photo" onPress={()=>void pickProfileImage("avatar")} style={s.avatarCamera}><MaterialCommunityIcons name="camera" size={14} color="#FFFFFF"/></TouchableOpacity> : null}
         </View>
         <View style={s.profileNameBlock}><View style={s.verifiedNameRow}><Text style={s.profileDisplayName}>{name(id)}</Text>{p.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><MaterialCommunityIcons name="check-decagram" size={14} color="#FFFFFF" /></View> : null}</View>{p.kyc_status === "approved" ? <Text style={s.verifiedLabel}>Verified developer</Text> : null}</View>
       </View>
-      {p.bio ? <Text style={s.profileBio}>{p.bio}</Text> : isOwner ? <TouchableOpacity accessibilityRole="button" onPress={()=>Alert.alert("Profile editing","Profile photo and bio editing are not implemented in the current Social screen yet.")} style={s.addBioLink}><Text style={s.addBioText}>Add a bio...</Text></TouchableOpacity> : null}
+      {p.bio ? <TouchableOpacity accessibilityRole="button" onPress={openProfileEditor}><Text style={s.profileBio}>{p.bio}</Text></TouchableOpacity> : isOwner ? <TouchableOpacity accessibilityRole="button" onPress={openProfileEditor} style={s.addBioLink}><Text style={s.addBioText}>Add a bio...</Text></TouchableOpacity> : null}
       <View style={s.profileActionRow}>
         {isOwner ? <>
           <TouchableOpacity accessibilityRole="button" onPress={()=>setStoryCreateOpen(true)} style={s.profilePrimaryAction}><MaterialCommunityIcons name="plus" size={18} color="#FFFFFF"/><Text style={s.profilePrimaryActionText}>Add to story</Text></TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" onPress={()=>Alert.alert("Profile editing","Profile photo and bio editing are not implemented in the current Social screen yet.")} style={s.profileSecondaryAction}><MaterialCommunityIcons name="pencil" size={16} color="#1F1F1F"/><Text style={s.profileSecondaryActionText}>Edit profile</Text></TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="More profile options" onPress={()=>Alert.alert("Profile options","Profile settings are available from Account.")} style={s.profileMoreAction}><MaterialCommunityIcons name="dots-horizontal" size={21} color="#1F1F1F"/></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={openProfileEditor} style={s.profileSecondaryAction}><MaterialCommunityIcons name="pencil" size={16} color="#1F1F1F"/><Text style={s.profileSecondaryActionText}>Edit profile</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="More profile options" onPress={()=>showProfileOptions(id,true)} style={s.profileMoreAction}><MaterialCommunityIcons name="dots-horizontal" size={21} color="#1F1F1F"/></TouchableOpacity>
         </> : <>
           {acceptedIds.has(id) ? <TouchableOpacity accessibilityRole="button" onPress={()=>void openConversation(id)} style={s.profilePrimaryAction}><MaterialCommunityIcons name="message" size={17} color="#FFFFFF"/><Text style={s.profilePrimaryActionText}>Message</Text></TouchableOpacity> : <View style={s.profilePrimaryAction}><FriendAction onPress={() => void sendConnection(id)} /></View>}
-          <TouchableOpacity accessibilityRole="button" onPress={()=>Alert.alert("Profile options",name(id))} style={s.profileMoreAction}><MaterialCommunityIcons name="dots-horizontal" size={21} color="#1F1F1F"/></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={()=>showProfileOptions(id,false)} style={s.profileMoreAction}><MaterialCommunityIcons name="dots-horizontal" size={21} color="#1F1F1F"/></TouchableOpacity>
         </>}
       </View>
       <View style={s.profileStats}>
-        <View style={s.profileStat}><Text style={s.profileStatValue}>{posts.filter(post=>post.author_id===id).length}</Text><Text style={s.profileStatLabel}>Posts</Text></View>
-        <View style={s.profileStat}><Text style={s.profileStatValue}>{id===userId?acceptedIds.size:acceptedIds.has(id)?"Yes":"No"}</Text><Text style={s.profileStatLabel}>{id===userId?"Friends":"Connected"}</Text></View>
-        <View style={s.profileStat}><Text style={s.profileStatValue}>{searchListings.filter(listing=>listing.developer_id===id).length}</Text><Text style={s.profileStatLabel}>Published listings</Text></View>
+        <View style={s.profileStat}><Text style={s.profileStatValue}>{profileStats[id]?.posts ?? "—"}</Text><Text style={s.profileStatLabel}>Posts</Text></View>
+        <View style={s.profileStat}><Text style={s.profileStatValue}>{profileStats[id]?.friends ?? "—"}</Text><Text style={s.profileStatLabel}>Friends</Text></View>
+        <View style={s.profileStat}><Text style={s.profileStatValue}>{profileStats[id]?.apps ?? "—"}</Text><Text style={s.profileStatLabel}>Published apps</Text></View>
+        <View style={s.profileStat}><Text style={s.profileStatValue}>{profileStats[id]?.listings ?? "—"}</Text><Text style={s.profileStatLabel}>Published listings</Text></View>
       </View>
       <View style={s.profileTabs}>
         {(["Posts","Photos","Listings","About"] as const).map(tab=><TouchableOpacity key={tab} accessibilityRole="button" onPress={()=>setProfileTab(tab)} style={[s.profileTab,profileTab===tab&&s.profileTabActive]}><Text style={[s.profileTabText,profileTab===tab&&s.profileTabTextActive]}>{tab}</Text>{profileTab===tab?<View style={s.profileTabIndicator}/>:null}</TouchableOpacity>)}
@@ -1220,9 +1319,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             </TouchableOpacity>
             <Text style={s.messagesTopTitle}>{newMessageMode ? "New message" : "Messages"}</Text>
             <View style={s.messagesTopActions}>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Message settings" onPress={() => Alert.alert("Message settings","Conversation settings are not available in this version of MAS.")} style={s.messagesHeaderAction}>
-                <MaterialCommunityIcons name="cog-outline" size={23} color="#1F1F1F" />
-              </TouchableOpacity>
+              
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Search conversations" onPress={() => {setMessageSearchOpen(value=>!value);setMessageSearchTerm("");}} style={s.messagesHeaderAction}>
                 <MaterialCommunityIcons name={messageSearchOpen?"close":"magnify"} size={24} color="#1F1F1F" />
               </TouchableOpacity>
@@ -1234,13 +1331,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             {messageSearchTerm ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={()=>setMessageSearchTerm("")}><MaterialCommunityIcons name="close-circle" size={18} color="#65676B"/></TouchableOpacity> : null}
           </View> : null}
           {!newMessageMode ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.activeContactsTrack} style={s.activeContactsScroll}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share a note" onPress={() => Alert.alert("Your note","Notes are not supported by the current Messages backend yet.")} style={s.activeContactItem}>
-              <View style={s.noteAvatarWrap}>
-                <View style={s.noteBubble}><Text numberOfLines={1} style={s.noteBubbleText}>Share a note...</Text></View>
-                {ownAvatarUrl ? <Image source={{uri:ownAvatarUrl}} style={s.activeContactAvatar}/> : <View style={s.activeContactAvatarFallback}><Text style={s.activeContactInitial}>{name(userId || "").slice(0,1).toUpperCase()}</Text></View>}
-              </View>
-              <Text numberOfLines={1} style={s.activeContactName}>Your note</Text>
-            </TouchableOpacity>
             {activeMessageFriends.map(person => <TouchableOpacity key={person.id} accessibilityRole="button" accessibilityLabel={"Message "+name(person.id)} onPress={() => void openConversation(person.id)} style={s.activeContactItem}>
               <View style={s.activeContactAvatarWrap}>
                 {profileAvatarUrls[person.id] ? <Image source={{uri:profileAvatarUrls[person.id]}} style={s.activeContactAvatar}/> : <View style={s.activeContactAvatarFallback}><Text style={s.activeContactInitial}>{name(person.id).slice(0,1).toUpperCase()}</Text></View>}
@@ -1250,7 +1340,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
           </ScrollView> : null}
           <ScrollView style={s.messageRowsScroll} contentContainerStyle={s.messageRowsContent} nestedScrollEnabled showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {conversationPeople.map(person => {
-            const lastMessage = [...messages].reverse().find(message => message.sender_id===person.id || message.recipient_id===person.id);
+            const lastMessage = messages.find(message => message.sender_id===person.id || message.recipient_id===person.id);
             const unread = messages.some(message => message.sender_id===person.id && message.recipient_id===userId && !message.read_at);
             const preview = lastMessage ? (lastMessage.sender_id===userId ? "You: " : "") + lastMessage.body : "Start a conversation";
             const outgoing = lastMessage?.sender_id === userId;
@@ -1283,6 +1373,20 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     {focusedPostId ? <View style={s.discussionComposer}><TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} multiline placeholder={commentTarget?.parentId ? "Write a reply…" : "Write a comment…"} style={s.discussionInput}/>{commentAudio ? <Text style={s.muted}>Voice note attached: {commentAudio.name}</Text> : null}<View style={s.discussionComposerActions}><View style={s.row}><TouchableOpacity accessibilityRole="button" onPress={() => void recordCommentVoice()} style={s.discussionTool}><MaterialCommunityIcons name={isRecordingComment?"stop-circle-outline":"microphone-outline"} size={22} color={BLUE}/><Text style={s.link}>{isRecordingComment?"Stop":"Voice"}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" onPress={() => void chooseVoice()} style={s.discussionTool}><MaterialCommunityIcons name="paperclip" size={22} color={BLUE}/><Text style={s.link}>Attach</Text></TouchableOpacity></View><TouchableOpacity accessibilityRole="button" disabled={busy||isRecordingComment||(!commentDraft.trim()&&!commentAudio)} onPress={() => void submitComment()} style={[s.discussionSend,(busy||isRecordingComment||(!commentDraft.trim()&&!commentAudio))&&s.discussionSendDisabled]}><MaterialCommunityIcons name="send" size={19} color="#FFFFFF"/><Text style={s.discussionSendText}>{busy?"Posting…":commentTarget?.parentId?"Reply":"Comment"}</Text></TouchableOpacity></View></View> : null}
     
     </KeyboardAvoidingView>
+    {profileEditorOpen ? <View style={s.profileEditorOverlay}>
+      <View style={s.profileEditorPanel}>
+        <View style={s.profileEditorHeader}>
+          <TouchableOpacity accessibilityRole="button" onPress={()=>setProfileEditorOpen(false)}><MaterialCommunityIcons name="close" size={24} color="#1F1F1F"/></TouchableOpacity>
+          <Text style={s.profileEditorTitle}>Edit profile</Text>
+          <TouchableOpacity accessibilityRole="button" disabled={profileSaveBusy} onPress={()=>void saveProfileEditor()}><Text style={[s.profileEditorSave,profileSaveBusy&&{opacity:0.5}]}>{profileSaveBusy?"Saving…":"Save"}</Text></TouchableOpacity>
+        </View>
+        <Text style={s.profileEditorLabel}>Display name</Text>
+        <TextInput value={profileEditorName} onChangeText={setProfileEditorName} maxLength={80} placeholder="Your name" style={s.profileEditorInput}/>
+        <Text style={s.profileEditorLabel}>Bio</Text>
+        <TextInput value={profileEditorBio} onChangeText={setProfileEditorBio} maxLength={300} multiline textAlignVertical="top" placeholder="Tell people about yourself" style={[s.profileEditorInput,s.profileEditorBioInput]}/>
+        <Text style={s.profileEditorHint}>{profileEditorBio.length}/300 characters</Text>
+      </View>
+    </View> : null}
     {storyCreateOpen ? <View style={s.storyCreateOverlay}>
       <View style={s.storyCreatePanel}>
         <View style={s.storyCreateHeader}><Text style={s.storyCreateTitle}>Create story</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close story creator" onPress={() => {setStoryCreateOpen(false);setStoryPicked(null);setStoryCaption("");}}><MaterialCommunityIcons name="close" size={25} color="#1F1F1F" /></TouchableOpacity></View>
@@ -1622,6 +1726,13 @@ conversationUnreadPreview:{color:"#1F1F1F",fontWeight:"700"},
 conversationRightStatus:{width:26,alignItems:"center",justifyContent:"center"},
 unreadDot:{width:10,height:10,borderRadius:5,backgroundColor:BLUE},
 newMessageFab:{position:"absolute",right:20,bottom:24,width:58,height:58,borderRadius:29,backgroundColor:BLUE,alignItems:"center",justifyContent:"center",elevation:7,shadowColor:"#000000",shadowOpacity:0.22,shadowRadius:6,shadowOffset:{width:0,height:3}},conversationHeader:{minHeight:66,flexDirection:"row",alignItems:"center",gap:10,paddingHorizontal:12,paddingVertical:10,borderBottomWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFFFFF"},conversationBack:{width:40,height:40,alignItems:"center",justifyContent:"center"},conversationHeaderInfo:{flex:1,minWidth:0},conversationSubtitle:{fontSize:11,color:"#444746",marginTop:2},conversationThread:{flex:1,minHeight:0,backgroundColor:"#FFFFFF"},conversationThreadContent:{flexGrow:1,padding:14,gap:9,justifyContent:"flex-end"},conversationEmpty:{alignItems:"center",justifyContent:"center",paddingHorizontal:24,paddingVertical:36},conversationEmptyTitle:{fontSize:15,fontWeight:"800",color:"#1F1F1F",marginTop:10},conversationEmptyText:{fontSize:12,color:"#444746",textAlign:"center",lineHeight:18,marginTop:7},messageComposer:{minHeight:66,flexDirection:"row",alignItems:"center",gap:10,paddingHorizontal:12,paddingVertical:10,borderTopWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFFFFF"},messageComposerInput:{flex:1,minWidth:0,minHeight:44,maxHeight:90,borderRadius:999,borderWidth:1,borderColor:"#DADCE0",backgroundColor:"#F8FAFC",paddingHorizontal:16,paddingVertical:10,fontSize:14,color:"#1F1F1F"},messageSendButton:{width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",backgroundColor:BLUE},messageSendButtonDisabled:{opacity:0.45},message:{maxWidth:"85%",minWidth:0,flexShrink:1,padding:11,borderRadius:6,marginVertical:5},messageBubble:{paddingHorizontal:13,paddingVertical:10},myMessage:{alignSelf:"flex-end",backgroundColor:BLUE,marginLeft:24},theirMessage:{alignSelf:"flex-start",backgroundColor:"#E4E6EB",marginRight:24},myMessageText:{color:"#FFF",fontSize:14,lineHeight:20,flexShrink:1},messageText:{color:"#1F1F1F",fontSize:14,lineHeight:20,flexShrink:1},messageTimestamp:{fontSize:10,color:"#444746",marginTop:5},myMessageTimestamp:{color:"#D3E3FD"},monetizationList:{borderTopWidth:1,borderBottomWidth:1,borderColor:"#DADCE0",marginTop:12},monetizationRow:{paddingVertical:14,borderBottomWidth:1,borderBottomColor:"#DADCE0"},monetizationRowLast:{borderBottomWidth:0},monetizationHeading:{flexDirection:"row",alignItems:"baseline",justifyContent:"space-between",gap:8,flexWrap:"wrap"},verifiedNameRow:{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap"},verifiedBadge:{width:18,height:18,borderRadius:9,backgroundColor:BLUE,alignItems:"center",justifyContent:"center"},verifiedLabel:{color:"#444746",fontSize:11,fontWeight:"600",marginTop:2},friendActionButton:{width:"100%",height:48,minHeight:48},friendButton:{width:"100%",height:48,minHeight:48,flexDirection:"row",gap:6,paddingHorizontal:6,borderRadius:8,borderWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFF",alignItems:"center",justifyContent:"center"},friendButtonText:{color:BLUE,fontSize:12,fontWeight:"700"},profilePage:{backgroundColor:"#FFFFFF",borderRadius:0,overflow:"hidden",paddingBottom:18,marginTop:0},
+profileEditorOverlay:{position:"absolute",top:0,left:0,right:0,bottom:0,zIndex:50,backgroundColor:"rgba(0,0,0,0.45)",justifyContent:"flex-end"},
+profileEditorPanel:{backgroundColor:"#FFFFFF",borderTopLeftRadius:18,borderTopRightRadius:18,paddingHorizontal:18,paddingTop:16,paddingBottom:28},
+profileEditorHeader:{height:44,flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:14},
+profileEditorTitle:{fontSize:17,fontWeight:"800",color:"#1F1F1F"},profileEditorSave:{fontSize:14,fontWeight:"800",color:BLUE},
+profileEditorLabel:{fontSize:13,fontWeight:"700",color:"#344054",marginTop:10,marginBottom:7},
+profileEditorInput:{minHeight:46,borderWidth:1,borderColor:"#DADCE0",borderRadius:9,paddingHorizontal:12,paddingVertical:10,color:"#1F1F1F",fontSize:14,backgroundColor:"#FFFFFF"},
+profileEditorBioInput:{minHeight:100,paddingTop:12},profileEditorHint:{fontSize:11,color:"#65676B",textAlign:"right",marginTop:5},
 profileTopBar:{height:52,minHeight:52,flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:14,backgroundColor:"#FFFFFF"},
 profileBackCompact:{flexDirection:"row",alignItems:"center",gap:8},
 profileBackText:{fontSize:15,fontWeight:"700",color:"#1F1F1F"},
