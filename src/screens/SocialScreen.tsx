@@ -496,10 +496,13 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         void (async () => {
           const { error: deleteError } = await supabase.from("social_stories").delete().eq("id",story.id).eq("user_id",userId);
           if (deleteError) { setError(deleteError.message); return; }
-          await supabase.storage.from("social-stories").remove([story.media_url]);
-          setStories(current => current.filter(item => item.id !== story.id));
-          setActiveStoryIndex(index => Math.max(0,index));
-          if (activeStoryGroup && activeStoryGroup.stories.length <= 1) closeStoryViewer();
+          const { error: storageError } = await supabase.storage.from("social-stories").remove([story.media_url]);
+          const remainingStories = stories.filter(item => item.id !== story.id);
+          const remainingOwnStories = remainingStories.filter(item => item.user_id === userId);
+          setStories(remainingStories);
+          if (remainingOwnStories.length === 0) closeStoryViewer();
+          else setActiveStoryIndex(index => Math.min(index,remainingOwnStories.length-1));
+          if (storageError) setError("Story deleted, but its media file could not be cleaned up.");
         })();
       }},
     ]);
