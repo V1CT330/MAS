@@ -184,11 +184,11 @@ function Action({ label, onPress, disabled }: { label: string; onPress: () => vo
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F7F9FC" },
+  root: { flex: 1, backgroundColor: "#FFFFFF" },
   header: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 16, backgroundColor: "#FFF", borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, alignSelf: "flex-start" }, backText: { color: BLUE, fontSize: 13, fontWeight: "700" },
   eyebrow: { color: "#444746", fontSize: 10, fontWeight: "800", letterSpacing: 1, marginTop: 7 },
-  title: { color: "#182230", fontSize: 24, fontWeight: "800", marginTop: 5 },
+  title: { color: "#1F1F1F", fontSize: 25, fontWeight: "700", marginTop: 5 },
   subtitle: { color: "#444746", fontSize: 13, lineHeight: 19, marginTop: 5 },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   card: { backgroundColor: "#F8F9FA", borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16, padding: 16, gap: 10 },
