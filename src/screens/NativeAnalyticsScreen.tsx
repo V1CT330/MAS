@@ -419,7 +419,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F8F9FA" },
+  root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 16, paddingBottom: 36 },
   back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingRight: 12 },
   backText: { color: "#0B57D0", fontSize: 13, fontWeight: "600" },
