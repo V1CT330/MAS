@@ -52,6 +52,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const [storySubmitting, setStorySubmitting] = useState(false);
   const [activeStoryUserId, setActiveStoryUserId] = useState<string | null>(null);
   const [activeStoryIndex, setActiveStoryIndex] = useState(0);
+  const storyProgress = useRef(new Animated.Value(0)).current;
   const [likedPostIds, setLikedPostIds] = useState<string[]>([]);
   const [reactionCounts, setReactionCounts] = useState<Record<string, number>>({});
   const [comments, setComments] = useState<Comment[]>([]);
@@ -353,9 +354,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     else closeStoryViewer();
   };
   useEffect(() => {
-    if (!activeStory) return;
-    const timer = setTimeout(() => advanceStory(1), activeStory.media_type === "video" ? 15000 : 5000);
-    return () => clearTimeout(timer);
+    if (!activeStory) { storyProgress.setValue(0); return; }
+    const duration = activeStory.media_type === "video" ? 15000 : 5000;
+    storyProgress.setValue(0);
+    Animated.timing(storyProgress,{toValue:1,duration,useNativeDriver:false}).start();
+    const timer = setTimeout(() => advanceStory(1),duration);
+    return () => { clearTimeout(timer); storyProgress.stopAnimation(); };
   }, [activeStory?.id, activeStoryIndex, activeStoryUserId, stories]);
   const commentsByPost = useMemo(() => { const out: Record<string, Comment[]> = {}; for (const c of comments) (out[c.post_id] ??= []).push(c); return out; }, [comments]);
   const threadMessages = messages.filter(m => selectedPerson && ((m.sender_id === userId && m.recipient_id === selectedPerson) || (m.sender_id === selectedPerson && m.recipient_id === userId)));
@@ -482,6 +486,23 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     setStoryPicked({ uri:asset.uri, mimeType, fileName:asset.fileName || "story."+mimeType.split("/")[1], mediaType:asset.type === "video" ? "video" : "image" });
     setStoryCaption("");
     setStoryCreateOpen(true);
+  };
+
+  const deleteStory = async (story:Story) => {
+    if (!userId || story.user_id !== userId) return;
+    Alert.alert("Delete story?", "This story will no longer be visible.", [
+      {text:"Cancel",style:"cancel"},
+      {text:"Delete",style:"destructive",onPress:() => {
+        void (async () => {
+          const { error: deleteError } = await supabase.from("social_stories").delete().eq("id",story.id).eq("user_id",userId);
+          if (deleteError) { setError(deleteError.message); return; }
+          await supabase.storage.from("social-stories").remove([story.media_url]);
+          setStories(current => current.filter(item => item.id !== story.id));
+          setActiveStoryIndex(index => Math.max(0,index));
+          if (activeStoryGroup && activeStoryGroup.stories.length <= 1) closeStoryViewer();
+        })();
+      }},
+    ]);
   };
 
   const publishStory = async () => {
@@ -903,16 +924,16 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         </View>:null}
         {!focusedPostId && section === "Feed" ? <View style={s.storiesSection}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.storiesTrack}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Create a story" activeOpacity={0.9} onPress={() => void pickStoryMedia()} style={s.storyCard}>
-              <View style={s.storyCreateImage}>
+            <View style={s.storyCard}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="View your story" activeOpacity={0.9} onPress={() => {if(storyGroups.some(group=>group.userId===userId)){setActiveStoryUserId(userId);setActiveStoryIndex(0);}}} style={s.storyCreateImage}>
                 {ownAvatar ? <Image source={{uri:ownAvatar}} style={s.storyCardImage} resizeMode="cover" /> : <View style={s.storyCreateFallback}><Text style={s.storyCreateInitial}>{name(userId).slice(0,1).toUpperCase()}</Text></View>}
-              </View>
-              <View style={s.storyCreateFooter}><View style={s.storyCreatePlus}><MaterialCommunityIcons name="plus" size={21} color="#FFFFFF" /></View><Text style={s.storyCreateLabel}>Create story</Text></View>
-            </TouchableOpacity>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Create a story" activeOpacity={0.9} onPress={() => void pickStoryMedia()} style={s.storyCreateFooter}><View style={s.storyCreatePlus}><MaterialCommunityIcons name="plus" size={21} color="#FFFFFF" /></View><Text style={s.storyCreateLabel}>Create story</Text></TouchableOpacity>
+            </View>
             {storyGroups.filter(group => group.userId !== userId && acceptedIds.has(group.userId)).map(group => {
               const latest = group.stories[group.stories.length-1];
               return <TouchableOpacity key={group.userId} accessibilityRole="button" accessibilityLabel={"View "+name(group.userId)+"'s story"} activeOpacity={0.9} onPress={() => {setActiveStoryUserId(group.userId);setActiveStoryIndex(0);}} style={s.storyCard}>
-                {latest.preview_url && latest.media_type === "image" ? <Image source={{uri:latest.preview_url}} style={s.storyCardImage} resizeMode="cover" /> : <View style={s.storyVideoPreview}><MaterialCommunityIcons name="play-circle" size={38} color="#FFFFFF" /></View>}
+                {latest.preview_url && latest.media_type === "image" ? <Image source={{uri:latest.preview_url}} style={s.storyCardImage} resizeMode="cover" /> : latest.preview_url ? <StoryVideoThumbnail uri={latest.preview_url}/> : <View style={s.storyVideoPreview}><MaterialCommunityIcons name="play-circle" size={38} color="#FFFFFF" /></View>}
                 <View style={s.storyCountBadge}><Text style={s.storyCountText}>{group.stories.length}</Text></View>
                 <View style={s.storyNameShade}><Text numberOfLines={2} style={s.storyFriendName}>{name(group.userId)}</Text></View>
               </TouchableOpacity>;
@@ -1160,10 +1181,11 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       </View>
     </View> : null}
     {activeStory ? <View style={s.storyViewer}>
-      <View style={s.storyProgressRow}>{activeStoryGroup?.stories.map((item,index)=><View key={item.id} style={s.storyProgressTrack}><View style={[s.storyProgressFill,index<activeStoryIndex&&s.storyProgressDone,index===activeStoryIndex&&s.storyProgressCurrent]} /></View>)}</View>
+      <View style={s.storyProgressRow}>{activeStoryGroup?.stories.map((item,index)=><View key={item.id} style={s.storyProgressTrack}><Animated.View style={[s.storyProgressFill,index<activeStoryIndex&&s.storyProgressDone,index===activeStoryIndex&&{width:storyProgress.interpolate({inputRange:[0,1],outputRange:["0%","100%"]})}]} /></View>)}</View>
       <View style={s.storyViewerHeader}>
         {profileAvatarUrls[activeStory.user_id] ? <Image source={{uri:profileAvatarUrls[activeStory.user_id]}} style={s.storyViewerAvatar}/> : <View style={s.storyViewerAvatarFallback}><Text style={s.storyViewerAvatarText}>{name(activeStory.user_id).slice(0,1).toUpperCase()}</Text></View>}
         <View style={s.storyViewerMeta}><Text style={s.storyViewerName}>{name(activeStory.user_id)}</Text><Text style={s.storyViewerTime}>{new Date(activeStory.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View>
+        {activeStory.user_id === userId ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete your story" onPress={() => void deleteStory(activeStory)} style={s.storyViewerClose}><MaterialCommunityIcons name="delete-outline" size={23} color="#FFFFFF"/></TouchableOpacity> : null}
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close story" onPress={closeStoryViewer} style={s.storyViewerClose}><MaterialCommunityIcons name="close" size={27} color="#FFFFFF"/></TouchableOpacity>
       </View>
       <View style={s.storyViewerMedia}>
@@ -1235,6 +1257,11 @@ function VideoSurface({uri}:{uri:string}) {
       fullscreenOptions={{enable:true}}
     />
   );
+}
+
+function StoryVideoThumbnail({uri}:{uri:string}) {
+  const player = useVideoPlayer(uri, instance => { instance.pause(); instance.seekTo(0.5); });
+  return <VideoView player={player} style={s.storyCardImage} nativeControls={false} contentFit="cover"/>;
 }
 
 function StoryVideoSurface({uri}:{uri:string}) {
@@ -1392,7 +1419,7 @@ const s=StyleSheet.create({
  storyProgressTrack:{flex:1,height:3,borderRadius:2,backgroundColor:"rgba(255,255,255,0.35)",overflow:"hidden"},
  storyProgressFill:{height:3,width:"0%",backgroundColor:"#FFFFFF"},
  storyProgressDone:{width:"100%"},
- storyProgressCurrent:{width:"65%"},
+
  storyViewerHeader:{height:58,flexDirection:"row",alignItems:"center",gap:10,paddingHorizontal:14},
  storyViewerAvatar:{width:36,height:36,borderRadius:18},
  storyViewerAvatarFallback:{width:36,height:36,borderRadius:18,backgroundColor:BLUE,alignItems:"center",justifyContent:"center"},
