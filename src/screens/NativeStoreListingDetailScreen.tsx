@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#1F1F1F" },
   topSpacer: { width: 42 },
   content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
-  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DADCE0", borderRadius: 16 },
+  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14 },
   appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 5 },
   iconFallback: { alignItems: "center", justifyContent: "center" },
   iconLetter: { fontSize: 26, fontWeight: "800", color: BLUE },
