@@ -102,6 +102,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const [recentSearches,setRecentSearches] = useState<RecentSearch[]>([]);
   const [showAllRecent,setShowAllRecent] = useState(false);
   const [showAllSearchAds,setShowAllSearchAds] = useState(false);
+  const [selectedMonetizationTool,setSelectedMonetizationTool] = useState<{title:string;description:string;eligibility:string[]}|null>(null);
   const [hiddenSearchAdIds,setHiddenSearchAdIds] = useState<Set<string>>(() => new Set());
   const [investmentProfile,setInvestmentProfile] = useState<InvestmentProfile|null>(null);
   const [investRole,setInvestRole] = useState<"founder"|"investor"|"both">("both");
@@ -1276,28 +1277,76 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         <Text style={s.section}>Investor directory</Text>
         {investorDirectory.filter(p=>p.user_id!==userId&&(p.role==="investor"||p.role==="both")).map(p=><View key={p.user_id} style={s.person}><View style={{flex:1}}><Text style={s.authorName}>{p.organization_name||name(p.user_id)}</Text><Text style={s.muted}>{p.headline||p.role}{p.location?" · "+p.location:""}</Text><Text style={s.copy}>{p.bio}</Text></View>{acceptedIds.has(p.user_id)?<Action title="Message" secondary onPress={()=>void openConversation(p.user_id)}/>:<Action title="Connect" onPress={()=>void sendConnection(p.user_id)}/>}</View>)}
       </View> : null}
-      {section === "Monetization" && !profilePage ? <>
-        <Text style={s.section}>Creator monetization</Text><Text style={s.copy}>Setup pending. Build an audience and share useful work while MAS connects the payment infrastructure.</Text>
-        <Text style={s.error}>Social payments are not active. Do not accept money for tips, memberships, paid posts, sponsorships or referrals through MAS until checkout, earnings records, refunds and payouts are enabled.</Text>
-        <View style={s.monetizationList}>
-           {[
-             { title: "Tips and support", status: "Planned · free and paid accounts", description: "Let followers support eligible creators without requiring creators to subscribe first." },
-             { title: "Paid memberships", status: "Planned · creator subscription required", description: "Offer member-only updates, private communities and recurring benefits." },
-             { title: "Paid posts and products", status: "Planned · payments required", description: "Sell tutorials and digital resources or link to products that can lead to eligible purchases." },
-             { title: "Sponsored content", status: "Planned · advertiser rules required", description: "Partner with advertisers through approved, clearly labelled sponsored posts." },
-             { title: "Referral commissions", status: "Planned · tracking required", description: "Earn from trackable referrals that result in verified purchases. Self-referrals and fraud should not qualify." },
-           ].map((item, index, items) => (
-             <View key={item.title} style={[s.monetizationRow, index === items.length - 1 && s.monetizationRowLast]}>
-               <View style={s.monetizationHeading}>
-                 <Text style={s.authorName}>{item.title}</Text>
-                 <Text style={s.muted}>{item.status}</Text>
-               </View>
-               <Text style={s.copy}>{item.description}</Text>
-             </View>
-           ))}
-         </View>
-        <Text style={s.muted}>Advertising management is not yet available in the native app.</Text>
-      </> : null}
+      {section === "Monetization" && !profilePage ? <View style={s.monetizationScreen}>
+        <View style={s.monetizationTopBar}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={onExit} style={s.monetizationBackButton}>
+            <MaterialCommunityIcons name="arrow-left" size={25} color="#1F1F1F"/>
+          </TouchableOpacity>
+          <Text style={s.monetizationTopTitle}>Monetization</Text>
+          <View style={s.monetizationHeaderSpacer}/>
+        </View>
+        <View style={s.monetizationSummaryCard}>
+          <View style={s.monetizationSummaryTop}>
+            <View style={s.monetizationSummaryCopy}>
+              <Text style={s.monetizationEyebrow}>Estimated earnings</Text>
+              <Text style={s.monetizationAmount}>MWK 0.00</Text>
+            </View>
+            <View style={s.monetizationStatusPill}><Text style={s.monetizationStatusText}>Payouts coming soon</Text></View>
+          </View>
+          <Text style={s.monetizationSubtitle}>Grow your audience and publish quality content on MAS to unlock creator tools as payouts roll out.</Text>
+          <View style={s.monetizationInfoBanner}>
+            <MaterialCommunityIcons name="information-outline" size={18} color="#3567A8"/>
+            <Text style={s.monetizationInfoText}>In-app payments and creator payouts are not active yet. This screen is for information only; no earnings are being collected or paid.</Text>
+          </View>
+        </View>
+        <Text style={s.monetizationSectionTitle}>Creator tools</Text>
+        <Text style={s.monetizationSectionSubtitle}>Explore ways to grow and support your work on MAS.</Text>
+        {[
+          { title:"Tips & Creator Support", icon:"hand-heart-outline", tint:"#E8F2FF", color:"#1877F2", description:"Let followers send direct support on your posts and profile.", eligibility:["Build an engaged audience and publish consistently.","Keep your account and content in good standing.","Tips will only become available after secure checkout, refunds and payouts are launched."] },
+          { title:"Paid Memberships", icon:"account-group-outline", tint:"#F1EAFE", color:"#7952B3", description:"Offer exclusive updates and subscriber perks to your top supporters.", eligibility:["Build a community that returns for your content.","Plan clear member benefits you can deliver consistently.","Membership billing and cancellation must be available before subscriptions launch."] },
+          { title:"Paid Posts & Digital Products", icon:"shopping-outline", tint:"#E7F7EF", color:"#16865A", description:"Sell tutorials, apps, and digital resources directly to your audience.", eligibility:["Create original, useful digital products.","Make pricing, delivery and refund terms clear.","Sales will require secure checkout and reliable delivery tools."] },
+          { title:"Sponsored Content", icon:"bullhorn-outline", tint:"#FFF2E2", color:"#C47719", description:"Partner with approved brands on MAS through clearly labeled sponsored posts.", eligibility:["Build an audience relevant to potential partners.","Disclose paid partnerships clearly in every sponsored post.","Follow MAS advertising, brand-safety and content rules."] },
+          { title:"Referral Commissions", icon:"account-plus-outline", tint:"#FCEAF0", color:"#C04473", description:"Earn rewards when you refer verified buyers to apps and listings on MAS.", eligibility:["Share relevant apps and listings with genuine audiences.","Referrals must be tracked and result in verified qualifying purchases.","Self-referrals, misleading promotion and fraudulent activity will not qualify."] },
+        ].map((item) => (
+          <TouchableOpacity key={item.title} accessibilityRole="button" accessibilityLabel={item.title + ", coming soon. View eligibility tips"} activeOpacity={0.78} onPress={()=>setSelectedMonetizationTool(item)} style={s.monetizationToolCard}>
+            <View style={[s.monetizationToolIcon,{backgroundColor:item.tint}]}>
+              <MaterialCommunityIcons name={item.icon as any} size={25} color={item.color}/>
+            </View>
+            <View style={s.monetizationToolContent}>
+              <View style={s.monetizationToolHeading}>
+                <Text style={s.monetizationToolTitle}>{item.title}</Text>
+                <View style={s.monetizationComingPill}><Text style={s.monetizationComingText}>Coming soon</Text></View>
+              </View>
+              <Text style={s.monetizationToolDescription}>{item.description}</Text>
+              <View style={s.monetizationLearnMore}><Text style={s.monetizationLearnMoreText}>View eligibility tips</Text><MaterialCommunityIcons name="chevron-right" size={15} color={BLUE}/></View>
+            </View>
+          </TouchableOpacity>
+        ))}
+        <View style={s.monetizationPromoteCard}>
+          <View style={s.monetizationPromoteIcon}><MaterialCommunityIcons name="bullhorn-outline" size={22} color={BLUE}/></View>
+          <View style={s.monetizationToolContent}>
+            <Text style={s.monetizationToolTitle}>Promote & Ads</Text>
+            <Text style={s.monetizationToolDescription}>Advertising tools are not available in the app yet. Paid promotion will be introduced with clear campaign controls and ad policies.</Text>
+            <View style={[s.monetizationComingPill,{marginTop:9}]}><Text style={s.monetizationComingText}>Coming soon</Text></View>
+          </View>
+        </View>
+        {selectedMonetizationTool ? <View style={s.monetizationModalOverlay}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close eligibility tips" activeOpacity={1} onPress={()=>setSelectedMonetizationTool(null)} style={s.monetizationModalBackdrop}/>
+          <View style={s.monetizationModalSheet}>
+            <View style={s.monetizationModalHandle}/>
+            <View style={s.monetizationModalHeader}>
+              <Text style={s.monetizationModalTitle}>{selectedMonetizationTool.title}</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={()=>setSelectedMonetizationTool(null)} style={s.monetizationModalClose}><MaterialCommunityIcons name="close" size={22} color="#444746"/></TouchableOpacity>
+            </View>
+            <View style={s.monetizationModalStatus}><Text style={s.monetizationComingText}>Coming soon</Text></View>
+            <Text style={s.monetizationModalDescription}>{selectedMonetizationTool.description}</Text>
+            <Text style={s.monetizationEligibilityHeading}>How to prepare</Text>
+            {selectedMonetizationTool.eligibility.map((tip,index)=><View key={index} style={s.monetizationEligibilityRow}><MaterialCommunityIcons name="check-circle-outline" size={19} color="#16865A"/><Text style={s.monetizationEligibilityText}>{tip}</Text></View>)}
+            <Text style={s.monetizationModalFootnote}>Eligibility requirements may change when this feature launches. Opening this panel does not activate monetization or create an earning account.</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={()=>setSelectedMonetizationTool(null)} style={s.monetizationModalDone}><Text style={s.monetizationModalDoneText}>Got it</Text></TouchableOpacity>
+          </View>
+        </View> : null}
+      </View> : null}
       {section === "Notifications" && !profilePage ? <View style={s.notificationsPage}>
         <View style={s.notificationsTopBar}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={onExit} style={s.notificationsBackButton}>
@@ -1770,7 +1819,50 @@ conversationPreview:{fontSize:13,color:"#65676B"},
 conversationUnreadPreview:{color:"#1F1F1F",fontWeight:"700"},
 conversationRightStatus:{width:26,alignItems:"center",justifyContent:"center"},
 unreadDot:{width:10,height:10,borderRadius:5,backgroundColor:BLUE},
-newMessageFab:{position:"absolute",right:20,bottom:24,width:58,height:58,borderRadius:29,backgroundColor:BLUE,alignItems:"center",justifyContent:"center",elevation:7,shadowColor:"#000000",shadowOpacity:0.22,shadowRadius:6,shadowOffset:{width:0,height:3}},conversationHeader:{minHeight:66,flexDirection:"row",alignItems:"center",gap:10,paddingHorizontal:12,paddingVertical:10,borderBottomWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFFFFF"},conversationBack:{width:40,height:40,alignItems:"center",justifyContent:"center"},conversationHeaderInfo:{flex:1,minWidth:0},conversationSubtitle:{fontSize:11,color:"#444746",marginTop:2},conversationThread:{flex:1,minHeight:0,backgroundColor:"#FFFFFF"},conversationThreadContent:{flexGrow:1,padding:14,gap:9,justifyContent:"flex-end"},conversationEmpty:{alignItems:"center",justifyContent:"center",paddingHorizontal:24,paddingVertical:36},conversationEmptyTitle:{fontSize:15,fontWeight:"800",color:"#1F1F1F",marginTop:10},conversationEmptyText:{fontSize:12,color:"#444746",textAlign:"center",lineHeight:18,marginTop:7},messageComposer:{minHeight:66,flexDirection:"row",alignItems:"center",gap:10,paddingHorizontal:12,paddingVertical:10,borderTopWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFFFFF"},messageComposerInput:{flex:1,minWidth:0,minHeight:44,maxHeight:90,borderRadius:999,borderWidth:1,borderColor:"#DADCE0",backgroundColor:"#F8FAFC",paddingHorizontal:16,paddingVertical:10,fontSize:14,color:"#1F1F1F"},messageSendButton:{width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",backgroundColor:BLUE},messageSendButtonDisabled:{opacity:0.45},message:{maxWidth:"85%",minWidth:0,flexShrink:1,padding:11,borderRadius:6,marginVertical:5},messageBubble:{paddingHorizontal:13,paddingVertical:10},myMessage:{alignSelf:"flex-end",backgroundColor:BLUE,marginLeft:24},theirMessage:{alignSelf:"flex-start",backgroundColor:"#E4E6EB",marginRight:24},myMessageText:{color:"#FFF",fontSize:14,lineHeight:20,flexShrink:1},messageText:{color:"#1F1F1F",fontSize:14,lineHeight:20,flexShrink:1},messageTimestamp:{fontSize:10,color:"#444746",marginTop:5},myMessageTimestamp:{color:"#D3E3FD"},monetizationList:{borderTopWidth:1,borderBottomWidth:1,borderColor:"#DADCE0",marginTop:12},monetizationRow:{paddingVertical:14,borderBottomWidth:1,borderBottomColor:"#DADCE0"},monetizationRowLast:{borderBottomWidth:0},monetizationHeading:{flexDirection:"row",alignItems:"baseline",justifyContent:"space-between",gap:8,flexWrap:"wrap"},verifiedNameRow:{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap"},verifiedBadge:{width:18,height:18,borderRadius:9,backgroundColor:BLUE,alignItems:"center",justifyContent:"center"},verifiedLabel:{color:"#444746",fontSize:11,fontWeight:"600",marginTop:2},friendActionButton:{width:"100%",height:48,minHeight:48},friendButton:{width:"100%",height:48,minHeight:48,flexDirection:"row",gap:6,paddingHorizontal:6,borderRadius:8,borderWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFF",alignItems:"center",justifyContent:"center"},friendButtonText:{color:BLUE,fontSize:12,fontWeight:"700"},profilePage:{backgroundColor:"#FFFFFF",borderRadius:0,overflow:"hidden",paddingBottom:18,marginTop:0},
+newMessageFab:{position:"absolute",right:20,bottom:24,width:58,height:58,borderRadius:29,backgroundColor:BLUE,alignItems:"center",justifyContent:"center",elevation:7,shadowColor:"#000000",shadowOpacity:0.22,shadowRadius:6,shadowOffset:{width:0,height:3}},conversationHeader:{minHeight:66,flexDirection:"row",alignItems:"center",gap:10,paddingHorizontal:12,paddingVertical:10,borderBottomWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFFFFF"},conversationBack:{width:40,height:40,alignItems:"center",justifyContent:"center"},conversationHeaderInfo:{flex:1,minWidth:0},conversationSubtitle:{fontSize:11,color:"#444746",marginTop:2},conversationThread:{flex:1,minHeight:0,backgroundColor:"#FFFFFF"},conversationThreadContent:{flexGrow:1,padding:14,gap:9,justifyContent:"flex-end"},conversationEmpty:{alignItems:"center",justifyContent:"center",paddingHorizontal:24,paddingVertical:36},conversationEmptyTitle:{fontSize:15,fontWeight:"800",color:"#1F1F1F",marginTop:10},conversationEmptyText:{fontSize:12,color:"#444746",textAlign:"center",lineHeight:18,marginTop:7},messageComposer:{minHeight:66,flexDirection:"row",alignItems:"center",gap:10,paddingHorizontal:12,paddingVertical:10,borderTopWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFFFFF"},messageComposerInput:{flex:1,minWidth:0,minHeight:44,maxHeight:90,borderRadius:999,borderWidth:1,borderColor:"#DADCE0",backgroundColor:"#F8FAFC",paddingHorizontal:16,paddingVertical:10,fontSize:14,color:"#1F1F1F"},messageSendButton:{width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",backgroundColor:BLUE},messageSendButtonDisabled:{opacity:0.45},message:{maxWidth:"85%",minWidth:0,flexShrink:1,padding:11,borderRadius:6,marginVertical:5},messageBubble:{paddingHorizontal:13,paddingVertical:10},myMessage:{alignSelf:"flex-end",backgroundColor:BLUE,marginLeft:24},theirMessage:{alignSelf:"flex-start",backgroundColor:"#E4E6EB",marginRight:24},myMessageText:{color:"#FFF",fontSize:14,lineHeight:20,flexShrink:1},messageText:{color:"#1F1F1F",fontSize:14,lineHeight:20,flexShrink:1},messageTimestamp:{fontSize:10,color:"#444746",marginTop:5},myMessageTimestamp:{color:"#D3E3FD"},monetizationScreen:{backgroundColor:"#F0F2F5",minHeight:"100%",paddingBottom:24},
+monetizationTopBar:{height:58,minHeight:58,flexDirection:"row",alignItems:"center",paddingHorizontal:12,backgroundColor:"#FFFFFF",borderBottomWidth:1,borderBottomColor:"#E4E6EB"},
+monetizationBackButton:{width:42,height:44,alignItems:"flex-start",justifyContent:"center"},
+monetizationTopTitle:{flex:1,fontSize:21,fontWeight:"800",color:"#1C1E21"},
+monetizationHeaderSpacer:{width:42},
+monetizationSummaryCard:{marginHorizontal:14,marginTop:14,padding:16,borderRadius:12,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E4E6EB"},
+monetizationSummaryTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},
+monetizationSummaryCopy:{flex:1,minWidth:0},
+monetizationEyebrow:{fontSize:13,fontWeight:"600",color:"#65676B"},
+monetizationAmount:{fontSize:29,fontWeight:"900",color:"#1C1E21",marginTop:4},
+monetizationStatusPill:{paddingHorizontal:10,paddingVertical:7,borderRadius:20,backgroundColor:"#E7F3FF"},
+monetizationStatusText:{fontSize:11,fontWeight:"800",color:"#1769AA"},
+monetizationSubtitle:{fontSize:13,lineHeight:19,color:"#4B5563",marginTop:12},
+monetizationInfoBanner:{flexDirection:"row",alignItems:"flex-start",gap:8,marginTop:14,padding:11,borderRadius:9,backgroundColor:"#EFF6FF"},
+monetizationInfoText:{flex:1,fontSize:11,lineHeight:16,color:"#315B87"},
+monetizationSectionTitle:{fontSize:18,fontWeight:"800",color:"#1C1E21",marginTop:22,marginHorizontal:16},
+monetizationSectionSubtitle:{fontSize:12,color:"#65676B",marginTop:4,marginBottom:10,marginHorizontal:16},
+monetizationToolCard:{flexDirection:"row",alignItems:"flex-start",gap:12,marginHorizontal:14,marginTop:9,padding:14,borderRadius:12,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E4E6EB",elevation:1,shadowColor:"#000000",shadowOpacity:0.04,shadowRadius:4,shadowOffset:{width:0,height:1}},
+monetizationToolIcon:{width:48,height:48,borderRadius:24,alignItems:"center",justifyContent:"center",flexShrink:0},
+monetizationToolContent:{flex:1,minWidth:0},
+monetizationToolHeading:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:7,flexWrap:"wrap"},
+monetizationToolTitle:{flex:1,minWidth:110,fontSize:14,fontWeight:"800",color:"#1C1E21"},
+monetizationComingPill:{paddingHorizontal:8,paddingVertical:5,borderRadius:14,backgroundColor:"#F0F2F5",alignSelf:"flex-start"},
+monetizationComingText:{fontSize:10,fontWeight:"800",color:"#65676B"},
+monetizationToolDescription:{fontSize:12,lineHeight:18,color:"#555D68",marginTop:7},
+monetizationLearnMore:{flexDirection:"row",alignItems:"center",marginTop:9},
+monetizationLearnMoreText:{fontSize:11,fontWeight:"700",color:BLUE},
+monetizationPromoteCard:{flexDirection:"row",alignItems:"flex-start",gap:12,marginHorizontal:14,marginTop:14,padding:14,borderRadius:12,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#E4E6EB"},
+monetizationPromoteIcon:{width:42,height:42,borderRadius:21,backgroundColor:"#E8F2FF",alignItems:"center",justifyContent:"center"},
+monetizationModalOverlay:{position:"absolute",top:0,left:0,right:0,bottom:0,zIndex:80,justifyContent:"flex-end"},
+monetizationModalBackdrop:{position:"absolute",top:0,left:0,right:0,bottom:0,backgroundColor:"rgba(0,0,0,0.48)"},
+monetizationModalSheet:{backgroundColor:"#FFFFFF",borderTopLeftRadius:20,borderTopRightRadius:20,paddingHorizontal:20,paddingTop:10,paddingBottom:28,maxHeight:"82%"},
+monetizationModalHandle:{width:38,height:4,borderRadius:2,backgroundColor:"#D0D5DD",alignSelf:"center",marginBottom:12},
+monetizationModalHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10},
+monetizationModalTitle:{flex:1,fontSize:19,fontWeight:"800",color:"#1C1E21"},
+monetizationModalClose:{width:36,height:36,borderRadius:18,backgroundColor:"#F0F2F5",alignItems:"center",justifyContent:"center"},
+monetizationModalStatus:{alignSelf:"flex-start",marginTop:9,paddingHorizontal:9,paddingVertical:5,borderRadius:14,backgroundColor:"#F0F2F5"},
+monetizationModalDescription:{fontSize:13,lineHeight:19,color:"#4B5563",marginTop:12},
+monetizationEligibilityHeading:{fontSize:14,fontWeight:"800",color:"#1C1E21",marginTop:20,marginBottom:10},
+monetizationEligibilityRow:{flexDirection:"row",alignItems:"flex-start",gap:9,marginBottom:11},
+monetizationEligibilityText:{flex:1,fontSize:12,lineHeight:18,color:"#3F4752"},
+monetizationModalFootnote:{fontSize:10,lineHeight:15,color:"#737B86",marginTop:8},
+monetizationModalDone:{height:46,borderRadius:9,backgroundColor:BLUE,alignItems:"center",justifyContent:"center",marginTop:18},
+monetizationModalDoneText:{fontSize:14,fontWeight:"800",color:"#FFFFFF"},verifiedNameRow:{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap"},verifiedBadge:{width:18,height:18,borderRadius:9,backgroundColor:BLUE,alignItems:"center",justifyContent:"center"},verifiedLabel:{color:"#444746",fontSize:11,fontWeight:"600",marginTop:2},friendActionButton:{width:"100%",height:48,minHeight:48},friendButton:{width:"100%",height:48,minHeight:48,flexDirection:"row",gap:6,paddingHorizontal:6,borderRadius:8,borderWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFF",alignItems:"center",justifyContent:"center"},friendButtonText:{color:BLUE,fontSize:12,fontWeight:"700"},profilePage:{backgroundColor:"#FFFFFF",borderRadius:0,overflow:"hidden",paddingBottom:18,marginTop:0},
 profileEditorOverlay:{position:"absolute",top:0,left:0,right:0,bottom:0,zIndex:50,backgroundColor:"rgba(0,0,0,0.45)",justifyContent:"flex-end"},
 profileEditorPanel:{backgroundColor:"#FFFFFF",borderTopLeftRadius:18,borderTopRightRadius:18,paddingHorizontal:18,paddingTop:16,paddingBottom:28},
 profileEditorHeader:{height:44,flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:14},
