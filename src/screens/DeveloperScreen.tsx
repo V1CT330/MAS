@@ -56,23 +56,43 @@ const isIncompleteDraft = (product: Product) => {
     || (product.screenshots?.length ?? 0) < 2
     || (website && !/^https?:\/\/.+\..+/.test(product.website_url ?? ""));
 };
-const LINKS = [
-  { title: "Dashboard", path: "/console", icon: "grid-outline", workflow: "dashboard" },
-  { title: "Social", path: "/console/social", icon: "chatbubble-outline", workflow: "social" },
-  { title: "Wallet & earnings", path: "/console/wallet", icon: "wallet-outline", workflow: "wallet" },
-  { title: "All products", path: "/console/products", icon: "list-outline", workflow: "dashboard" },
-  { title: "Publishing", path: "/upload", icon: "rocket-outline", workflow: "publishing" },
-  { title: "Testing", path: "/console/testing", icon: "flask-outline", workflow: "testing" },
-  { title: "Quality", path: "/console/quality", icon: "clipboard-outline", workflow: "quality" },
-  { title: "Analytics", path: "/console/analytics", icon: "analytics-outline", workflow: "analytics" },
-  { title: "Reviews", path: "/console/reviews", icon: "chatbox-outline", workflow: "reviews" },
-  { title: "Verification", path: "/console/verification", icon: "shield-checkmark-outline", workflow: "verification" },
-  { title: "Subscription", path: "/console/subscription", icon: "card-outline", workflow: "subscription" },
-  { title: "Advertise", path: "/advertise", icon: "megaphone-outline", workflow: "advertise" },
-  { title: "Spotlight", path: "/spotlight", icon: "sparkles-outline", workflow: "spotlight" },
-  { title: "Developer profile", path: "/console/store", icon: "storefront-outline", workflow: "profile" },
-  { title: "Manage", path: "/console/manage", icon: "people-outline", workflow: "team" },
-  { title: "Settings", path: "/console/settings", icon: "settings-outline", workflow: "settings" },
+const DRAWER_GROUPS = [
+  {
+    title: "Workspace",
+    items: [
+      { title: "Dashboard", path: "/console", icon: "grid-outline", workflow: "dashboard" },
+      { title: "Social", path: "/console/social", icon: "globe-outline", workflow: "social" },
+    ],
+  },
+  {
+    title: "App Management",
+    items: [
+      { title: "All products", path: "/console/products", icon: "apps-outline", workflow: "dashboard" },
+      { title: "Publishing", path: "/upload", icon: "cloud-upload-outline", workflow: "publishing" },
+      { title: "Testing", path: "/console/testing", icon: "flask-outline", workflow: "testing" },
+      { title: "Quality", path: "/console/quality", icon: "checkmark-done-circle-outline", workflow: "quality" },
+      { title: "Analytics", path: "/console/analytics", icon: "analytics-outline", workflow: "analytics" },
+      { title: "Reviews", path: "/console/reviews", icon: "chatbubble-ellipses-outline", workflow: "reviews" },
+    ],
+  },
+  {
+    title: "Business & Growth",
+    items: [
+      { title: "Wallet & earnings", path: "/console/wallet", icon: "wallet-outline", workflow: "wallet" },
+      { title: "Verification", path: "/console/verification", icon: "shield-checkmark-outline", workflow: "verification" },
+      { title: "Subscription", path: "/console/subscription", icon: "card-outline", workflow: "subscription" },
+      { title: "Advertise", path: "/advertise", icon: "megaphone-outline", workflow: "advertise" },
+      { title: "Spotlight", path: "/spotlight", icon: "sparkles-outline", workflow: "spotlight" },
+    ],
+  },
+  {
+    title: "Workspace settings",
+    items: [
+      { title: "Developer profile", path: "/console/store", icon: "storefront-outline", workflow: "profile" },
+      { title: "Manage", path: "/console/manage", icon: "people-outline", workflow: "team" },
+      { title: "Settings", path: "/console/settings", icon: "settings-outline", workflow: "settings" },
+    ],
+  },
 ];
 
 export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
@@ -354,16 +374,22 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenuOpen(false)} style={styles.drawerClose}><Ionicons name="close" size={25} color="#4B5563" /></TouchableOpacity>
             </View>
             <ScrollView style={styles.drawerScroll} showsVerticalScrollIndicator={false} contentContainerStyle={styles.drawerItems}>
-              {LINKS.map((item) => {
-                const active = item.workflow === activeWorkflow;
-                return <TouchableOpacity key={item.path} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => openTool(item.path)} style={[styles.drawerItem, active && styles.drawerItemActive]}>
-                  <View style={styles.drawerItemIcon}><Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>["name"]} size={23} color={active ? "#0B57D0" : "#666666"} /></View>
-                  <Text style={[styles.drawerItemTitle, active && styles.drawerItemTitleActive]}>{item.title}</Text>
-                </TouchableOpacity>;
-              })}
+              {DRAWER_GROUPS.map((group, groupIndex) => <View key={group.title} style={styles.drawerGroup}>
+                {groupIndex > 0 ? <View style={styles.drawerDivider} /> : null}
+                <Text style={styles.drawerSectionLabel}>{group.title}</Text>
+                {group.items.map((item) => {
+                  const active = item.workflow === activeWorkflow && !(item.title === "All products" && activeWorkflow === "dashboard");
+                  return <TouchableOpacity key={item.path} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => openTool(item.path)} style={[styles.drawerItem, active && styles.drawerItemActive]}>
+                    <View style={styles.drawerItemIcon}><Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>["name"]} size={20} color={active ? "#0B57D0" : "#666666"} /></View>
+                    <Text style={[styles.drawerItemTitle, active && styles.drawerItemTitleActive]}>{item.title}</Text>
+                  </TouchableOpacity>;
+                })}
+              </View>)}
             </ScrollView>
             <View style={styles.drawerFooter}>
+              <View style={styles.drawerDivider} />
               <TouchableOpacity accessibilityRole="button" disabled={switchingMode} onPress={() => void switchToUserMode()} style={styles.drawerModeButton}>
+                <Ionicons name="swap-horizontal-outline" size={20} color="#0B57D0" />
                 <Text style={styles.drawerModeText}>{switchingMode ? "Switching…" : "Switch to User Mode"}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" onPress={() => openTool("/console/resources")} style={styles.drawerSupportButton}>
@@ -686,19 +712,21 @@ const styles = StyleSheet.create({
   drawerBrandImage: { width: 24, height: 24 },
   drawerTitle: { color: "#1F1F1F", fontSize: 14, fontWeight: "700" },
   drawerClose: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
-  drawerSectionLabel: { color: "#666666", fontSize: 11, fontWeight: "700", letterSpacing: 1.5, marginTop: 4, marginBottom: 8, paddingHorizontal: 12 },
+  drawerSectionLabel: { color: "#777777", fontSize: 10, fontWeight: "700", letterSpacing: 1.1, marginTop: 5, marginBottom: 5, paddingHorizontal: 12 },
   drawerScroll: { flex: 1, backgroundColor: "#FFFFFF" },
-  drawerItems: { paddingBottom: 10, gap: 4 },
-  drawerItem: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 8 },
+  drawerItems: { paddingBottom: 8 },
+  drawerGroup: { gap: 2 },
+  drawerDivider: { height: 1, backgroundColor: "#E4E6EB", marginHorizontal: 10, marginTop: 8, marginBottom: 8 },
+  drawerItem: { minHeight: 42, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8 },
   drawerItemActive: { backgroundColor: "#D3E3FD" },
-  drawerItemIcon: { width: 18, height: 18, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  drawerItemIcon: { width: 24, height: 24, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   drawerItemTitle: { color: "#666666", fontSize: 14, fontWeight: "500" },
   drawerItemTitleActive: { color: "#0B57D0", fontWeight: "500" },
   drawerFooter: { backgroundColor: "#FFFFFF", paddingTop: 8, paddingHorizontal: 8 },
-  drawerSupportButton: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12 },
+  drawerSupportButton: { minHeight: 42, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12 },
   drawerSupportText: { color: "#555555", fontSize: 14, fontWeight: "500" },
-  drawerModeButton: { minHeight: 40, alignItems: "center", justifyContent: "center" },
-  drawerModeText: { color: "#0B57D0", fontSize: 13, fontWeight: "600" },
+  drawerModeButton: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 12, paddingHorizontal: 12, borderRadius: 8, backgroundColor: "#F4F7FF" },
+  drawerModeText: { color: "#0B57D0", fontSize: 14, fontWeight: "600" },
   content: { backgroundColor: "#FFFFFF", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   loadingState: { flex: 1, alignItems: "center", justifyContent: "center" },
