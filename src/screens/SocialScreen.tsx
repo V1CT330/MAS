@@ -840,7 +840,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
                 {profileAvatarUrls[post.author_id] ? <Image source={{uri:profileAvatarUrls[post.author_id]}} style={s.postAvatar} onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[post.author_id]; return next; })} /> : <View style={s.postAvatarFallback}><Text style={s.postAvatarText}>{name(post.author_id).slice(0,1).toUpperCase()}</Text></View>}
                 <View style={s.postAuthorMeta}>
                   <View style={s.verifiedNameRow}><Text style={s.postAuthorName}>{name(post.author_id)}</Text>{profiles[post.author_id]?.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><MaterialCommunityIcons name="check-decagram" size={14} color="#FFFFFF" /></View> : null}</View>
-                  <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()}</Text>
+                  <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()} · 🌐</Text>
                 </View>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>setActivePostMenu(activePostMenu===post.id?null:post.id)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity>
