@@ -242,6 +242,8 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
   const trend = useMemo(() => makeTrend(currentInstalls, currentViews, bounds.start, bounds.end, bounds.duration), [currentInstalls, currentViews, bounds]);
   const deviceData = tally([...currentInstalls, ...currentViews], "device").slice(0, 6);
   const countryData = tally([...currentInstalls, ...currentViews], "country").slice(0, 6);
+  const maxDeviceCount = Math.max(1, ...deviceData.map((item) => item.value));
+  const maxCountryCount = Math.max(1, ...countryData.map((item) => item.value));
   const productRows = selectedListings.map((item) => {
     const views = currentViews.filter((row) => row.listing_id === item.id).length;
     const installs = currentInstalls.filter((row) => row.listing_id === item.id).length;
@@ -363,11 +365,11 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
         <View style={styles.audienceRow}>
           <View style={styles.audienceColumn}>
             <Text style={styles.sectionLabel}>DEVICES</Text>
-            {deviceData.length ? deviceData.map((item) => <View key={item.name} style={styles.breakdownRow}><Text numberOfLines={1} style={styles.breakdownName}>{item.name}</Text><Text style={styles.breakdownValue}>{number(item.value)}</Text></View>) : <Text style={styles.empty}>No device data yet.</Text>}
+            {deviceData.length ? deviceData.map((item) => <View key={item.name} style={styles.breakdownItem}><View style={styles.breakdownRow}><Text numberOfLines={1} style={styles.breakdownName}>{item.name}</Text><Text style={styles.breakdownValue}>{number(item.value)}</Text></View><View style={styles.breakdownBarTrack}><View style={[styles.breakdownBar, styles.deviceBar, { width: `${item.value / maxDeviceCount * 100}%` }]} /></View></View>) : <Text style={styles.empty}>No device data yet.</Text>}
           </View>
           <View style={styles.audienceColumn}>
             <Text style={styles.sectionLabel}>COUNTRIES</Text>
-            {countryData.length ? countryData.map((item) => <View key={item.name} style={styles.breakdownRow}><Text numberOfLines={1} style={styles.breakdownName}>{item.name}</Text><Text style={styles.breakdownValue}>{number(item.value)}</Text></View>) : <Text style={styles.empty}>No country data yet.</Text>}
+            {countryData.length ? countryData.map((item) => <View key={item.name} style={styles.breakdownItem}><View style={styles.breakdownRow}><Text numberOfLines={1} style={styles.breakdownName}>{item.name}</Text><Text style={styles.breakdownValue}>{number(item.value)}</Text></View><View style={styles.breakdownBarTrack}><View style={[styles.breakdownBar, styles.countryBar, { width: `${item.value / maxCountryCount * 100}%` }]} /></View></View>) : <Text style={styles.empty}>No country data yet.</Text>}
           </View>
         </View>
       </View>
@@ -459,7 +461,12 @@ const styles = StyleSheet.create({
   legendDotViews: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A73E8" }, legendDotInstalls: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#34A853" }, legendText: { color: "#444746", fontSize: 10 },
   audienceRow: { flexDirection: "row", gap: 16, marginTop: 14 },
   audienceColumn: { flex: 1, minWidth: 0 },
-  breakdownRow: { flexDirection: "row", justifyContent: "space-between", gap: 8, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  breakdownItem: { paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  breakdownRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  breakdownBarTrack: { height: 6, borderRadius: 3, overflow: "hidden", backgroundColor: "#E8EEF7", marginTop: 6 },
+  breakdownBar: { height: "100%", borderRadius: 3 },
+  deviceBar: { backgroundColor: "#1A73E8" },
+  countryBar: { backgroundColor: "#34A853" },
   breakdownName: { flex: 1, color: "#444746", fontSize: 11 },
   breakdownValue: { color: "#1F1F1F", fontSize: 11, fontWeight: "700" },
   productRow: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
