@@ -140,6 +140,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const [menuOpen,setMenuOpen] = useState(false);
   const [composerOpen,setComposerOpen] = useState(false);
   const [activePostMenu,setActivePostMenu] = useState<string|null>(null);
+  const [hiddenPostIds,setHiddenPostIds] = useState<Set<string>>(() => new Set());
+  const [editingPostId,setEditingPostId] = useState<string|null>(null);
   const [searchTerm,setSearchTerm] = useState("");
   const [recentSearches,setRecentSearches] = useState<RecentSearch[]>([]);
   const [showAllRecent,setShowAllRecent] = useState(false);
@@ -675,6 +677,21 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     Alert.alert("Profile options",name(id),actions);
   };
 
+  const hidePost = (postId:string) => { setHiddenPostIds(current => new Set([...current,postId])); setActivePostMenu(null); };
+
+  const openPostOptions = (post:Post) => {
+    const isOwner = post.author_id === userId;
+    const actions:any[] = [
+      {text:"Save post",onPress:async()=>{try{const key=`mas:social:saved-posts:${userId??"guest"}`;const raw=await AsyncStorage.getItem(key);const ids:string[]=raw?JSON.parse(raw):[];if(!ids.includes(post.id))await AsyncStorage.setItem(key,JSON.stringify([...ids,post.id]));Alert.alert("Post saved","Saved on this device.");}catch(e){Alert.alert("Could not save post",e instanceof Error?e.message:"Please try again.");}}},
+      {text:"Share post link",onPress:()=>void sharePost(post)},
+      {text:"Hide post",onPress:()=>hidePost(post.id)},
+      {text:"Report post",onPress:()=>Alert.alert("Report post","Choose a reason",[...(["Spam","Harassment","Misinformation","Inappropriate content"] as const).map(reason=>({text:reason,onPress:()=>{hidePost(post.id);Alert.alert("Report noted","No moderation submission system is connected. This post is now hidden locally.");}})),{text:"Cancel",style:"cancel"}])},
+      ...(isOwner?[{text:"Edit post",onPress:()=>{setEditingPostId(post.id);setDraft(post.body);setPicked(null);setComposerOpen(true);}},{text:"Delete post",style:"destructive",onPress:()=>Alert.alert("Delete post?","This permanently deletes your post.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:async()=>{setBusy(true);const {error:e}=await supabase.from("social_posts").delete().eq("id",post.id).eq("author_id",userId);if(e)Alert.alert("Could not delete post",e.message);else{setPosts(current=>current.filter(item=>item.id!==post.id));setComments(current=>current.filter(item=>item.post_id!==post.id));}setBusy(false);}}])}]:[]),
+      {text:"Cancel",style:"cancel"}
+    ];
+    Alert.alert("Post options",isOwner?"Manage your post":"Choose an action",actions);
+  };
+
   const sharePost = async (post: Post) => {
     const postUrl = `https://malawian-app-store-j6pm.vercel.app/console/social-post/${encodeURIComponent(post.id)}`;
     const message = [post.body.trim(), postUrl].filter(Boolean).join("\n\n");
@@ -934,9 +951,15 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     if (draft.trim().length > 2000) { setError("Posts are limited to 2,000 characters."); return; }
     setBusy(true); setError("");
     try {
-      const mediaUrl = picked ? await uploadFile(picked.uri,picked.fileName,picked.mimeType,userId) : null;
-      const { error: insertError } = await supabase.from("social_posts").insert({ author_id:userId, body:draft.trim(), media_url:mediaUrl, media_type:picked?.mediaType ?? null });
-      if (insertError) throw insertError;
+      if(editingPostId){
+        const {error:updateError}=await supabase.from("social_posts").update({body:draft.trim()}).eq("id",editingPostId).eq("author_id",userId);
+        if(updateError)throw updateError;
+        setEditingPostId(null);
+      } else {
+        const mediaUrl = picked ? await uploadFile(picked.uri,picked.fileName,picked.mimeType,userId) : null;
+        const { error: insertError } = await supabase.from("social_posts").insert({ author_id:userId, body:draft.trim(), media_url:mediaUrl, media_type:picked?.mediaType ?? null });
+        if (insertError) throw insertError;
+      }
       setDraft(""); setPicked(null); setComposerOpen(false); await load({ silent: true });
     } catch(e) { setError(e instanceof Error ? e.message : "Could not publish post."); }
     finally { setBusy(false); }
@@ -1222,7 +1245,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         </TouchableOpacity>)}
       </> : null}
       {profileTab==="Posts" ? <><View style={s.profileSectionDivider}/><Text style={s.profileSectionTitle}>Posts</Text>
-      {posts.filter(post => post.author_id === id).map(post => {
+      {posts.filter(post => post.author_id === id && !hiddenPostIds.has(post.id)).map(post => {
         const list = commentsByPost[post.id] ?? [];
         const liked = likedPostIds.includes(post.id);
         return <View key={post.id} style={s.feedPost}>
@@ -1234,7 +1257,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
                 <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()}</Text>
               </View>
             </View>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>setActivePostMenu(activePostMenu===post.id?null:post.id)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity>
+            <View style={{flexDirection:"row",alignItems:"center"}}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Hide post" onPress={()=>hidePost(post.id)} style={s.postMore}><MaterialCommunityIcons name="close" size={21} color="#65676B" /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>openPostOptions(post)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity></View>
           </View>
           {activePostMenu===post.id?<View style={s.postMenu}><TouchableOpacity onPress={()=>setActivePostMenu(null)}><Text style={s.postMenuText}>Close</Text></TouchableOpacity></View>:null}
           {post.body ? <TouchableOpacity activeOpacity={0.85} disabled={!!focusedPostId} onPress={() => {setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Text style={s.postBody}>{post.body}</Text></TouchableOpacity> : null}
@@ -1407,7 +1430,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             />
           </View>
         )) : null}
-        {posts.filter(post => !focusedPostId || post.id === focusedPostId).map(post => {
+        {posts.filter(post => !hiddenPostIds.has(post.id) && (!focusedPostId || post.id === focusedPostId)).map(post => {
           const list = commentsByPost[post.id] ?? [];
           const liked = likedPostIds.includes(post.id);
           return <View key={post.id} style={s.feedPost}>
@@ -1419,7 +1442,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
                   <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()} · 🌐</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>setActivePostMenu(activePostMenu===post.id?null:post.id)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity>
+              <View style={{flexDirection:"row",alignItems:"center"}}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Hide post" onPress={()=>hidePost(post.id)} style={s.postMore}><MaterialCommunityIcons name="close" size={21} color="#65676B" /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>openPostOptions(post)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity></View>
             </View>
             {activePostMenu===post.id?<View style={s.postMenu}><TouchableOpacity onPress={()=>{setProfilePage(post.author_id);setSection("Feed");setActivePostMenu(null);}}><Text style={s.postMenuText}>View profile</Text></TouchableOpacity><TouchableOpacity onPress={()=>setActivePostMenu(null)}><Text style={s.postMenuText}>Close</Text></TouchableOpacity></View>:null}
             {post.body ? <Text style={s.postBody}>{post.body}</Text> : null}
