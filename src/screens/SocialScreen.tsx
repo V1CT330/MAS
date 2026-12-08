@@ -45,7 +45,7 @@ async function resolveSocialListingIcon(value: string | null | undefined): Promi
   return data.signedUrl;
 }
 
-export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onProfilePageChange, initialProfileId, onProfileOpened }: { onOpenListing: (slug: string) => void; onRequireAuth: () => void; onExit: () => void; onProfilePageChange?: (open: boolean) => void; initialProfileId?: string | null; onProfileOpened?: () => void }) {
+export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exitLabel = "App Store", onProfilePageChange, initialProfileId, onProfileOpened }: { onOpenListing: (slug: string) => void; onRequireAuth: () => void; onExit: () => void; exitLabel?: string; onProfilePageChange?: (open: boolean) => void; initialProfileId?: string | null; onProfileOpened?: () => void }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [ownAvatarUrl, setOwnAvatarUrl] = useState<string | null>(null);
@@ -1285,7 +1285,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
           {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
           <View style={s.reactionBar}>
             <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={19} color={liked?BLUE:"#65676B"} /><Text style={[s.reactionLabel,liked&&s.reactionGlyphActive]}>Like</Text><Text style={s.reactionCount}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={s.reactionButton}><MaterialCommunityIcons name="comment-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Comment</Text><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={s.reactionButton}><MaterialCommunityIcons name="chat-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Comment</Text><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Share</Text></TouchableOpacity>
           </View>
           {focusedPostId === post.id ? <View style={s.focusedCommentsArea}>{list.map(comment => <View key={comment.id} style={[s.commentRow,comment.parent_comment_id ? s.reply : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
@@ -1372,7 +1372,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     {menuOpen && !isStandalonePage && !focusedPostId?<View style={s.moreMenuOverlay}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" activeOpacity={1} onPress={()=>setMenuOpen(false)} style={s.moreMenuBackdrop}/>
       <View style={s.moreMenu}>
-        <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setMenuOpen(false);onExit();}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="store-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>App Store</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setMenuOpen(false);onExit();}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="store-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>{exitLabel}</Text></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("My profile");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="account-circle-outline" size={20} color="#4B5563"/></View><Text style={s.moreMenuText}>My Profile</Text></TouchableOpacity>
         <View style={s.moreMenuDivider}/>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Find Investors");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="briefcase-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Find Investors</Text></TouchableOpacity>
@@ -1469,7 +1469,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
             <View style={s.reactionBar}>
               <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={19} color={liked?BLUE:"#65676B"} /><Text style={[s.reactionLabel,liked&&s.reactionGlyphActive]}>Like</Text><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={s.reactionButton}><MaterialCommunityIcons name="comment-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Comment</Text><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={s.reactionButton}><MaterialCommunityIcons name="chat-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Comment</Text><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Share</Text></TouchableOpacity>
             </View>
             {focusedPostId === post.id && list.map(comment => <View key={comment.id} style={[s.commentRow,comment.parent_comment_id ? s.reply : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
