@@ -1320,7 +1320,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const navItems = [
     {key:"Feed",glyph:"home-outline",label:"Home"},
     {key:"Friends",glyph:"account-multiple-outline",label:"Friends"},
-    {key:"Messages",glyph:"message-outline",label:"Messages"},
+    {key:"Messages",glyph:"chat-processing-outline",label:"Messages"},
     {key:"Notifications",glyph:"bell-outline",label:"Alerts"},
     {key:"Search",glyph:"magnify",label:"Search"},
   ] as const;
