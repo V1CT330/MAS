@@ -1002,6 +1002,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       commentRecorder.record();
       setIsRecordingComment(true);
       setCommentAudio(null);
+      setCommentImage(null);
       setError("");
     } catch (e) {
       setIsRecordingComment(false);
@@ -1033,7 +1034,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       const a = result.assets[0];
       if (!a.size || a.size > MAX_MEDIA) { setError("Voice files must be larger than 0 bytes and no larger than 50 MB."); return; }
       if (!["audio/webm","audio/ogg","audio/mp4","audio/mpeg","audio/aac","audio/wav"].includes(a.mimeType || "")) { setError("Use a WEBM, OGG, MP4, MP3, AAC or WAV voice recording."); return; }
-      setCommentAudio(a); setError("");
+      setCommentAudio(a); setCommentImage(null); setError("");
     } catch(e) { setError(e instanceof Error ? e.message : "Could not select an audio file."); }
   };
 
@@ -1316,8 +1317,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
                   <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget.parentId?"Write a reply…":"Write a comment…"} placeholderTextColor="#65676B" style={s.commentComposerInput} multiline returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio||commentImage))void submitComment();}}/>
                 </Animated.View>
                 {commentVoiceMode ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Expand comment field" onPress={() => animateCommentVoiceMode(false)} style={s.commentExpandButton}><MaterialCommunityIcons name="chevron-left" size={20} color="#65676B"/></TouchableOpacity> : null}
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isRecordingComment?"Stop voice recording":(commentDraft.trim()||commentAudio)?"Send comment":"Record voice comment"} accessibilityHint={commentVoiceMode?"Slide left to show the comment field":"Slide right to switch to voice recording"} disabled={busy} onPress={()=>{if(isRecordingComment)void recordCommentVoice();else if(commentDraft.trim()||commentAudio)void submitComment();else void recordCommentVoice();}} style={[s.commentSendButton,(isRecordingComment||commentDraft.trim()||commentAudio)?s.commentSendReady:null]}>
-                  <MaterialCommunityIcons name={isRecordingComment?"stop":(commentDraft.trim()||commentAudio)?"send":"microphone-outline"} size={19} color={(isRecordingComment||commentDraft.trim()||commentAudio)?"#FFFFFF":BLUE}/>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isRecordingComment?"Stop voice recording":(commentDraft.trim()||commentAudio||commentImage)?"Send comment":"Record voice comment"} accessibilityHint={commentVoiceMode?"Slide left to show the comment field":"Slide right to switch to voice recording"} disabled={busy} onPress={()=>{if(isRecordingComment)void recordCommentVoice();else if(commentDraft.trim()||commentAudio||commentImage)void submitComment();else void recordCommentVoice();}} style={[s.commentSendButton,(isRecordingComment||commentDraft.trim()||commentAudio||commentImage)?s.commentSendReady:null]}>
+                  <MaterialCommunityIcons name={isRecordingComment?"stop":(commentDraft.trim()||commentAudio)?"send":"microphone-outline"} size={19} color={(isRecordingComment||commentDraft.trim()||commentAudio||commentImage)?"#FFFFFF":BLUE}/>
                 </TouchableOpacity>
                 {commentAudio ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached audio" onPress={()=>setCommentAudio(null)} style={s.commentAudioRemove}><MaterialCommunityIcons name="close-circle" size={17} color="#667085"/></TouchableOpacity> : null}
                 {commentImage ? <View style={s.commentImagePreview}><Image source={{uri:commentImage.uri}} style={s.commentImagePreviewImage}/><TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached picture" onPress={()=>setCommentImage(null)} style={s.commentImageRemove}><MaterialCommunityIcons name="close-circle" size={18} color="#667085"/></TouchableOpacity></View> : null}
@@ -1494,9 +1495,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
                 </View> : null}
                 <View style={s.commentComposer} {...commentComposerPanResponder.panHandlers}>
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach audio" disabled={busy} onPress={() => void chooseVoice()} style={s.commentAttachButton}><MaterialCommunityIcons name="paperclip" size={19} color={commentAudio ? BLUE : "#65676B"}/></TouchableOpacity>
-                  <View style={s.commentComposerAvatar}>
-                    {ownAvatar ? <Image source={{uri:ownAvatar}} style={s.commentComposerAvatarImage}/> : <View style={s.commentComposerAvatarFallback}><Text style={s.commentComposerAvatarInitial}>{userId?name(userId).trim().slice(0,1).toUpperCase():"?"}</Text></View>}
-                  </View>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach picture to comment" disabled={busy} onPress={() => void chooseCommentImage()} style={s.commentAttachButton}><MaterialCommunityIcons name="image-plus-outline" size={21} color={commentImage ? BLUE : "#65676B"}/></TouchableOpacity>
                   <Animated.View style={[s.commentComposerPill,{flex:commentComposerReveal,opacity:commentComposerReveal}]}>
                     <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget.parentId?"Write a reply…":"Write a comment…"} placeholderTextColor="#65676B" style={s.commentComposerInput} multiline returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio))void submitComment();}}/>
                   </Animated.View>
