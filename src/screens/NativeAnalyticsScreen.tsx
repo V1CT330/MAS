@@ -197,10 +197,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
       const products = (listingResult.data ?? []) as Listing[];
       setSubscription(sub);
       setListings(products);
-      if (!hasProAccess(sub) || products.length === 0) {
-        setEvents(EMPTY_EVENTS);
-        return;
-      }
+      if (products.length === 0) { setEvents(EMPTY_EVENTS); return; }
       const ids = products.map((item) => item.id);
       const startIso = bounds.previousStart.toISOString();
       const endIso = bounds.end.toISOString();
@@ -314,20 +311,14 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
         <Text style={styles.heading}>Analytics</Text>
         <Text style={styles.subtitle}>Product performance from your MAS developer account.</Text>
       </View>
-      {!loading && !error && pro ? <TouchableOpacity onPress={() => void exportCsv()} disabled={exporting || productRows.length === 0} style={[styles.exportButton, (exporting || productRows.length === 0) && styles.disabled]}>
+      {!loading && !error ? <TouchableOpacity onPress={() => void exportCsv()} disabled={exporting || productRows.length === 0} style={[styles.exportButton, (exporting || productRows.length === 0) && styles.disabled]}>
         <Ionicons name="download-outline" size={16} color="#0B57D0" /><Text style={styles.exportText}>{exporting ? "Preparing…" : "Export CSV"}</Text>
       </TouchableOpacity> : null}
     </View>
     {loading ? <ActivityIndicator color="#0B57D0" style={{ marginTop: 28 }} /> : null}
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
     {exportError ? <Text accessibilityRole="alert" style={styles.inlineError}>{exportError}</Text> : null}
-    {!loading && !error && !pro ? <View style={styles.proSection}>
-      <Text style={styles.proTag}>DEVELOPER PRO</Text>
-      <Text style={styles.sectionTitle}>Advanced analytics is planned for a future premium release</Text>
-      <Text style={styles.subtitle}>Performance trends, audience breakdowns and product comparisons are postponed until MAS is ready to launch its premium tools. They are not required for basic publishing.</Text>
-      <Text style={styles.subtitle}>No new Developer Pro subscriptions or trials are currently available.</Text>
-    </View> : null}
-    {!loading && !error && pro ? <>
+    {!loading && !error ? <>
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>REPORTING PERIOD</Text>
         <ScrollView showsVerticalScrollIndicator={false} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ranges}>
@@ -362,15 +353,8 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Performance over time</Text>
         <Text style={styles.subtitle}>Daily activity up to 90 days; longer periods are grouped by month.</Text>
-        {trend.length ? trend.map((row) => <View key={row.key} style={styles.chartRow}>
-          <Text style={styles.dateLabel}>{row.label}</Text>
-          <View style={styles.bars}>
-            <View style={styles.barTrack}><View style={[styles.bar, styles.viewsBar, { width: (String(row.views ? Math.max(2, row.views / maxValue * 100) : 0) + "%") as any }]} /></View>
-            <View style={styles.barTrack}><View style={[styles.bar, styles.installBar, { width: (String(row.installs ? Math.max(2, row.installs / maxValue * 100) : 0) + "%") as any }]} /></View>
-          </View>
-          <Text style={styles.values}>{number(row.views)}/{number(row.installs)}</Text>
-        </View>) : <Text style={styles.empty}>No recorded events for this period.</Text>}
-        <View style={styles.legend}><Text style={styles.legendViews}>■ Views</Text><Text style={styles.legendInstalls}>■ Installs / visits</Text></View>
+        {trend.length ? <View style={styles.chartCard}><View style={styles.chartScale}><Text style={styles.axisLabel}>{number(maxValue)}</Text><Text style={styles.axisLabel}>{number(Math.round(maxValue / 2))}</Text><Text style={styles.axisLabel}>0</Text></View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chartScroll}><View style={styles.plotArea}><View style={styles.gridLineTop}/><View style={styles.gridLineMiddle}/><View style={styles.gridLineBottom}/><View style={styles.columnGroupRow}>{trend.map((row) => <View key={row.key} style={styles.columnGroup}><View style={styles.columnPair}><View style={styles.columnTrack}><View style={[styles.column, styles.viewsColumn, { height: `${row.views / maxValue * 100}%` }]}/></View><View style={styles.columnTrack}><View style={[styles.column, styles.installsColumn, { height: `${row.installs / maxValue * 100}%` }]}/></View></View><Text numberOfLines={1} style={styles.columnLabel}>{row.label}</Text></View>)}</View></View></ScrollView></View> : <Text style={styles.empty}>No recorded events for this period.</Text>}
+        <View style={styles.legend}><View style={styles.legendItem}><View style={styles.legendDotViews}/><Text style={styles.legendText}>Views</Text></View><View style={styles.legendItem}><View style={styles.legendDotInstalls}/><Text style={styles.legendText}>Installs / visits</Text></View></View>
       </View>
 
       <View style={styles.section}>
@@ -460,17 +444,19 @@ const styles = StyleSheet.create({
   metric: { width: "50%", paddingVertical: 12, paddingRight: 10, borderTopWidth: 1, borderTopColor: "#DADCE0" , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
   metricValue: { color: "#1F1F1F", fontSize: 21, fontWeight: "700" },
   metricLabel: { color: "#444746", fontSize: 10, marginTop: 5 },
-  chartRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 11 },
-  dateLabel: { width: 54, color: "#444746", fontSize: 9 },
-  bars: { flex: 1, gap: 4 },
-  barTrack: { height: 7, backgroundColor: "#DADCE0", overflow: "hidden" },
-  bar: { height: 7 },
-  viewsBar: { backgroundColor: "#0B57D0" },
-  installBar: { backgroundColor: "#0B57D0" },
-  values: { width: 58, color: "#444746", fontSize: 9, textAlign: "right" },
-  legend: { flexDirection: "row", gap: 16, marginTop: 14 },
-  legendViews: { color: "#0B57D0", fontSize: 10 },
-  legendInstalls: { color: "#0B57D0", fontSize: 10 },
+  chartCard: { marginTop: 14, padding: 10, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E1E5EA", borderRadius: 14, flexDirection: "row" },
+  chartScale: { width: 34, height: 152, justifyContent: "space-between", paddingBottom: 20 },
+  axisLabel: { color: "#70757A", fontSize: 9, textAlign: "right" },
+  chartScroll: { paddingRight: 12 }, plotArea: { height: 152, minWidth: 250, justifyContent: "flex-end" },
+  gridLineTop: { position: "absolute", top: 0, left: 0, right: 0, borderTopWidth: 1, borderColor: "#EDF0F3" },
+  gridLineMiddle: { position: "absolute", top: 62, left: 0, right: 0, borderTopWidth: 1, borderColor: "#EDF0F3" },
+  gridLineBottom: { position: "absolute", top: 124, left: 0, right: 0, borderTopWidth: 1, borderColor: "#DADCE0" },
+  columnGroupRow: { flexDirection: "row", alignItems: "flex-end", height: 152, gap: 9 }, columnGroup: { width: 24, alignItems: "center", justifyContent: "flex-end" },
+  columnPair: { height: 124, flexDirection: "row", alignItems: "flex-end", gap: 3 }, columnTrack: { width: 9, height: 124, justifyContent: "flex-end" },
+  column: { width: 9, borderTopLeftRadius: 3, borderTopRightRadius: 3 }, viewsColumn: { backgroundColor: "#1A73E8" }, installsColumn: { backgroundColor: "#34A853" },
+  columnLabel: { width: 34, marginTop: 7, color: "#70757A", fontSize: 8, textAlign: "center" },
+  legend: { flexDirection: "row", gap: 18, marginTop: 13 }, legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  legendDotViews: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A73E8" }, legendDotInstalls: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#34A853" }, legendText: { color: "#444746", fontSize: 10 },
   audienceRow: { flexDirection: "row", gap: 16, marginTop: 14 },
   audienceColumn: { flex: 1, minWidth: 0 },
   breakdownRow: { flexDirection: "row", justifyContent: "space-between", gap: 8, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
