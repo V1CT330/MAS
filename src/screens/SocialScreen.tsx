@@ -19,6 +19,11 @@ type Sponsored = { id:string; headline:string; body:string|null; image_url:strin
 type SearchListing = { id:string; slug:string; name:string; tagline:string|null; kind:string|null; website_url:string|null; icon_url:string|null; icon_display_url?:string|null; developer_id:string };
 type RecentSearch = { id:string; label:string; kind:"query"|"person"|"app"; value:string; subtitle?:string; createdAt:number };
 type PortfolioProject = { id:string; developer_id:string; title:string; description:string|null; project_type:string; url:string; image_url:string|null; created_at:string };
+
+type SocialCollab = {id:string;creator_id:string;title:string;category:"App Dev"|"Design"|"Content"|"Marketing";skills_needed:string[];description:string;status:"open"|"closed";created_at:string};
+type SocialGrant = {id:string;creator_id:string;title:string;sponsor:string;category:"Tech & Apps"|"Startups"|"Creative"|"Community";amount:number|null;currency:"MWK"|"USD";deadline:string|null;eligibility:string;description:string;application_url:string|null;application_method:"in_app"|"external";status:"pending"|"active"|"closed";created_at:string};
+type SocialCampaign = {id:string;creator_id:string;title:string;cover_image_url:string|null;category:"Apps & Software"|"Hardware"|"Community"|"Creative";goal_mwk:number;story:string;status:"active"|"closed";supporter_count:number;created_at:string};
+
 type PickedMedia = { uri: string; mimeType: string; fileName: string; mediaType: "image" | "video" };
 type Story = { id:string; user_id:string; media_url:string; media_type:"image"|"video"; caption:string|null; created_at:string; expires_at:string; preview_url?:string };
 type StoryGroup = { userId:string; stories:Story[] };
@@ -98,6 +103,37 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const [collaboFilter,setCollaboFilter] = useState("All");
   const [grantFilter,setGrantFilter] = useState("All");
   const [crowdfundFilter,setCrowdfundFilter] = useState("All");
+  const [collabs,setCollabs] = useState<SocialCollab[]>([]);
+  const [collabInterests,setCollabInterests] = useState<string[]>([]);
+  const [grants,setGrants] = useState<SocialGrant[]>([]);
+  const [grantApplications,setGrantApplications] = useState<string[]>([]);
+  const [campaigns,setCampaigns] = useState<SocialCampaign[]>([]);
+  const [campaignBackings,setCampaignBackings] = useState<string[]>([]);
+  const [collabModalOpen,setCollabModalOpen] = useState(false);
+  const [collabTitle,setCollabTitle] = useState("");
+  const [collabCategory,setCollabCategory] = useState<SocialCollab["category"]>("App Dev");
+  const [collabSkills,setCollabSkills] = useState("");
+  const [collabDescription,setCollabDescription] = useState("");
+  const [grantModalOpen,setGrantModalOpen] = useState(false);
+  const [grantTitle,setGrantTitle] = useState("");
+  const [grantSponsor,setGrantSponsor] = useState("");
+  const [grantCategory,setGrantCategory] = useState<SocialGrant["category"]>("Tech & Apps");
+  const [grantAmount,setGrantAmount] = useState("");
+  const [grantCurrency,setGrantCurrency] = useState<"MWK"|"USD">("MWK");
+  const [grantDeadline,setGrantDeadline] = useState("");
+  const [grantEligibility,setGrantEligibility] = useState("");
+  const [grantDescription,setGrantDescription] = useState("");
+  const [grantApplicationUrl,setGrantApplicationUrl] = useState("");
+  const [grantApplicationMethod,setGrantApplicationMethod] = useState<"in_app"|"external">("in_app");
+  const [selectedGrant,setSelectedGrant] = useState<SocialGrant|null>(null);
+  const [grantApplicationMessage,setGrantApplicationMessage] = useState("");
+  const [campaignModalOpen,setCampaignModalOpen] = useState(false);
+  const [campaignTitle,setCampaignTitle] = useState("");
+  const [campaignCategory,setCampaignCategory] = useState<SocialCampaign["category"]>("Apps & Software");
+  const [campaignGoal,setCampaignGoal] = useState("");
+  const [campaignStory,setCampaignStory] = useState("");
+  const [campaignCover,setCampaignCover] = useState<ImagePicker.ImagePickerAsset|null>(null);
+
   const [menuOpen,setMenuOpen] = useState(false);
   const [composerOpen,setComposerOpen] = useState(false);
   const [activePostMenu,setActivePostMenu] = useState<string|null>(null);
@@ -225,6 +261,9 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     setOpportunityGoal("");
     setOpportunityCurrency("MWK");
     setOpportunityFunds("");
+    setCollabs([]); setCollabInterests([]); setGrants([]); setGrantApplications([]); setCampaigns([]); setCampaignBackings([]);
+    setCollabModalOpen(false); setGrantModalOpen(false); setCampaignModalOpen(false); setSelectedGrant(null);
+
   }, []);
 
   const load = useCallback(async (options: { silent?: boolean } = {}) => {
@@ -248,7 +287,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         activeUserId.current = me;
       }
       setUserId(me);
-      const [postRes, connectionRes, messageRes, meRes, peopleRes, alertRes, investRes, directoryRes, opportunitiesRes, adsRes, listingsRes, projectsRes, storyRes] = await Promise.all([
+      const [postRes, connectionRes, messageRes, meRes, peopleRes, alertRes, investRes, directoryRes, opportunitiesRes, adsRes, listingsRes, projectsRes, storyRes, collabRes, collabInterestRes, grantRes, grantApplicationRes, campaignRes, campaignBackingRes] = await Promise.all([
         supabase.from("social_posts").select("id,author_id,body,created_at,media_url,media_type").order("created_at", { ascending: false }).limit(50),
         supabase.from("social_connections").select("id,requester_id,recipient_id,status,created_at").or("requester_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: false }),
         supabase.from("social_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: false }).limit(300),
@@ -262,6 +301,13 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         supabase.from("listings").select("id,slug,name,tagline,kind,website_url,icon_url,developer_id").eq("status","published").order("updated_at",{ascending:false}).limit(100),
         socialDb.from("developer_portfolio_projects").select("id,developer_id,title,description,project_type,url,image_url,created_at").order("created_at",{ascending:false}).limit(100),
         supabase.from("social_stories").select("id,user_id,media_url,media_type,caption,created_at,expires_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:true}).limit(200),
+        socialDb.from("social_collabs").select("*").order("created_at",{ascending:false}).limit(100),
+        socialDb.from("social_collab_interests").select("collab_id").eq("user_id",me),
+        socialDb.from("social_grants").select("*").order("created_at",{ascending:false}).limit(100),
+        socialDb.from("social_grant_applications").select("grant_id").eq("applicant_id",me),
+        socialDb.from("social_crowdfund_campaigns").select("*").order("created_at",{ascending:false}).limit(100),
+        socialDb.from("social_crowdfund_backers").select("campaign_id").eq("user_id",me),
+
       ]);
       if (requestId !== loadGeneration.current) return;
       if (postRes.error) setError(postRes.error.message);
@@ -273,6 +319,13 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       if (investRes.data) { const saved=investRes.data as InvestmentProfile; setInvestmentProfile(saved); setInvestRole(saved.role); setInvestOrg(saved.organization_name||""); setInvestHeadline(saved.headline||""); setInvestBio(saved.bio||""); setInvestLocation(saved.location||""); }
       if (directoryRes.error) setError(directoryRes.error.message); else setInvestorDirectory((directoryRes.data??[]) as InvestmentProfile[]);
       if (opportunitiesRes.error) setError(opportunitiesRes.error.message); else setOpportunities((opportunitiesRes.data??[]) as Opportunity[]);
+      if (collabRes.error) setError(collabRes.error.message); else setCollabs((collabRes.data??[]) as SocialCollab[]);
+      if (collabInterestRes.error) setError(collabInterestRes.error.message); else setCollabInterests((collabInterestRes.data??[]).map((row:any)=>row.collab_id));
+      if (grantRes.error) setError(grantRes.error.message); else setGrants((grantRes.data??[]) as SocialGrant[]);
+      if (grantApplicationRes.error) setError(grantApplicationRes.error.message); else setGrantApplications((grantApplicationRes.data??[]).map((row:any)=>row.grant_id));
+      if (campaignRes.error) setError(campaignRes.error.message); else setCampaigns((campaignRes.data??[]) as SocialCampaign[]);
+      if (campaignBackingRes.error) setError(campaignBackingRes.error.message); else setCampaignBackings((campaignBackingRes.data??[]).map((row:any)=>row.campaign_id));
+
       if (adsRes.error) setError(adsRes.error.message); else { const now=Date.now(); setSponsored(((adsRes.data??[]) as Sponsored[]).filter(ad=>(ad.placements??[]).some(placement=>placement==="social_feed"||placement==="social_search")&&(!ad.starts_at||new Date(ad.starts_at).getTime()<=now)&&(!ad.ends_at||new Date(ad.ends_at).getTime()>now))); }
       if (listingsRes.error) { setSearchListings([]); setError(listingsRes.error.message); } else {
         const listingRows = (listingsRes.data ?? []) as SearchListing[];
@@ -288,7 +341,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       const storyRows = (storyRes.data ?? []) as Story[];
       setPosts(postRows); setStories([]); setConnections((connectionRes.data ?? []) as Connection[]); setMessages((messageRes.data ?? []) as Message[]);
       const projectRows = (projectsRes.data ?? []) as PortfolioProject[];
-      const ids = [...new Set([me, ...postRows.map(p => p.author_id), ...storyRows.map(story => story.user_id), ...projectRows.map(project => project.developer_id), ...(listingsRes.data ?? []).map((listing: SearchListing) => listing.developer_id), ...(connectionRes.data ?? []).flatMap((x: Connection) => [x.requester_id,x.recipient_id]), ...(messageRes.data ?? []).flatMap((x: Message) => [x.sender_id,x.recipient_id])])];
+      const ids = [...new Set([me, ...postRows.map(p => p.author_id), ...storyRows.map(story => story.user_id), ...projectRows.map(project => project.developer_id), ...(listingsRes.data ?? []).map((listing: SearchListing) => listing.developer_id), ...(connectionRes.data ?? []).flatMap((x: Connection) => [x.requester_id,x.recipient_id]), ...(messageRes.data ?? []).flatMap((x: Message) => [x.sender_id,x.recipient_id]), ...((collabRes.data??[]) as SocialCollab[]).map(x=>x.creator_id), ...((grantRes.data??[]) as SocialGrant[]).map(x=>x.creator_id), ...((campaignRes.data??[]) as SocialCampaign[]).map(x=>x.creator_id)])];
       const [profileRes, commentRes, reactionRes] = await Promise.all([
         supabase.from("public_profiles").select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").in("id", ids),
         postRows.length ? supabase.from("social_post_comments").select("id,post_id,author_id,body,created_at,parent_comment_id,media_url,media_type").in("post_id", postRows.map(p => p.id)).order("created_at", { ascending: true }).limit(500) : Promise.resolve({ data: [], error: null }),
