@@ -66,6 +66,8 @@ const LINKS = [
   { title: "Quality", path: "/console/quality", icon: "clipboard-outline", workflow: "quality" },
   { title: "Analytics", path: "/console/analytics", icon: "analytics-outline", workflow: "analytics" },
   { title: "Reviews", path: "/console/reviews", icon: "chatbox-outline", workflow: "reviews" },
+  { title: "Verification", path: "/console/verification", icon: "shield-checkmark-outline", workflow: "verification" },
+  { title: "Subscription", path: "/console/subscription", icon: "card-outline", workflow: "subscription" },
   { title: "Advertise", path: "/advertise", icon: "megaphone-outline", workflow: "advertise" },
   { title: "Spotlight", path: "/spotlight", icon: "sparkles-outline", workflow: "spotlight" },
   { title: "Developer profile", path: "/console/store", icon: "storefront-outline", workflow: "profile" },
@@ -648,7 +650,7 @@ function Button({ title, onPress }: { title: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F8F9FA" },
+  root: { flex: 1, backgroundColor: "#FFFFFF" },
   childScreen: { flex: 1, backgroundColor: "#FFFFFF" },
   childContent: { flex: 1, minHeight: 0 },
   workflowBack: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 14 },
@@ -696,7 +698,7 @@ const styles = StyleSheet.create({
   drawerSupportText: { color: "#555555", fontSize: 14, fontWeight: "500" },
   drawerModeButton: { minHeight: 40, alignItems: "center", justifyContent: "center" },
   drawerModeText: { color: "#0B57D0", fontSize: 13, fontWeight: "600" },
-  content: { backgroundColor: "#F8F9FA", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28 },
+  content: { backgroundColor: "#FFFFFF", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   loadingState: { flex: 1, alignItems: "center", justifyContent: "center" },
   welcome: { backgroundColor: "transparent", borderRadius: 0, borderWidth: 0, padding: 0, gap: 12 },
