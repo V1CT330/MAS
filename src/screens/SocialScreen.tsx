@@ -1263,7 +1263,7 @@ function VideoSurface({uri}:{uri:string}) {
 }
 
 function StoryVideoThumbnail({uri}:{uri:string}) {
-  const player = useVideoPlayer(uri, instance => { instance.pause(); instance.seekTo(0.5); });
+  const player = useVideoPlayer(uri, instance => { instance.pause(); });
   return <VideoView player={player} style={s.storyCardImage} nativeControls={false} contentFit="cover"/>;
 }
 
