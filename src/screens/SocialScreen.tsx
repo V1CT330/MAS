@@ -1387,8 +1387,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
           {picked?<Text style={s.muted}>{picked.fileName}</Text>:null}
           <View style={s.composerActions}>
             <Action title="Photo or video" secondary onPress={()=>void pickMedia()}/>
-            <Action title={busy?"Posting…":"Post"} disabled={busy} onPress={()=>void submitPost()}/>
-            <TouchableOpacity onPress={()=>{setComposerOpen(false);setDraft("");setPicked(null);}}><Text style={s.muted}>Cancel</Text></TouchableOpacity>
+            <Action title={busy?(editingPostId?"Saving…":"Posting…"):(editingPostId?"Save changes":"Post")} disabled={busy} onPress={()=>void submitPost()}/>
+            <TouchableOpacity onPress={()=>{setComposerOpen(false);setDraft("");setPicked(null);setEditingPostId(null);}}><Text style={s.muted}>Cancel</Text></TouchableOpacity>
           </View>
         </View>:null}
         {!focusedPostId && section === "Feed" ? <View style={s.storiesSection}>
