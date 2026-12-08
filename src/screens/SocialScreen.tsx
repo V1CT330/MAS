@@ -753,6 +753,149 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   };
 
+
+  const submitCollab = async () => {
+    if (!userId) return;
+    if (collabTitle.trim().length < 3 || collabDescription.trim().length < 10) { Alert.alert("Complete the request","Add a project title and a description of at least 10 characters."); return; }
+    const skills = [...new Set(collabSkills.split(",").map(value=>value.trim()).filter(Boolean))].slice(0,12);
+    setBusy(true); setError("");
+    try {
+      const {error:insertError} = await socialDb.from("social_collabs").insert({creator_id:userId,title:collabTitle.trim(),category:collabCategory,skills_needed:skills,description:collabDescription.trim(),status:"open"});
+      if (insertError) throw insertError;
+      setCollabTitle(""); setCollabSkills(""); setCollabDescription(""); setCollabCategory("App Dev"); setCollabModalOpen(false);
+      await load({silent:true});
+    } catch(e) { Alert.alert("Could not post collaboration",e instanceof Error?e.message:"Please try again."); }
+    finally { setBusy(false); }
+  };
+
+  const toggleCollabInterest = async (collab:SocialCollab) => {
+    if (!userId || collab.creator_id===userId) return;
+    setBusy(true);
+    try {
+      if (collabInterests.includes(collab.id)) {
+        const {error:e}=await socialDb.from("social_collab_interests").delete().eq("collab_id",collab.id).eq("user_id",userId);
+        if(e) throw e;
+        setCollabInterests(current=>current.filter(id=>id!==collab.id));
+      } else {
+        const {error:e}=await socialDb.from("social_collab_interests").insert({collab_id:collab.id,user_id:userId});
+        if(e && e.code!=="23505") throw e;
+        setCollabInterests(current=>current.includes(collab.id)?current:[...current,collab.id]);
+      }
+    } catch(e) { Alert.alert("Could not update interest",e instanceof Error?e.message:"Please try again."); }
+    finally { setBusy(false); }
+  };
+
+  const closeCollab = async (collab:SocialCollab) => {
+    Alert.alert("Close collaboration?","This request will no longer appear in the open board.",[
+      {text:"Cancel",style:"cancel"},
+      {text:"Close request",style:"destructive",onPress:async()=>{
+        setBusy(true);
+        const {error:e}=await socialDb.from("social_collabs").update({status:"closed"}).eq("id",collab.id).eq("creator_id",userId);
+        if(e) Alert.alert("Could not close request",e.message); else {setCollabs(current=>current.map(row=>row.id===collab.id?{...row,status:"closed"}:row));}
+        setBusy(false);
+      }}
+    ]);
+  };
+
+  const submitGrant = async () => {
+    if (!userId) return;
+    const amount = grantAmount.trim()?Number(grantAmount.replace(/,/g,"")):null;
+    if (grantTitle.trim().length<3 || grantSponsor.trim().length<2 || grantEligibility.trim().length<10 || grantDescription.trim().length<20) { Alert.alert("Complete the grant listing","Add a title, sponsor, eligibility summary and description. The description must be at least 20 characters."); return; }
+    if (grantAmount.trim() && (!Number.isFinite(amount) || amount!<=0)) { Alert.alert("Invalid amount","Enter a valid positive grant amount."); return; }
+    if (grantDeadline.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(grantDeadline.trim())) { Alert.alert("Invalid deadline","Use YYYY-MM-DD format."); return; }
+    let safeUrl:string|null=null;
+    if (grantApplicationUrl.trim()) {
+      try { const parsed=new URL(grantApplicationUrl.trim()); if(parsed.protocol!=="https:") throw new Error(); safeUrl=parsed.toString(); }
+      catch { Alert.alert("Invalid application URL","Enter a valid HTTPS link."); return; }
+    }
+    if (grantApplicationMethod==="external" && !safeUrl) { Alert.alert("Application link required","External applications need a valid HTTPS URL."); return; }
+    setBusy(true); setError("");
+    try {
+      const {error:e}=await socialDb.from("social_grants").insert({creator_id:userId,title:grantTitle.trim(),sponsor:grantSponsor.trim(),category:grantCategory,amount,currency:grantCurrency,deadline:grantDeadline.trim()||null,eligibility:grantEligibility.trim(),description:grantDescription.trim(),application_url:safeUrl,application_method:grantApplicationMethod,status:"pending"});
+      if(e) throw e;
+      setGrantTitle("");setGrantSponsor("");setGrantAmount("");setGrantDeadline("");setGrantEligibility("");setGrantDescription("");setGrantApplicationUrl("");setGrantApplicationMethod("in_app");setGrantCategory("Tech & Apps");setGrantCurrency("MWK");setGrantModalOpen(false);
+      await load({silent:true});
+      Alert.alert("Grant submitted","Your grant listing is pending admin review. It will become visible after approval.");
+    } catch(e) { Alert.alert("Could not submit grant",e instanceof Error?e.message:"Please try again."); }
+    finally { setBusy(false); }
+  };
+
+  const applyForGrant = async (grant:SocialGrant) => {
+    if (!userId) return;
+    if (grant.application_method==="external" && grant.application_url) {
+      try { await Linking.openURL(grant.application_url); } catch { Alert.alert("Could not open application","The external application link could not be opened."); }
+      return;
+    }
+    setBusy(true);
+    try {
+      const {error:e}=await socialDb.from("social_grant_applications").upsert({grant_id:grant.id,applicant_id:userId,message:grantApplicationMessage.trim()||null,status:"interest"},{onConflict:"grant_id,applicant_id"});
+      if(e) throw e;
+      setGrantApplications(current=>current.includes(grant.id)?current:[...current,grant.id]);
+      setSelectedGrant(null);setGrantApplicationMessage("");
+      Alert.alert("Interest submitted","Your interest has been sent to the grant listing creator. MAS does not submit an official grant application on your behalf.");
+      if(grant.creator_id!==userId) await openConversation(grant.creator_id);
+    } catch(e) { Alert.alert("Could not submit interest",e instanceof Error?e.message:"Please try again."); }
+    finally { setBusy(false); }
+  };
+
+  const pickCampaignCover = async () => {
+    const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if(!permission.granted){Alert.alert("Photo access needed","Allow photo library access to choose a campaign cover.");return;}
+    const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:["images"],allowsEditing:true,aspect:[16,9],quality:0.82});
+    if(result.canceled||!result.assets[0])return;
+    const asset=result.assets[0]; const mime=asset.mimeType||"image/jpeg";
+    if(!["image/jpeg","image/png","image/webp"].includes(mime)){Alert.alert("Unsupported image","Choose a JPG, PNG or WebP image.");return;}
+    if(asset.fileSize&&asset.fileSize>10*1024*1024){Alert.alert("Image too large","Choose an image under 10 MB.");return;}
+    setCampaignCover(asset);
+  };
+
+  const submitCampaign = async () => {
+    if(!userId)return;
+    const goal=Number(campaignGoal.replace(/,/g,""));
+    if(campaignTitle.trim().length<3||campaignStory.trim().length<30||!Number.isFinite(goal)||goal<=0){Alert.alert("Complete the campaign","Add a title, story of at least 30 characters and a valid MWK goal.");return;}
+    setBusy(true);
+    try{
+      let coverUrl:string|null=null;
+      if(campaignCover) coverUrl=await uploadFile(campaignCover.uri,campaignCover.fileName||("campaign-"+Date.now()+".jpg"),campaignCover.mimeType||"image/jpeg",userId);
+      const {error:e}=await socialDb.from("social_crowdfund_campaigns").insert({creator_id:userId,title:campaignTitle.trim(),cover_image_url:coverUrl,category:campaignCategory,goal_mwk:goal,story:campaignStory.trim(),status:"active"});
+      if(e)throw e;
+      setCampaignTitle("");setCampaignGoal("");setCampaignStory("");setCampaignCover(null);setCampaignCategory("Apps & Software");setCampaignModalOpen(false);
+      await load({silent:true});
+    }catch(e){Alert.alert("Could not start campaign",e instanceof Error?e.message:"Please try again.");}
+    finally{setBusy(false);}
+  };
+
+  const toggleCampaignBacking = async (campaign:SocialCampaign) => {
+    if(!userId||campaign.creator_id===userId)return;
+    setBusy(true);
+    try{
+      if(campaignBackings.includes(campaign.id)){
+        const {error:e}=await socialDb.from("social_crowdfund_backers").delete().eq("campaign_id",campaign.id).eq("user_id",userId);
+        if(e)throw e;
+        setCampaignBackings(current=>current.filter(id=>id!==campaign.id));
+        setCampaigns(current=>current.map(row=>row.id===campaign.id?{...row,supporter_count:Math.max(0,row.supporter_count-1)}:row));
+      }else{
+        const {error:e}=await socialDb.from("social_crowdfund_backers").insert({campaign_id:campaign.id,user_id:userId});
+        if(e&&e.code!=="23505")throw e;
+        setCampaignBackings(current=>current.includes(campaign.id)?current:[...current,campaign.id]);
+        if(!e)setCampaigns(current=>current.map(row=>row.id===campaign.id?{...row,supporter_count:row.supporter_count+1}:row));
+      }
+    }catch(e){Alert.alert("Could not update support",e instanceof Error?e.message:"Please try again.");}
+    finally{setBusy(false);}
+  };
+
+  const closeCampaign = async (campaign:SocialCampaign) => {
+    Alert.alert("Close campaign?","This stops new pledge-interest entries. Existing supporter records remain.",[
+      {text:"Cancel",style:"cancel"},
+      {text:"Close campaign",style:"destructive",onPress:async()=>{
+        setBusy(true);
+        const {error:e}=await socialDb.from("social_crowdfund_campaigns").update({status:"closed"}).eq("id",campaign.id).eq("creator_id",userId);
+        if(e)Alert.alert("Could not close campaign",e.message);else setCampaigns(current=>current.map(row=>row.id===campaign.id?{...row,status:"closed"}:row));
+        setBusy(false);
+      }}
+    ]);
+  };
+
   const submitPost = async () => {
     if (!userId || !draft.trim()) { setError("Write a message to accompany your post media."); return; }
     if (draft.trim().length > 2000) { setError("Posts are limited to 2,000 characters."); return; }
