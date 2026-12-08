@@ -155,6 +155,15 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   }, [developerProfileId]);
 
   useEffect(() => {
+    if (!activeShelf) return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      setActiveShelf(null);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [activeShelf]);
+
+  useEffect(() => {
     if (!initialListingSlug || loading) return;
     const listing = listings.find((item) => item.slug === initialListingSlug);
     if (listing) setSelected(listing);
