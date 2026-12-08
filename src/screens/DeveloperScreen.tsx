@@ -57,11 +57,20 @@ const isIncompleteDraft = (product: Product) => {
     || (website && !/^https?:\/\/.+\..+/.test(product.website_url ?? ""));
 };
 const LINKS = [
-  { title: "Verification", path: "/console/verification", icon: "shield-checkmark-outline", workflow: "verification" },
+  { title: "Dashboard", path: "/console", icon: "grid-outline", workflow: "dashboard" },
+  { title: "Social", path: "/console/social", icon: "chatbubble-outline", workflow: "social" },
+  { title: "Wallet & earnings", path: "/console/wallet", icon: "wallet-outline", workflow: "wallet" },
+  { title: "All products", path: "/console/products", icon: "list-outline", workflow: "dashboard" },
+  { title: "Publishing", path: "/upload", icon: "rocket-outline", workflow: "publishing" },
+  { title: "Testing", path: "/console/testing", icon: "flask-outline", workflow: "testing" },
+  { title: "Quality", path: "/console/quality", icon: "clipboard-outline", workflow: "quality" },
   { title: "Analytics", path: "/console/analytics", icon: "analytics-outline", workflow: "analytics" },
   { title: "Reviews", path: "/console/reviews", icon: "chatbox-outline", workflow: "reviews" },
-  { title: "Account Settings", path: "/console/settings", icon: "settings-outline", workflow: "settings" },
-  { title: "Edition", path: "/console/subscription", icon: "card-outline", workflow: "subscription" },
+  { title: "Advertise", path: "/advertise", icon: "megaphone-outline", workflow: "advertise" },
+  { title: "Spotlight", path: "/spotlight", icon: "sparkles-outline", workflow: "spotlight" },
+  { title: "Developer profile", path: "/console/store", icon: "storefront-outline", workflow: "profile" },
+  { title: "Manage", path: "/console/manage", icon: "people-outline", workflow: "team" },
+  { title: "Settings", path: "/console/settings", icon: "settings-outline", workflow: "settings" },
 ];
 
 export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
