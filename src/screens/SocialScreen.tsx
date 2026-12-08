@@ -1061,7 +1061,15 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const grantLanes = [{title:"Technology & app development grants",icon:"laptop",category:"Tech & Apps",summary:"Grant listings for software, digital products and technology ventures."},{title:"Youth & startup support",icon:"rocket-launch-outline",category:"Youth & Startups",summary:"Startup programmes, youth enterprise support and early-stage opportunities."},{title:"Women in technology",icon:"account-group-outline",category:"Women in Tech",summary:"Funding and support programmes for women-led technology initiatives."},{title:"Creative industry opportunities",icon:"palette-outline",category:"Creative",summary:"Support programmes for creators, filmmakers, designers and digital artists."}];
   const filteredGrantLanes = grantLanes.filter(item=>grantFilter==="All"||item.category===grantFilter);
   const crowdfundProjects = searchProjects.filter(project => crowdfundFilter==="All" || (crowdfundFilter==="Apps & Software"?/app|software|web|digital/i.test(project.project_type+" "+project.title+" "+(project.description||"")):crowdfundFilter==="Community"?/community|social|education|health/i.test(project.project_type+" "+project.title+" "+(project.description||"")):crowdfundFilter==="Hardware"?/hardware|device|iot|electronics/i.test(project.project_type+" "+project.title+" "+(project.description||"")):/creative|film|photo|design|media/i.test(project.project_type+" "+project.title+" "+(project.description||""))));
-  const crowdfundListings = searchListings.filter(listing => listing.kind!=="app" && (crowdfundFilter==="All" || (crowdfundFilter==="Apps & Software"?/app|software|web|digital/i.test((listing.kind||"")+" "+listing.name+" "+(listing.tagline||"")):crowdfundFilter==="Community"?/community|social|education|health/i.test((listing.kind||"")+" "+listing.name+" "+(listing.tagline||"")):crowdfundFilter==="Hardware"?/hardware|device|iot|electronics/i.test((listing.kind||"")+" "+listing.name+" "+(listing.tagline||"")):/creative|film|photo|design|media/i.test((listing.kind||"")+" "+listing.name+" "+(listing.tagline||""))));
+  const crowdfundListings = searchListings.filter(listing => {
+    if (listing.kind === "app") return false;
+    if (crowdfundFilter === "All") return true;
+    const searchable = (listing.kind || "") + " " + listing.name + " " + (listing.tagline || "");
+    if (crowdfundFilter === "Apps & Software") return /app|software|web|digital/i.test(searchable);
+    if (crowdfundFilter === "Community") return /community|social|education|health/i.test(searchable);
+    if (crowdfundFilter === "Hardware") return /hardware|device|iot|electronics/i.test(searchable);
+    return /creative|film|photo|design|media/i.test(searchable);
+  });
   return <View style={s.root}>
     {section === "Feed" && !profilePage && !focusedPostId ? <View style={s.header}>
       <Text style={s.headerTitle}>Social</Text>
