@@ -825,7 +825,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     return <View style={s.profilePage}>
       <View style={s.profileCoverWrap}>
         {profileCoverUrls[id] ? <Image source={{uri:profileCoverUrls[id]}} style={s.cover} resizeMode="cover" onError={() => setProfileCoverUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.coverPlaceholder}><MaterialCommunityIcons name="image-outline" size={38} color="#FFFFFF" /></View>}
-        {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update cover photo" onPress={()=>setSection("Account")} style={s.coverCamera}><MaterialCommunityIcons name="camera" size={17} color="#FFFFFF"/></TouchableOpacity> : null}
+        {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update cover photo" onPress={()=>Alert.alert("Profile editing","Profile photo and bio editing are not implemented in the current Social screen yet.")} style={s.coverCamera}><MaterialCommunityIcons name="camera" size={17} color="#FFFFFF"/></TouchableOpacity> : null}
       </View>
       <View style={s.profileIdentity}>
         <View style={s.profileAvatarOverlap}>
