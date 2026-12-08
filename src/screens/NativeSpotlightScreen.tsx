@@ -112,7 +112,7 @@ export default function NativeSpotlightScreen({ onBack }: { onBack: () => void }
 const s = StyleSheet.create({
  screen: {flex:1,backgroundColor:"#F5F8FC"},content:{padding:16,paddingBottom:36,gap:13},
  back: {minHeight:44,flexDirection:"row",alignItems:"center",gap:7},backText:{color:BLUE,fontSize:13,fontWeight:"700"},
- eyebrow: {color:"#444746",fontSize:10,fontWeight:"800",letterSpacing:1.1},title:{fontSize:27,fontWeight:"800",color:"#1F1F1F"},copy:{fontSize:13,lineHeight:20,color:"#444746",marginTop:5},
+ eyebrow: {color:"#444746",fontSize:10,fontWeight:"800",letterSpacing:1.1},title:{fontSize:25,fontWeight:"700",color:"#1F1F1F"},copy:{fontSize:13,lineHeight:20,color:"#444746",marginTop:5},
  panel: {backgroundColor: "#F8F9FA",borderWidth:1,borderColor: "#DADCE0",borderRadius: 16,padding:15,gap:10},panelTitle:{fontSize:16,fontWeight:"800",color:"#1F1F1F"},
  row: {flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},badge:{overflow:"hidden",borderRadius:20,backgroundColor:"#EEF2F7",paddingHorizontal:10,paddingVertical:6,color:"#444746",fontSize:11,fontWeight:"700",textTransform:"capitalize"},good:{backgroundColor:"#E8F7EF",color:"#167347"},neutral:{backgroundColor:"#F1F5F9"},
  option: {flexDirection:"row",alignItems:"center",gap:10,paddingVertical:11,paddingHorizontal:10,borderWidth:1,borderColor:"#DADCE0",borderRadius:12},optionActive:{borderColor:BLUE,backgroundColor:"#D3E3FD"},flex:{flex:1,minWidth:0},optionTitle:{fontSize:13,fontWeight:"700",color:"#1F1F1F"},small:{fontSize:11,lineHeight:16,color:"#444746",marginTop:3},
