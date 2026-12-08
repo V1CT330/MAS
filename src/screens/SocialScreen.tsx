@@ -1262,7 +1262,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             </TouchableOpacity>
             {commentAudio ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached audio" onPress={()=>setCommentAudio(null)} style={s.commentAudioRemove}><MaterialCommunityIcons name="close-circle" size={17} color="#667085"/></TouchableOpacity> : null}
           </View> : null}
-          {error ? <Text style={s.error}>{error}</Text> : null}
         </View>;
       })}
       {!posts.some(post => post.author_id === id) ? <Text style={s.copy}>No posts yet.</Text> : <EndPostSkeleton />}
@@ -2137,18 +2136,19 @@ function VoiceReplyPlayer({uri}:{uri:string}) {
     }
   };
 
+  const duration = status.isLoaded && Number.isFinite(status.duration) ? Math.max(0,status.duration) : 0;
+  const current = status.isLoaded && Number.isFinite(status.currentTime) ? Math.max(0,status.currentTime) : 0;
+  const progress = duration > 0 ? Math.min(1,current/duration) : 0;
+  const secondsLabel = (value:number) => Math.floor(value/60)>0 ? Math.floor(value/60)+":"+String(Math.floor(value%60)).padStart(2,"0") : Math.floor(value)+"s";
   return (
     <View style={s.voicePlayer}>
-      <Action
-        icon={status.isBuffering ? "loading" : status.playing ? "pause-circle-outline" : status.didJustFinish ? "replay" : "play-circle-outline"}
-        title={status.isBuffering ? "Loading…" : status.playing ? "Pause voice" : status.didJustFinish ? "Replay voice" : "Play voice"}
-        secondary
-        disabled={status.isBuffering}
-        onPress={togglePlayback}
-      />
-      <Text style={s.muted}>
-        {playbackError || (status.isLoaded ? Math.floor(status.currentTime)+"s / "+Math.floor(status.duration)+"s" : "Voice recording")}
-      </Text>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={status.playing?"Pause voice comment":"Play voice comment"} disabled={status.isBuffering} onPress={()=>void togglePlayback()} style={s.voicePlayButton}>
+        <MaterialCommunityIcons name={status.isBuffering?"loading":status.playing?"pause":"play"} size={17} color="#FFFFFF"/>
+      </TouchableOpacity>
+      <View style={s.voiceWave}>
+        {Array.from({length:18},(_,index)=><View key={index} style={[s.voiceWaveBar,{height:[6,10,13,8,15,10,17,8,12,16,9,14,7,13,10,16,8,11][index],backgroundColor:index/18<=progress?BLUE:"#C5CDD8"}]}/>)}
+      </View>
+      <Text style={s.voiceDuration}>{playbackError?"Error":status.isLoaded?secondsLabel(Math.max(0,duration-current)):status.isBuffering?"…":"Voice"}</Text>
     </View>
   );
 }
