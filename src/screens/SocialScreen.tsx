@@ -67,6 +67,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const commentRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [messageDraft, setMessageDraft] = useState("");
   const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
+  const [dismissedFriendIds, setDismissedFriendIds] = useState<Set<string>>(() => new Set());
   const [profilePage, setProfilePage] = useState<string | null>(null);
   const [focusedPostId, setFocusedPostId] = useState<string | null>(null);
   const [focusedCommentId, setFocusedCommentId] = useState<string | null>(null);
@@ -150,6 +151,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     setComments([]);
     setConnections([]);
     setMessages([]);
+    setDismissedFriendIds(new Set());
     setSocialAlerts([]);
     setInvestorDirectory([]);
     setOpportunities([]);
@@ -535,7 +537,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   const sendConnection = async (personId: string) => {
     if (!userId) return; setBusy(true);
     const { error: e } = await supabase.from("social_connections").insert({ requester_id:userId,recipient_id:personId,status:"pending" });
-    if (e) setError(e.message); else await load({ silent: true }); setBusy(false);
+    if (e) setError(e.message);
+    else {
+      setDismissedFriendIds(current => new Set(current).add(personId));
+      await load({ silent: true });
+    }
+    setBusy(false);
   };
   const respondConnection = async (connection: Connection, status: "accepted" | "declined") => {
     setBusy(true); const { error: e } = await supabase.from("social_connections").update({ status }).eq("id",connection.id);
@@ -864,7 +871,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
       </> : null}
       {section === "Friends" && !profilePage ? <View style={s.friendsContent}>
         <Text style={s.section}>Friends on MAS</Text>
-        {people.map(person => {
+        {people.filter(person => !dismissedFriendIds.has(person.id)).map(person => {
           const relation = connections.find(c => (c.requester_id===person.id&&c.recipient_id===userId)||(c.recipient_id===person.id&&c.requester_id===userId));
           return <View key={person.id} style={s.person}>
             <View style={s.personMain}>
