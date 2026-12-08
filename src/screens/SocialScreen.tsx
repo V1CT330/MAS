@@ -1409,23 +1409,36 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
               <TouchableOpacity accessibilityRole="button" onPress={()=>setCommentTarget({postId:post.id,parentId:null})} style={s.reactionButton}><MaterialCommunityIcons name="comment-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Comment</Text><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Share</Text></TouchableOpacity>
             </View>
-            {list.map(comment => <View key={comment.id} style={[s.comment,comment.parent_comment_id ? s.reply : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
-              <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>{comment.body ? <Text style={s.copy}>{comment.body}</Text> : null}
-              {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} /> : null}
-              <TouchableOpacity onPress={() => setCommentTarget({postId:post.id,parentId:comment.id})}><Text style={s.link}>Reply</Text></TouchableOpacity>
-            </View>)}
-            {commentTarget?.postId === post.id ? <View style={s.commentBox}>
-              <Text style={s.muted}>{commentTarget.parentId ? "Replying to comment" : "Comment on post"}</Text>
-              <Text style={s.muted}>Comment</Text>
-              <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder="Write a comment…" style={s.input} />
-              <Text style={s.muted}>Voice note</Text>
-              {commentAudio ? <Text style={s.muted}>Voice: {commentAudio.name}</Text> : null}
-              <View style={s.row}>
-                <Action title={isRecordingComment ? "Stop recording" : "Record voice"} icon={isRecordingComment ? "stop-circle-outline" : "microphone-outline"} secondary onPress={() => void recordCommentVoice()} />
-                <Action title="Attach audio" icon="paperclip" secondary onPress={() => void chooseVoice()} />
+            {list.map(comment => <View key={comment.id} style={[s.commentRow,comment.parent_comment_id ? s.reply : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
+              <TouchableOpacity accessibilityRole="button" onPress={()=>setProfilePage(comment.author_id)} style={s.commentAvatarWrap}>
+                {profileAvatarUrls[comment.author_id] ? <Image source={{uri:profileAvatarUrls[comment.author_id]}} style={s.commentAvatar}/> : <View style={s.commentAvatarFallback}><Text style={s.commentAvatarInitial}>{name(comment.author_id).trim().slice(0,1).toUpperCase()}</Text></View>}
+              </TouchableOpacity>
+              <View style={s.commentContent}>
+                <View style={s.commentBubble}>
+                  <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>
+                  {comment.body ? <Text style={s.commentText}>{comment.body}</Text> : null}
+                  {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} /> : null}
+                </View>
+                <View style={s.commentMetaRow}>
+                  <Text style={s.commentMetaText}>Like</Text><Text style={s.commentMetaDot}>·</Text>
+                  <TouchableOpacity accessibilityRole="button" onPress={() => setCommentTarget({postId:post.id,parentId:comment.id})}><Text style={s.commentMetaText}>Reply</Text></TouchableOpacity>
+                  <Text style={s.commentTimestamp}>{notificationRelativeTime(comment.created_at)}</Text>
+                </View>
               </View>
-              <View style={s.row}><Action title="Comment" disabled={busy || isRecordingComment} onPress={() => void submitComment()} /></View>
-              <TouchableOpacity onPress={() => {setCommentTarget(null);setCommentDraft("");setCommentAudio(null);}}><Text style={s.muted}>Cancel</Text></TouchableOpacity>
+            </View>)}
+            {commentTarget?.postId === post.id ? <View style={s.commentComposer}>
+              <View style={s.commentComposerAvatar}>
+                {ownAvatar ? <Image source={{uri:ownAvatar}} style={s.commentComposerAvatarImage}/> : <View style={s.commentComposerAvatarFallback}><Text style={s.commentComposerAvatarInitial}>{userId?name(userId).trim().slice(0,1).toUpperCase():"?"}</Text></View>}
+              </View>
+              <View style={s.commentComposerPill}>
+                <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget.parentId?"Write a reply…":"Write a comment…"} placeholderTextColor="#65676B" style={s.commentComposerInput} multiline returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio))void submitComment();}}/>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isRecordingComment?"Stop voice recording":"Record voice comment"} disabled={busy} onPress={()=>void recordCommentVoice()} style={s.commentComposerIcon}><MaterialCommunityIcons name={isRecordingComment?"stop-circle":"microphone-outline"} size={20} color={isRecordingComment?"#D92D20":BLUE}/></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach audio" disabled={busy} onPress={()=>void chooseVoice()} style={s.commentComposerIcon}><MaterialCommunityIcons name="paperclip" size={20} color={commentAudio?BLUE:"#65676B"}/></TouchableOpacity>
+              </View>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send comment" disabled={busy||isRecordingComment||(!commentDraft.trim()&&!commentAudio)} onPress={()=>void submitComment()} style={[s.commentSendButton,(commentDraft.trim()||commentAudio)&&!busy&&!isRecordingComment?s.commentSendReady:null]}>
+                <MaterialCommunityIcons name="send" size={19} color={(commentDraft.trim()||commentAudio)&&!busy&&!isRecordingComment?"#FFFFFF":"#98A2B3"}/>
+              </TouchableOpacity>
+              {commentAudio ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached audio" onPress={()=>setCommentAudio(null)} style={s.commentAudioRemove}><MaterialCommunityIcons name="close-circle" size={17} color="#667085"/></TouchableOpacity> : null}
             </View> : null}
           </View>;
         })}
