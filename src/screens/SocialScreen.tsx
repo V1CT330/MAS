@@ -764,7 +764,11 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
   return <View style={s.root}>
     {section === "Feed" && !profilePage && !focusedPostId ? <View style={s.header}>
       <Text style={s.headerTitle}>Social</Text>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="menu" size={30} color="#000000" /></TouchableOpacity>
+      <View style={s.headerActions}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Create post" onPress={()=>setComposerOpen(true)} style={s.headerActionButton}><MaterialCommunityIcons name="plus" size={23} color="#1F1F1F" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Search Social" onPress={()=>{setSection("Search");setMenuOpen(false);}} style={s.headerActionButton}><MaterialCommunityIcons name="magnify" size={22} color="#1F1F1F" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="menu" size={27} color="#1F1F1F" /></TouchableOpacity>
+      </View>
     </View> : null}
     {!isStandalonePage ? <View style={s.iconNav}>
       {navItems.map(item=><TouchableOpacity key={item.key} accessibilityRole="button" accessibilityLabel={item.label} onPress={()=>{setSection(item.key);setProfilePage(null);setFocusedPostId(null);setFocusedCommentId(null);setMenuOpen(false);}} style={[s.iconNavItem,section===item.key&&!profilePage&&s.iconNavItemActive]}>
@@ -790,7 +794,11 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         {!focusedPostId ? <View style={s.composer}>
           {ownAvatar?<Image source={{uri:ownAvatar}} style={s.composerAvatar}/>:<View style={s.composerAvatarFallback}><Text style={s.composerAvatarText}>WG</Text></View>}
           <TouchableOpacity activeOpacity={0.9} onPress={()=>setComposerOpen(true)} style={s.composerPrompt}>
-            <Text style={s.composerPromptText}>{draft.trim()||"Share something"}</Text>
+            <Text numberOfLines={1} style={s.composerPromptText}>{draft.trim()||"What's on your mind?"}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add photo or video" activeOpacity={0.8} onPress={()=>{setComposerOpen(true);void pickMedia();}} style={s.composerPhotoButton}>
+            <MaterialCommunityIcons name="image" size={23} color="#31A24C" />
+            <Text style={s.composerPhotoLabel}>Photo</Text>
           </TouchableOpacity>
         </View> : null}
         {!focusedPostId && composerOpen?<View style={s.composerExpanded}>
@@ -842,9 +850,9 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             {post.media_url && post.media_type === "image" ? <Image source={{uri:post.media_url}} style={s.postImage} resizeMode="cover" /> : null}
             {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
             <View style={s.reactionBar}>
-              <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={29} color={liked?BLUE:"#666666"} /><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={()=>setCommentTarget({postId:post.id,parentId:null})} style={s.reactionButton}><MaterialCommunityIcons name="comment-outline" size={29} color="#666666" /><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={29} color="#666666" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={19} color={liked?BLUE:"#65676B"} /><Text style={[s.reactionLabel,liked&&s.reactionGlyphActive]}>Like</Text><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={()=>setCommentTarget({postId:post.id,parentId:null})} style={s.reactionButton}><MaterialCommunityIcons name="comment-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Comment</Text><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Share</Text></TouchableOpacity>
             </View>
             {list.map(comment => <View key={comment.id} style={[s.comment,comment.parent_comment_id ? s.reply : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
               <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>{comment.body ? <Text style={s.copy}>{comment.body}</Text> : null}
