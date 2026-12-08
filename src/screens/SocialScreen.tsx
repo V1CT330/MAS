@@ -923,12 +923,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
     return <View style={s.profilePage}>
       <View style={s.profileCoverWrap}>
         {profileCoverUrls[id] ? <Image source={{uri:profileCoverUrls[id]}} style={s.cover} resizeMode="cover" onError={() => setProfileCoverUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.coverPlaceholder}><MaterialCommunityIcons name="image-outline" size={38} color="#FFFFFF" /></View>}
-        {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update cover photo" onPress={()=>void pickProfileImage("cover")} style={s.coverCamera}><MaterialCommunityIcons name="camera" size={17} color="#FFFFFF"/></TouchableOpacity> : null}
+        {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update cover photo" disabled={!!profileMediaBusy} onPress={()=>void pickProfileImage("cover")} style={s.coverCamera}>{profileMediaBusy==="cover"?<ActivityIndicator size="small" color="#FFFFFF"/>:<MaterialCommunityIcons name="camera" size={17} color="#FFFFFF"/>}</TouchableOpacity> : null}
       </View>
       <View style={s.profileIdentity}>
         <View style={s.profileAvatarOverlap}>
           {profileAvatarUrls[id] ? <Image source={{uri:profileAvatarUrls[id]}} style={s.avatarLarge} resizeMode="cover" onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.avatarLarge}><Text style={s.avatarText}>{name(id).slice(0,1).toUpperCase()}</Text></View>}
-          {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update profile photo" onPress={()=>void pickProfileImage("avatar")} style={s.avatarCamera}><MaterialCommunityIcons name="camera" size={14} color="#FFFFFF"/></TouchableOpacity> : null}
+          {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update profile photo" disabled={!!profileMediaBusy} onPress={()=>void pickProfileImage("avatar")} style={s.avatarCamera}>{profileMediaBusy==="avatar"?<ActivityIndicator size="small" color="#FFFFFF"/>:<MaterialCommunityIcons name="camera" size={14} color="#FFFFFF"/>}</TouchableOpacity> : null}
         </View>
         <View style={s.profileNameBlock}><View style={s.verifiedNameRow}><Text style={s.profileDisplayName}>{name(id)}</Text>{p.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><MaterialCommunityIcons name="check-decagram" size={14} color="#FFFFFF" /></View> : null}</View>{p.kyc_status === "approved" ? <Text style={s.verifiedLabel}>Verified developer</Text> : null}</View>
       </View>
@@ -1319,7 +1319,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
             </TouchableOpacity>
             <Text style={s.messagesTopTitle}>{newMessageMode ? "New message" : "Messages"}</Text>
             <View style={s.messagesTopActions}>
-              
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Search conversations" onPress={() => {setMessageSearchOpen(value=>!value);setMessageSearchTerm("");}} style={s.messagesHeaderAction}>
                 <MaterialCommunityIcons name={messageSearchOpen?"close":"magnify"} size={24} color="#1F1F1F" />
               </TouchableOpacity>
