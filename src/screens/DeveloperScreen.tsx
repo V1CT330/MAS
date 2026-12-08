@@ -169,9 +169,16 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         setLoading(false);
         return;
       }
-      // Match the WebApp guard: profiles.mode is the authoritative workspace permission.
-      // Do not query developer listings or analytics until the server confirms developer mode.
-      if (profile?.mode !== "developer") {
+      // A missing profile row is not proof that developer access was revoked.
+      // Preserve the current screen when the profile lookup returns no row; this can
+      // happen during a transient backend/RLS response while the app is resuming.
+      if (!profile) {
+        setError("MAS could not confirm your developer profile. Your current screen has been kept. Check your connection and retry.");
+        setLoading(false);
+        return;
+      }
+      // Only an explicit, successfully fetched non-developer mode revokes this workspace.
+      if (profile.mode !== "developer") {
         setError("Developer access is not enabled for this account. Activate Developer Mode in MAS Account settings.");
         setUserId(null);
         setAuthorizedUserId(null);
