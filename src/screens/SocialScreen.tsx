@@ -1279,7 +1279,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("My profile");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="account-circle-outline" size={20} color="#4B5563"/></View><Text style={s.moreMenuText}>My Profile</Text></TouchableOpacity>
         <View style={s.moreMenuDivider}/>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Find Investors");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="briefcase-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Find Investors</Text></TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Collabo");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="handshake-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Collabo</Text><View style={s.moreMenuSoon}><Text style={s.moreMenuSoonText}>Soon</Text></View></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Collabo");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="handshake-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Collabo</Text></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Grants");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="certificate-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Grants</Text><View style={s.moreMenuSoon}><Text style={s.moreMenuSoonText}>Soon</Text></View></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Crowdfund");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="heart-circle-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Crowdfund</Text><View style={s.moreMenuSoon}><Text style={s.moreMenuSoonText}>Soon</Text></View></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Monetization");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="wallet-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Monetise</Text></TouchableOpacity>
@@ -1852,6 +1852,78 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         </View>
       </View>
       {activeStory.caption ? <Text style={s.storyViewerCaption}>{activeStory.caption}</Text> : null}
+    </View> : null}
+
+    {collabModalOpen ? <View style={s.socialFeatureModalOverlay}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close collaboration form" activeOpacity={1} onPress={()=>setCollabModalOpen(false)} style={s.socialFeatureModalBackdrop}/>
+      <View style={s.socialFeatureModalPanel}>
+        <View style={s.socialFeatureModalHandle}/>
+        <View style={s.socialFeatureModalHeader}><Text style={s.socialFeatureModalTitle}>Post a collaboration</Text><TouchableOpacity accessibilityRole="button" onPress={()=>setCollabModalOpen(false)} style={s.socialFeatureModalClose}><MaterialCommunityIcons name="close" size={22} color="#444746"/></TouchableOpacity></View>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <Text style={s.socialFeatureLabel}>Project title</Text><TextInput value={collabTitle} onChangeText={setCollabTitle} maxLength={120} placeholder="What are you building?" style={s.socialFeatureInput}/>
+          <Text style={s.socialFeatureLabel}>Category</Text><View style={s.socialFeaturePills}>{(["App Dev","Design","Content","Marketing"] as const).map(value=><TouchableOpacity key={value} onPress={()=>setCollabCategory(value)} style={[s.discoveryFilter,collabCategory===value&&s.discoveryFilterActive]}><Text style={[s.discoveryFilterText,collabCategory===value&&s.discoveryFilterTextActive]}>{value}</Text></TouchableOpacity>)}</View>
+          <Text style={s.socialFeatureLabel}>Skills needed</Text><TextInput value={collabSkills} onChangeText={setCollabSkills} maxLength={300} placeholder="React Native, UI design, copywriting (comma separated)" style={s.socialFeatureInput}/>
+          <Text style={s.socialFeatureLabel}>Description</Text><TextInput value={collabDescription} onChangeText={setCollabDescription} maxLength={2500} multiline textAlignVertical="top" placeholder="Describe the project, the people you need and how to get involved." style={[s.socialFeatureInput,s.socialFeatureTextarea]}/>
+          <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void submitCollab()} style={[s.socialFeatureSubmit,busy&&{opacity:0.5}]}><Text style={s.socialFeatureSubmitText}>{busy?"Posting…":"Publish collaboration"}</Text></TouchableOpacity>
+        </ScrollView>
+      </View>
+    </View> : null}
+
+    {grantModalOpen ? <View style={s.socialFeatureModalOverlay}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close grant form" activeOpacity={1} onPress={()=>setGrantModalOpen(false)} style={s.socialFeatureModalBackdrop}/>
+      <View style={s.socialFeatureModalPanel}>
+        <View style={s.socialFeatureModalHandle}/>
+        <View style={s.socialFeatureModalHeader}><Text style={s.socialFeatureModalTitle}>Submit a grant listing</Text><TouchableOpacity accessibilityRole="button" onPress={()=>setGrantModalOpen(false)} style={s.socialFeatureModalClose}><MaterialCommunityIcons name="close" size={22} color="#444746"/></TouchableOpacity></View>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <Text style={s.socialFeatureModalHint}>Listings remain private to you until an MAS admin or moderator approves them.</Text>
+          <Text style={s.socialFeatureLabel}>Grant title</Text><TextInput value={grantTitle} onChangeText={setGrantTitle} maxLength={160} placeholder="Opportunity name" style={s.socialFeatureInput}/>
+          <Text style={s.socialFeatureLabel}>Sponsor / organization</Text><TextInput value={grantSponsor} onChangeText={setGrantSponsor} maxLength={160} placeholder="Funding organization" style={s.socialFeatureInput}/>
+          <Text style={s.socialFeatureLabel}>Category</Text><View style={s.socialFeaturePills}>{(["Tech & Apps","Startups","Creative","Community"] as const).map(value=><TouchableOpacity key={value} onPress={()=>setGrantCategory(value)} style={[s.discoveryFilter,grantCategory===value&&s.discoveryFilterActive]}><Text style={[s.discoveryFilterText,grantCategory===value&&s.discoveryFilterTextActive]}>{value}</Text></TouchableOpacity>)}</View>
+          <Text style={s.socialFeatureLabel}>Grant amount</Text><View style={s.socialFeatureInline}><TextInput value={grantAmount} onChangeText={setGrantAmount} keyboardType="decimal-pad" placeholder="Optional amount" style={[s.socialFeatureInput,{flex:1}]}/><View style={s.socialFeaturePills}>{(["MWK","USD"] as const).map(value=><TouchableOpacity key={value} onPress={()=>setGrantCurrency(value)} style={[s.discoveryFilter,grantCurrency===value&&s.discoveryFilterActive]}><Text style={[s.discoveryFilterText,grantCurrency===value&&s.discoveryFilterTextActive]}>{value}</Text></TouchableOpacity>)}</View></View>
+          <Text style={s.socialFeatureLabel}>Deadline (YYYY-MM-DD)</Text><TextInput value={grantDeadline} onChangeText={setGrantDeadline} placeholder="2027-03-31" style={s.socialFeatureInput}/>
+          <Text style={s.socialFeatureLabel}>Eligibility summary</Text><TextInput value={grantEligibility} onChangeText={setGrantEligibility} maxLength={2000} multiline placeholder="Who can apply?" style={[s.socialFeatureInput,s.socialFeatureTextarea]}/>
+          <Text style={s.socialFeatureLabel}>Grant details</Text><TextInput value={grantDescription} onChangeText={setGrantDescription} maxLength={5000} multiline placeholder="Describe the opportunity and what it supports." style={[s.socialFeatureInput,s.socialFeatureTextarea]}/>
+          <Text style={s.socialFeatureLabel}>Application method</Text><View style={s.socialFeaturePills}>{([{value:"in_app",label:"MAS interest"},{value:"external",label:"External URL"}] as const).map(item=><TouchableOpacity key={item.value} onPress={()=>setGrantApplicationMethod(item.value)} style={[s.discoveryFilter,grantApplicationMethod===item.value&&s.discoveryFilterActive]}><Text style={[s.discoveryFilterText,grantApplicationMethod===item.value&&s.discoveryFilterTextActive]}>{item.label}</Text></TouchableOpacity>)}</View>
+          {grantApplicationMethod==="external"?<><Text style={s.socialFeatureLabel}>Application URL (HTTPS)</Text><TextInput value={grantApplicationUrl} onChangeText={setGrantApplicationUrl} autoCapitalize="none" keyboardType="url" placeholder="https://organization.org/apply" style={s.socialFeatureInput}/></>:null}
+          <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void submitGrant()} style={[s.socialFeatureSubmit,busy&&{opacity:0.5}]}><Text style={s.socialFeatureSubmitText}>{busy?"Submitting…":"Submit for review"}</Text></TouchableOpacity>
+        </ScrollView>
+      </View>
+    </View> : null}
+
+    {campaignModalOpen ? <View style={s.socialFeatureModalOverlay}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close campaign form" activeOpacity={1} onPress={()=>setCampaignModalOpen(false)} style={s.socialFeatureModalBackdrop}/>
+      <View style={s.socialFeatureModalPanel}>
+        <View style={s.socialFeatureModalHandle}/>
+        <View style={s.socialFeatureModalHeader}><Text style={s.socialFeatureModalTitle}>Start a campaign</Text><TouchableOpacity accessibilityRole="button" onPress={()=>setCampaignModalOpen(false)} style={s.socialFeatureModalClose}><MaterialCommunityIcons name="close" size={22} color="#444746"/></TouchableOpacity></View>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <Text style={s.socialFeatureModalHint}>This collects pledge interest only. MAS does not collect money, process checkout or guarantee funding.</Text>
+          <TouchableOpacity accessibilityRole="button" onPress={()=>void pickCampaignCover()} style={s.socialFeatureUpload}><MaterialCommunityIcons name="image-plus" size={22} color={BLUE}/><Text style={s.socialFeatureUploadText}>{campaignCover?.fileName||"Choose campaign cover image"}</Text></TouchableOpacity>
+          {campaignCover?<Image source={{uri:campaignCover.uri}} style={s.socialFeatureCoverPreview} resizeMode="cover"/>:null}
+          <Text style={s.socialFeatureLabel}>Campaign title</Text><TextInput value={campaignTitle} onChangeText={setCampaignTitle} maxLength={160} placeholder="Project or campaign name" style={s.socialFeatureInput}/>
+          <Text style={s.socialFeatureLabel}>Category</Text><View style={s.socialFeaturePills}>{(["Apps & Software","Hardware","Community","Creative"] as const).map(value=><TouchableOpacity key={value} onPress={()=>setCampaignCategory(value)} style={[s.discoveryFilter,campaignCategory===value&&s.discoveryFilterActive]}><Text style={[s.discoveryFilterText,campaignCategory===value&&s.discoveryFilterActive&&s.discoveryFilterTextActive]}>{value}</Text></TouchableOpacity>)}</View>
+          <Text style={s.socialFeatureLabel}>Funding goal (MWK)</Text><TextInput value={campaignGoal} onChangeText={setCampaignGoal} keyboardType="numeric" placeholder="e.g. 2500000" style={s.socialFeatureInput}/>
+          <Text style={s.socialFeatureLabel}>Campaign story</Text><TextInput value={campaignStory} onChangeText={setCampaignStory} maxLength={6000} multiline textAlignVertical="top" placeholder="Explain the problem, your project, intended use of funds and how supporters can contact you." style={[s.socialFeatureInput,s.socialFeatureTextarea]}/>
+          <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void submitCampaign()} style={[s.socialFeatureSubmit,busy&&{opacity:0.5}]}><Text style={s.socialFeatureSubmitText}>{busy?"Publishing…":"Publish campaign"}</Text></TouchableOpacity>
+        </ScrollView>
+      </View>
+    </View> : null}
+
+    {selectedGrant ? <View style={s.socialFeatureModalOverlay}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close grant details" activeOpacity={1} onPress={()=>setSelectedGrant(null)} style={s.socialFeatureModalBackdrop}/>
+      <View style={s.socialFeatureModalPanel}>
+        <View style={s.socialFeatureModalHandle}/>
+        <View style={s.socialFeatureModalHeader}><Text style={s.socialFeatureModalTitle}>{selectedGrant.title}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>setSelectedGrant(null)} style={s.socialFeatureModalClose}><MaterialCommunityIcons name="close" size={22} color="#444746"/></TouchableOpacity></View>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <Text style={s.discoveryMeta}>{selectedGrant.sponsor} · {selectedGrant.category}</Text>
+          <Text style={s.discoveryGoal}>{money(selectedGrant.amount,selectedGrant.currency)}</Text>
+          <Text style={s.socialFeatureLabel}>Deadline</Text><Text style={s.socialFeatureModalHint}>{selectedGrant.deadline?new Date(selectedGrant.deadline+"T00:00:00").toLocaleDateString():"Not specified"}</Text>
+          <Text style={s.socialFeatureLabel}>Eligibility</Text><Text style={s.discoveryCardBody}>{selectedGrant.eligibility}</Text>
+          <Text style={s.socialFeatureLabel}>Opportunity details</Text><Text style={s.discoveryCardBody}>{selectedGrant.description}</Text>
+          {selectedGrant.status==="active"&&selectedGrant.application_method==="in_app"?<><Text style={s.socialFeatureLabel}>Message to the listing creator (optional)</Text><TextInput value={grantApplicationMessage} onChangeText={setGrantApplicationMessage} maxLength={2000} multiline placeholder="Introduce yourself and briefly explain your interest." style={[s.socialFeatureInput,s.socialFeatureTextarea]}/></>:null}
+          {selectedGrant.status==="active"?<TouchableOpacity accessibilityRole="button" disabled={busy||grantApplications.includes(selectedGrant.id)} onPress={()=>void applyForGrant(selectedGrant)} style={[s.socialFeatureSubmit,(busy||grantApplications.includes(selectedGrant.id))&&{opacity:0.5}]}><Text style={s.socialFeatureSubmitText}>{grantApplications.includes(selectedGrant.id)?"Interest already submitted":selectedGrant.application_method==="external"?"Open sponsor application":"Submit interest"}</Text></TouchableOpacity>:<Text style={s.socialFeatureModalHint}>This listing is pending review or closed. Applications are not available.</Text>}
+          <Text style={s.socialFeatureModalHint}>MAS does not verify eligibility on your behalf or submit an official grant application.</Text>
+        </ScrollView>
+      </View>
     </View> : null}
   </View>;
 }
