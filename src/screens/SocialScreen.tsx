@@ -1268,12 +1268,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
                 <Text style={s.commentReplyingText}>Replying to {name(comments.find(item => item.id === commentTarget.parentId)?.author_id ?? "")}</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={() => setCommentTarget({postId:post.id,parentId:null})} style={s.commentReplyingDismiss}><MaterialCommunityIcons name="close" size={15} color="#65676B"/></TouchableOpacity>
               </View> : null}
-              <View style={s.commentComposer}>
+              <View style={s.commentComposer} {...commentComposerPanResponder.panHandlers}>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach audio" disabled={busy} onPress={() => void chooseVoice()} style={s.commentAttachButton}><MaterialCommunityIcons name="paperclip" size={19} color={commentAudio ? BLUE : "#65676B"}/></TouchableOpacity>
                 <View style={s.commentComposerAvatar}>
                   {ownAvatar ? <Image source={{uri:ownAvatar}} style={s.commentComposerAvatarImage}/> : <View style={s.commentComposerAvatarFallback}><Text style={s.commentComposerAvatarInitial}>{userId?name(userId).trim().slice(0,1).toUpperCase():"?"}</Text></View>}
                 </View>
-                <Animated.View {...commentComposerPanResponder.panHandlers} style={[s.commentComposerPill,{flex:commentComposerReveal,opacity:commentComposerReveal}]}>
+                <Animated.View style={[s.commentComposerPill,{flex:commentComposerReveal,opacity:commentComposerReveal}]}>
                   <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget.parentId?"Write a reply…":"Write a comment…"} placeholderTextColor="#65676B" style={s.commentComposerInput} multiline returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio))void submitComment();}}/>
                 </Animated.View>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={isRecordingComment?"Stop voice recording":(commentDraft.trim()||commentAudio)?"Send comment":"Record voice comment"} accessibilityHint={commentVoiceMode?"Slide left to show the comment field":"Slide right to switch to voice recording"} disabled={busy} onPress={()=>{if(isRecordingComment)void recordCommentVoice();else if(commentDraft.trim()||commentAudio)void submitComment();else void recordCommentVoice();}} style={[s.commentSendButton,(isRecordingComment||commentDraft.trim()||commentAudio)?s.commentSendReady:null]}>
@@ -1451,12 +1451,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
                   <Text style={s.commentReplyingText}>Replying to {name(comments.find(item => item.id === commentTarget.parentId)?.author_id ?? "")}</Text>
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={() => setCommentTarget({postId:post.id,parentId:null})} style={s.commentReplyingDismiss}><MaterialCommunityIcons name="close" size={15} color="#65676B"/></TouchableOpacity>
                 </View> : null}
-                <View style={s.commentComposer}>
+                <View style={s.commentComposer} {...commentComposerPanResponder.panHandlers}>
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach audio" disabled={busy} onPress={() => void chooseVoice()} style={s.commentAttachButton}><MaterialCommunityIcons name="paperclip" size={19} color={commentAudio ? BLUE : "#65676B"}/></TouchableOpacity>
                   <View style={s.commentComposerAvatar}>
                     {ownAvatar ? <Image source={{uri:ownAvatar}} style={s.commentComposerAvatarImage}/> : <View style={s.commentComposerAvatarFallback}><Text style={s.commentComposerAvatarInitial}>{userId?name(userId).trim().slice(0,1).toUpperCase():"?"}</Text></View>}
                   </View>
-                  <Animated.View {...commentComposerPanResponder.panHandlers} style={[s.commentComposerPill,{flex:commentComposerReveal,opacity:commentComposerReveal}]}>
+                  <Animated.View style={[s.commentComposerPill,{flex:commentComposerReveal,opacity:commentComposerReveal}]}>
                     <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget.parentId?"Write a reply…":"Write a comment…"} placeholderTextColor="#65676B" style={s.commentComposerInput} multiline returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio))void submitComment();}}/>
                   </Animated.View>
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel={isRecordingComment?"Stop voice recording":(commentDraft.trim()||commentAudio)?"Send comment":"Record voice comment"} accessibilityHint={commentVoiceMode?"Slide left to show the comment field":"Slide right to switch to voice recording"} disabled={busy} onPress={()=>{if(isRecordingComment)void recordCommentVoice();else if(commentDraft.trim()||commentAudio)void submitComment();else void recordCommentVoice();}} style={[s.commentSendButton,(isRecordingComment||commentDraft.trim()||commentAudio)?s.commentSendReady:null]}>
