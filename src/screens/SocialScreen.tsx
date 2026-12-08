@@ -380,8 +380,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         const bLast = [...messages].reverse().find(message => message.sender_id===b.id || message.recipient_id===b.id);
         return new Date(bLast?.created_at ?? 0).getTime() - new Date(aLast?.created_at ?? 0).getTime();
       });
-  }, [people,acceptedIds,messages,messageSearchTerm,newMessageMode]);
-  const activeMessageFriends = useMemo(() => people.filter(person => acceptedIds.has(person.id)).sort((a,b) => nameForSearch(a).localeCompare(nameForSearch(b))), [people,acceptedIds]);
+  }, [people,acceptedIds,messages,messageSearchTerm,newMessageMode,nameForSearch]);
+  const activeMessageFriends = useMemo(() => people.filter(person => acceptedIds.has(person.id)).sort((a,b) => nameForSearch(a).localeCompare(nameForSearch(b))), [people,acceptedIds,nameForSearch]);
   const name = (id: string) => profiles[id]?.developer_name || profiles[id]?.display_name || "MAS member";
   const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
   const searchSponsored = sponsored.filter(ad => ad.placements?.includes("social_search"));
