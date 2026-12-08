@@ -1344,13 +1344,13 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, onP
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="menu" size={27} color="#1F1F1F" /></TouchableOpacity>
       </View>
     </View> : null}
-    {!isStandalonePage ? <View style={s.iconNav}>
+    {!isStandalonePage && !focusedPostId ? <View style={s.iconNav}>
       {navItems.map(item=><TouchableOpacity key={item.key} accessibilityRole="button" accessibilityLabel={item.label} onPress={()=>{setSection(item.key);setProfilePage(null);setFocusedPostId(null);setFocusedCommentId(null);setMenuOpen(false);}} style={[s.iconNavItem,section===item.key&&!profilePage&&s.iconNavItemActive]}>
         <MaterialCommunityIcons name={item.glyph} size={26} color={section===item.key&&!profilePage?BLUE:"#666666"} />
         {((item.key==="Notifications"&&unreadAlerts>0)||(item.key==="Messages"&&unreadMessages>0))?<View style={s.navBadge}><Text style={s.navBadgeText}>{(item.key==="Notifications"?unreadAlerts:unreadMessages)>9?"9+":(item.key==="Notifications"?unreadAlerts:unreadMessages)}</Text></View>:null}
       </TouchableOpacity>)}
     </View> : null}
-    {menuOpen && !isStandalonePage?<View style={s.moreMenuOverlay}>
+    {menuOpen && !isStandalonePage && !focusedPostId?<View style={s.moreMenuOverlay}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close menu" activeOpacity={1} onPress={()=>setMenuOpen(false)} style={s.moreMenuBackdrop}/>
       <View style={s.moreMenu}>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setMenuOpen(false);onExit();}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="store-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>App Store</Text></TouchableOpacity>
