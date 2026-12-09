@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   searchShell: { flex: 1, minWidth: 0, minHeight: 60, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, borderRadius: 30, borderWidth: 0, borderColor: "transparent", backgroundColor: "#F1F3F4" },
   searchInput: { flex: 1, minWidth: 0, padding: 0, color: "#202124", fontSize: 16, fontFamily: "Roboto", backgroundColor: "transparent" },
   socialHeader: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
-  socialTitle: { color: "#1F1F1F", fontSize: 18, fontWeight: "800" },
+  socialTitle: { color: "#202124", fontSize: 18, fontWeight: "800" },
   socialBack: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#FFFFFF" },
   socialBackText: { color: "#0B57D0", fontSize: 12, fontWeight: "700" },
   tabsFrame: { width: "100%", maxWidth: 1024, alignSelf: "center", flexDirection: "row" },
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   bottomIconPill: { width: 64, height: 28, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   bottomIconPillActive: { backgroundColor: "#D2E3FC" },
   bottomText: { color: "#5F6368", fontSize: 11, fontWeight: "600" },
-  bottomTextActive: { color: "#1F1F1F", fontWeight: "700" },
+  bottomTextActive: { color: "#202124", fontWeight: "700" },
 });
 
 function BottomTabIcon({ tab, active }: { tab: StoreTab; active: boolean }) {
