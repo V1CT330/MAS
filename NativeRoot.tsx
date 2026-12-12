@@ -6,10 +6,9 @@ import LibraryScreen from "./src/screens/LibraryScreen";
 import NotificationsScreen from "./src/screens/NotificationsScreen";
 import AccountScreen from "./src/screens/AccountScreen";
 import DeveloperScreen from "./src/screens/DeveloperScreen";
-import SocialScreen from "./src/screens/SocialScreen";
 import { supabase } from "./src/lib/supabase";
 
-type Space = "store" | "developer" | "social";
+type Space = "store" | "developer";
 type StoreTab = "apps" | "library" | "alerts" | "account";
 
 export default function NativeRoot() {
@@ -17,7 +16,6 @@ export default function NativeRoot() {
   const [storeTab, setStoreTab] = useState<StoreTab>("apps");
   const [storeSearch, setStoreSearch] = useState("");
   const [pendingListingSlug, setPendingListingSlug] = useState<string | null>(null);
-  const [pendingSocialProfileId, setPendingSocialProfileId] = useState<string | null>(null);
   const [authErrorMessage, setAuthErrorMessage] = useState<string | null>(null);
   const [hasSession, setHasSession] = useState(false);
 
@@ -102,7 +100,7 @@ export default function NativeRoot() {
     return () => { mounted = false; authListener.subscription.unsubscribe(); urlSubscription.remove(); };
   }, []);
 
-  const current = space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen initialProfileId={pendingSocialProfileId} onProfileOpened={() => setPendingSocialProfileId(null)} onOpenListing={(slug) => { setPendingListingSlug(slug); setStoreSearch(""); setStoreTab("apps"); setSpace("store"); }} onRequireAuth={() => { setStoreTab("account"); setSpace("store"); }} onExit={() => { setStoreTab("apps"); setSpace("store"); }} /> : storeTab === "apps" ? <StoreScreen search={storeSearch} onSearchChange={(value) => setStoreSearch(value.slice(0, 120))} onRequireAuth={() => setStoreTab("account")} initialListingSlug={pendingListingSlug} onListingOpened={() => setPendingListingSlug(null)} /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} />;
+  const current = space === "developer" ? <DeveloperScreen onExit={() => { setStoreTab("apps"); setSpace("store"); }} /> : storeTab === "apps" ? <StoreScreen search={storeSearch} onSearchChange={(value) => setStoreSearch(value.slice(0, 120))} onRequireAuth={() => setStoreTab("account")} initialListingSlug={pendingListingSlug} onListingOpened={() => setPendingListingSlug(null)} /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} />;
 
   return <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
     <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
