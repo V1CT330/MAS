@@ -17,7 +17,6 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
   const [profile, setProfile] = useState<Profile | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
-  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -29,7 +28,7 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
     setNotice("");
     try {
       if (!isSupabaseConfigured) {
-        setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
+        setUserId(null); setEmail(null); setProfile(null);
         setNotice("MAS account services are not configured in this build.");
         return;
       }
@@ -40,7 +39,7 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
       if (sessionError) throw sessionError;
       const user = sessionData.session?.user;
       if (!user) {
-        setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
+        setUserId(null); setEmail(null); setProfile(null);
         return;
       }
 
@@ -48,40 +47,30 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
       setUserId(id);
       setEmail(user.email ?? null);
 
-      const [profileOutcome, roleOutcome] = await Promise.allSettled([
-        supabase.from("profiles").select("id,display_name,developer_name,bio,mode,is_developer,developer_terms_accepted_at,developer_terms_version").eq("id", id).maybeSingle(),
-        supabase.from("user_roles").select("role").eq("user_id", id).eq("role", "admin").maybeSingle(),
-      ]);
+      const { data: profileData, error: profileError } = await supabase
+        .from("profiles")
+        .select("id,display_name,developer_name,bio,mode,is_developer,developer_terms_accepted_at,developer_terms_version")
+        .eq("id", id)
+        .maybeSingle();
 
-      let accountNotice = "";
-      if (profileOutcome.status === "fulfilled" && !profileOutcome.value.error) {
-        const result = profileOutcome.value.data as Profile | null;
-        setProfile(result);
-        setDisplayName(result?.display_name ?? "");
-        setBio(result?.bio ?? "");
-      } else {
+      if (profileError) {
         setProfile(null);
         setDisplayName("");
         setBio("");
-        const reason = profileOutcome.status === "rejected"
-          ? profileOutcome.reason
-          : profileOutcome.value.error;
-        accountNotice = "You are signed in, but MAS could not load your profile. "
-          + (reason instanceof Error ? reason.message : "Try refreshing your account.");
-        console.warn("MAS profile lookup failed", reason);
+        const accountNotice = "You are signed in, but MAS could not load your profile. " + profileError.message;
+        console.warn("MAS profile lookup failed", profileError);
+        setNotice(accountNotice);
+        return;
       }
 
-      if (roleOutcome.status === "fulfilled" && !roleOutcome.value.error) {
-        setIsAdmin(Boolean(roleOutcome.value.data));
-      } else {
-        setIsAdmin(false);
-        if (!accountNotice) accountNotice = "You are signed in, but MAS could not check administrator access.";
-        console.warn("MAS role lookup failed", roleOutcome.status === "rejected" ? roleOutcome.reason : roleOutcome.value.error);
-      }
+      const result = profileData as Profile | null;
+      setProfile(result);
+      setDisplayName(result?.display_name ?? "");
+      setBio(result?.bio ?? "");
       if (accountNotice) setNotice(accountNotice);
     } catch (error) {
       // Only session retrieval errors are authentication-state errors.
-      setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
+      setUserId(null); setEmail(null); setProfile(null);
       setNotice(error instanceof Error ? error.message : "Could not read your MAS sign-in session. Check your connection and try again.");
     } finally {
       setLoading(false);
@@ -197,7 +186,7 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      setProfile(null); setUserId(null); setEmail(null); setIsAdmin(false);
+      setProfile(null); setUserId(null); setEmail(null);
       setNotice("You are signed out.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not sign out. Try again.");
@@ -212,7 +201,7 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
     {userId ? <><Text style={styles.heading}>Your account</Text><Text style={styles.subtitle}>Manage your MAS profile and account access.</Text></> : null}
     {!userId ? <View style={styles.authPanel}><Text style={styles.authHeading}>Welcome to the <Text style={styles.authHeadingAccent}>store</Text></Text><Text style={styles.authDescription}>Sign in to visit and save websites, leave reviews, and publish your own website.</Text><TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void signIn()} style={[styles.googleButton, busy && styles.disabledButton]}><Text style={styles.googleButtonText}>{busy ? "Starting sign-in…" : "Continue with Google"}</Text></TouchableOpacity><View style={styles.authDivider}><View style={styles.authDividerLine} /><Text style={styles.authDividerText}>or email</Text><View style={styles.authDividerLine} /></View><View style={styles.authFields}><View><Text style={styles.authLabel}>Email</Text><TextInput value={authEmail} onChangeText={setAuthEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" style={styles.authInput} /></View><View><Text style={styles.authLabel}>Password</Text><TextInput value={authPassword} onChangeText={setAuthPassword} autoCapitalize="none" autoComplete={authMode === "signup" ? "new-password" : "current-password"} secureTextEntry style={styles.authInput} /></View><TouchableOpacity accessibilityRole="button" disabled={busy || !authEmail.trim() || authPassword.length < 6} onPress={() => void signInWithEmail()} style={[styles.emailButton, (busy || !authEmail.trim() || authPassword.length < 6) && styles.disabledButton]}><Text style={styles.emailButtonText}>{busy ? "Please wait…" : authMode === "signup" ? "Create account" : "Sign in"}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => setAuthMode(authMode === "signup" ? "signin" : "signup")} style={styles.authModeToggle}><Text style={styles.authModeText}>{authMode === "signup" ? "I already have an account" : "Create a new account"}</Text></TouchableOpacity></View></View> : <>
       <View style={styles.card}><Text style={styles.title}>{profile?.display_name || profile?.developer_name || "MAS account"}</Text><Text style={styles.subtitle}>{email ?? "Signed-in account"}</Text><Text style={styles.label}>Display name</Text><TextInput value={displayName} onChangeText={setDisplayName} maxLength={80} placeholder="Your name" style={styles.input} /><Text style={styles.label}>Bio</Text><TextInput value={bio} onChangeText={setBio} maxLength={300} multiline textAlignVertical="top" placeholder="A little about yourself" style={[styles.input, styles.bio]} /><Button label={busy ? "Saving…" : "Save profile"} disabled={busy} onPress={() => void saveProfile()} /></View>
-      <View style={styles.card}><Text style={styles.title}>Workspaces</Text><Text style={styles.subtitle}>Open your MAS workspaces.</Text><TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.action}><><Text style={styles.workspaceLink}>{acceptingTerms ? "Activating Developer Mode…" : profile?.mode === "developer" ? "Open Developer Mode" : "Activate Developer Mode"}</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity><TouchableOpacity onPress={onOpenSocial} style={styles.action}><><Text style={styles.workspaceLink}>Social</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity>{isAdmin ? <TouchableOpacity onPress={() => setNotice("The administration dashboard is not available in this native build yet.")} style={styles.action}><><Text style={styles.workspaceLink}>Administration dashboard</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity> : null}</View>
+      <View style={styles.card}><Text style={styles.title}>Workspaces</Text><Text style={styles.subtitle}>Open your MAS workspaces.</Text><TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.action}><><Text style={styles.workspaceLink}>{acceptingTerms ? "Activating Developer Mode…" : profile?.mode === "developer" ? "Open Developer Mode" : "Activate Developer Mode"}</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity><TouchableOpacity onPress={onOpenSocial} style={styles.action}><><Text style={styles.workspaceLink}>Social</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity></View>
       <TouchableOpacity disabled={busy} onPress={() => void signOut()} style={styles.signOut}><Text style={styles.signOutText}>{busy ? "Please wait…" : "Sign out"}</Text></TouchableOpacity>
     </>}
     {authErrorMessage ? <Text accessibilityRole="alert" style={styles.notice}>{authErrorMessage}</Text> : null}
