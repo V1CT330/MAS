@@ -6,7 +6,7 @@ import { supabase } from "../lib/supabase";
 
 type Props = { onBack: () => void };
 type KycStatus = "none" | "pending" | "approved" | "rejected" | string;
-const MAS_API_ORIGIN = "https://malawian-app-store.vercel.app"; // API endpoint only; never used for page navigation.
+const MAS_API_ORIGIN = "https://malawian-app-store-j6pm.vercel.app"; // API endpoint only; never used for page navigation.
 // The production kyc-docs bucket is private, size-limited and restricted to
 // the submitting user plus authorized administrators by Storage RLS policies.
 const MANUAL_KYC_UPLOAD_ENABLED = true;
