@@ -571,50 +571,11 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   };
 
   const installSearchListing = async (item: SearchListing) => {
-    if (searchInstallId) return;
+    // Keep every install path on the same listing-detail flow so the user can
+    // confirm an actual app installation before it is added to Library.
     setSearchInstallId(item.id);
     try {
-      const { data: userData, error: userError } = await supabase.auth.getUser();
-      if (userError || !userData.user) {
-        onRequireAuth();
-        return;
-      }
-      if (item.kind === "website") {
-        if (!item.website_url || !/^https:\/\//i.test(item.website_url)) {
-          throw new Error("This website does not have a valid secure address.");
-        }
-        await Linking.openURL(item.website_url);
-      } else {
-        const { data: versions, error } = await supabase
-          .from("listing_versions")
-          .select("id,version,file_url")
-          .eq("listing_id", item.id)
-          .in("status", ["released", "published"])
-          .order("created_at", { ascending: false })
-          .limit(1);
-        if (error) throw error;
-        const version = versions?.[0];
-        if (!version?.file_url) throw new Error("There is no approved download package for this listing yet.");
-        const extension = item.kind === "app" ? "apk" : "zip";
-        const { data: signed, error: signedError } = await supabase.storage
-          .from("app-assets")
-          .createSignedUrl(version.file_url, 3600, { download: `${item.slug}-${version.version}.${extension}` });
-        if (signedError || !signed?.signedUrl) {
-          throw new Error("Could not prepare the secure download. Please try again.");
-        }
-        await Linking.openURL(signed.signedUrl);
-      }
-      const { error: installError } = await supabase.rpc("register_install", {
-        _listing_id: item.id,
-        _device: "Android",
-      });
-      if (installError) throw installError;
-      Alert.alert(
-        item.kind === "website" ? "Website opened" : "Download started",
-        item.kind === "website" ? "The website visit was recorded." : "The approved package download has been opened."
-      );
-    } catch (installError) {
-      Alert.alert("Could not install", installError instanceof Error ? installError.message : "Please try again.");
+      openListing(item.slug);
     } finally {
       setSearchInstallId(null);
     }
