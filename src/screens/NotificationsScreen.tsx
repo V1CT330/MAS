@@ -163,7 +163,7 @@ function Empty({ text }: { text: string }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { padding: 16, paddingBottom: 104 },
   headingRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, justifyContent: "space-between", marginBottom: 18 },
   headingCopy: { flex: 1, minWidth: 0 },
   heading: { color: "#1F1F1F", fontSize: 28, lineHeight: 36, fontWeight: "800", letterSpacing: -0.4 },
