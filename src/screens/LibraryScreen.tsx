@@ -81,10 +81,11 @@ export default function LibraryScreen() {
     try {
       await download(version.file_url, row.listings?.slug ?? "mas-app", version.version);
       const { error: eventError } = await supabase.rpc("register_install", { _listing_id: row.listing_id, _device: "Android" });
-      if (eventError) throw eventError;
       setDownloadedUpdates((current) => ({ ...current, [row.id]: version.id }));
       await load();
-      setError("Update download opened. Install it from Downloads, then confirm the version below.");
+      setError(eventError
+        ? "Update download opened, but MAS could not record the download activity. Install it from Downloads, then confirm the version below."
+        : "Update download opened. Install it from Downloads, then confirm the version below.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not open the update download."); }
     finally { setBusyId(null); }
   };
