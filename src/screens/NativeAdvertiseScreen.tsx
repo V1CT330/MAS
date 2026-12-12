@@ -65,7 +65,7 @@ export default function NativeAdvertiseScreen({onBack}:{onBack:()=>void}) {
   if(creative==="app_listing"&&(!selected||selected.kind!=="app")){setMessage("Select one of your app listings.");return;}
   if(creative==="website_banner"&&listingId&&(!selected||selected.kind!=="website")){setMessage("Select a website listing.");return;}
   if(creative==="custom"&&placements.includes("store")){setMessage("Custom adverts can only appear in Social Mode.");return;}
-  const destination=selected?(creative==="app_listing"?`https://malawian-app-store.vercel.app/apps/${selected.slug}`:selected.website_url||destinationUrl.trim()):destinationUrl.trim();
+  const destination=selected?(creative==="app_listing"?`https://malawian-app-store-j6pm.vercel.app/apps/${selected.slug}`:selected.website_url||destinationUrl.trim()):destinationUrl.trim();
   const image=imageUrl.trim()||(creative==="website_banner"?selected?.banner_url||selected?.icon_url:"")||"";
   if(!/^https:\/\/.+/.test(destination)){setMessage("Destination must be a secure https:// URL.");return;}
   if(imageUrl.trim()&&!/^https:\/\/.+/.test(imageUrl.trim())){setMessage("Custom image URL must start with https://.");return;}
