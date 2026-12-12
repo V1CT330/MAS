@@ -1347,6 +1347,31 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const unreadMessages = messages.filter(message => message.recipient_id === userId && message.sender_id !== userId && !message.read_at).length;
   const ownAvatar = ownAvatarUrl ?? (profiles[userId]?.avatar_url?.startsWith("http") ? profiles[userId]?.avatar_url : null);
 
+  const renderCommentThread = (comment: Comment, allComments: Comment[], depth = 0): any => {
+    const replies = allComments.filter(item => item.parent_comment_id === comment.id);
+    return <View key={comment.id}>
+      <View style={[s.commentRow, depth > 0 ? { marginLeft: Math.min(depth, 3) * 18 } : null, focusedCommentId === comment.id && s.notificationFocusedComment]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => { setFocusedPostId(null); setCommentTarget(null); setProfilePage(comment.author_id); }} style={s.commentAvatarWrap}>
+          {profileAvatarUrls[comment.author_id] ? <Image source={{uri:profileAvatarUrls[comment.author_id]}} style={s.commentAvatar}/> : <View style={s.commentAvatarFallback}><Text style={s.commentAvatarInitial}>{name(comment.author_id).trim().slice(0,1).toUpperCase()}</Text></View>}
+        </TouchableOpacity>
+        <View style={s.commentContent}>
+          <View style={s.commentBubble}>
+            <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>
+            {comment.body ? <Text style={s.commentText}>{comment.body}</Text> : null}
+            {comment.media_url && comment.media_type === "image" ? <Image source={{uri:comment.media_url}} resizeMode="cover" style={{width:180,height:180,borderRadius:12,marginTop:6,backgroundColor:"#E4E6EB"}}/> : null}
+            {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} /> : null}
+          </View>
+          <View style={s.commentMetaRow}>
+            <Text style={s.commentMetaText}>Like</Text><Text style={s.commentMetaDot}>·</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setCommentTarget({postId:comment.post_id,parentId:comment.id})}><Text style={s.commentMetaText}>Reply</Text></TouchableOpacity>
+            <Text style={s.commentTimestamp}>{notificationRelativeTime(comment.created_at)}</Text>
+          </View>
+        </View>
+      </View>
+      {depth < 4 ? replies.map(reply => renderCommentThread(reply, allComments, depth + 1)) : null}
+    </View>;
+  };
+
   const collaboFilters = ["All","App Dev","Design","Content","Marketing"];
   const grantFilters = ["All","Tech & Apps","Startups","Creative","Community"];
   const crowdfundFilters = ["All","Apps & Software","Hardware","Community","Creative"];
@@ -1464,30 +1489,18 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
             </View>
             {activePostMenu===post.id?<View style={s.postMenu}><TouchableOpacity onPress={()=>{setProfilePage(post.author_id);setSection("Feed");setActivePostMenu(null);}}><Text style={s.postMenuText}>View profile</Text></TouchableOpacity><TouchableOpacity onPress={()=>setActivePostMenu(null)}><Text style={s.postMenuText}>Close</Text></TouchableOpacity></View>:null}
             {post.body ? <TouchableOpacity activeOpacity={0.9} disabled={!!focusedPostId} onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Text style={s.postBody}>{post.body}</Text></TouchableOpacity> : null}
-            {post.media_url && post.media_type === "image" ? <TouchableOpacity activeOpacity={0.95} disabled={!!focusedPostId} onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Image source={{uri:post.media_url}} style={[s.postImage,focusedPostId&&s.focusedPostImage]} resizeMode="cover" /></TouchableOpacity> : null}
+            {post.media_url && post.media_type === "image" ? <TouchableOpacity activeOpacity={0.95} disabled={!!focusedPostId} onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Image source={{uri:post.media_url}} style={[s.postImage,focusedPostId&&s.focusedPostImage]} resizeMode={focusedPostId ? "contain" : "cover"} /></TouchableOpacity> : null}
             {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
+            {focusedPostId === post.id ? <View style={s.reactionSummary}><Text style={s.reactionSummaryText}>{reactionCounts[post.id] ?? 0} likes · {list.length} comments</Text></View> : null}
             <View style={s.reactionBar}>
               <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={19} color={liked?BLUE:"#65676B"} /><Text style={[s.reactionLabel,liked&&s.reactionGlyphActive]}>Like</Text><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={s.reactionButton}><MaterialCommunityIcons name="message-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Comment</Text><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Share</Text></TouchableOpacity>
             </View>
-            {focusedPostId === post.id && list.map(comment => <View key={comment.id} style={[s.commentRow,comment.parent_comment_id ? s.reply : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
-              <TouchableOpacity accessibilityRole="button" onPress={()=>setProfilePage(comment.author_id)} style={s.commentAvatarWrap}>
-                {profileAvatarUrls[comment.author_id] ? <Image source={{uri:profileAvatarUrls[comment.author_id]}} style={s.commentAvatar}/> : <View style={s.commentAvatarFallback}><Text style={s.commentAvatarInitial}>{name(comment.author_id).trim().slice(0,1).toUpperCase()}</Text></View>}
-              </TouchableOpacity>
-              <View style={s.commentContent}>
-                <View style={s.commentBubble}>
-                  <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>
-                  {comment.body ? <Text style={s.commentText}>{comment.body}</Text> : null}
-                  {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} /> : null}
-                </View>
-                <View style={s.commentMetaRow}>
-                  <Text style={s.commentMetaText}>Like</Text><Text style={s.commentMetaDot}>·</Text>
-                  <TouchableOpacity accessibilityRole="button" onPress={() => setCommentTarget({postId:post.id,parentId:comment.id})}><Text style={s.commentMetaText}>Reply</Text></TouchableOpacity>
-                  <Text style={s.commentTimestamp}>{notificationRelativeTime(comment.created_at)}</Text>
-                </View>
-              </View>
-            </View>)}
+            {focusedPostId === post.id ? <View style={s.focusedCommentsArea}>
+              {list.filter(comment => !comment.parent_comment_id || !list.some(parent => parent.id === comment.parent_comment_id)).map(comment => renderCommentThread(comment, list))}
+              {!list.length ? <View style={s.focusedCommentsEmpty}><Text style={s.focusedCommentsEmptyText}>No comments yet. Be the first to comment.</Text></View> : null}
+            </View> : null}
             {!focusedPostId && commentTarget?.postId === post.id               ? <>
                 {commentTarget.parentId ? <View style={s.commentReplyingStrip}>
                   <Text style={s.commentReplyingText}>Replying to {name(comments.find(item => item.id === commentTarget.parentId)?.author_id ?? "")}</Text>
@@ -1924,12 +1937,15 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       {commentTarget?.parentId ? <View style={s.commentReplyingStrip}><Text style={s.commentReplyingText}>Replying to {name(comments.find(item=>item.id===commentTarget.parentId)?.author_id ?? "")}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={()=>setCommentTarget({postId:focusedPostId!,parentId:null})}><MaterialCommunityIcons name="close" size={15} color="#65676B"/></TouchableOpacity></View> : null}
       {commentImage ? <View style={s.detailCommentImagePreview}><Image source={{uri:commentImage.uri}} style={s.detailCommentImagePreviewImage}/><TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached picture" onPress={()=>setCommentImage(null)}><MaterialCommunityIcons name="close-circle" size={19} color="#667085"/></TouchableOpacity></View> : null}
       <View style={s.detailComposerRow} {...commentComposerPanResponder.panHandlers}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach audio file" disabled={busy} onPress={() => void chooseVoice()} style={s.detailComposerIcon}>
+          <MaterialCommunityIcons name="paperclip" size={20} color={commentAudio ? BLUE : "#65676B"}/>
+        </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={commentVoiceMode?(isRecordingComment?"Stop voice recording":"Record voice comment"):"Attach picture to comment"} accessibilityHint={commentVoiceMode?"Tap to record or stop a voice comment. Swipe left to expand the comment field.":"Swipe right to switch to voice recording."} disabled={busy} onPress={()=>{if(commentVoiceMode)void recordCommentVoice();else void chooseCommentImage();}} style={s.detailComposerIcon}>
           <MaterialCommunityIcons name={isRecordingComment?"stop":commentVoiceMode?"microphone-outline":"image-plus-outline"} size={22} color={isRecordingComment?BLUE:"#65676B"}/>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Expand comment field" disabled={!commentVoiceMode||isRecordingComment} onPress={()=>animateCommentVoiceMode(false)} style={s.commentComposerAvatar}>{ownAvatar?<Image source={{uri:ownAvatar}} style={s.commentComposerAvatarImage}/>:<View style={s.commentComposerAvatarFallback}><Text style={s.commentComposerAvatarInitial}>{userId?name(userId).slice(0,1).toUpperCase():"?"}</Text></View>}</TouchableOpacity>
         <Animated.View pointerEvents={commentVoiceMode?"none":"auto"} style={[s.detailComposerPill,{flexGrow:commentComposerReveal,flexBasis:0,flexShrink:1,opacity:commentComposerReveal}]}>
-          <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder="Write a comment..." placeholderTextColor="#65676B" style={s.detailComposerInput} multiline={false} returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio||commentImage))void submitComment();}}/>
+          <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget?.parentId ? "Write a reply..." : "Write a comment..."} placeholderTextColor="#65676B" style={s.detailComposerInput} multiline={false} returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio||commentImage))void submitComment();}}/>
         </Animated.View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send comment" disabled={busy||isRecordingComment||!(commentDraft.trim()||commentAudio||commentImage)} onPress={()=>void submitComment()} style={[s.detailComposerSend,(commentDraft.trim()||commentAudio||commentImage)&&!isRecordingComment?s.commentSendReady:s.detailComposerSendDisabled]}>
           <MaterialCommunityIcons name="send" size={19} color={(commentDraft.trim()||commentAudio||commentImage)&&!isRecordingComment?"#FFFFFF":BLUE}/>
@@ -2559,4 +2575,11 @@ profilePhotoGrid:{flexDirection:"row",flexWrap:"wrap",gap:2,paddingTop:8},
 profilePhotoTile:{width:(Dimensions.get("window").width-4)/3,height:(Dimensions.get("window").width-4)/3,backgroundColor:"#E4E6EB"},
 profileAbout:{paddingHorizontal:16,paddingVertical:16,gap:8},
 profileListings:{width:"100%",maxWidth:640,alignSelf:"center",paddingHorizontal:16},profileListing:{width:"100%",alignSelf:"stretch",flexDirection:"row",alignItems:"center",gap:10,paddingVertical:10,borderBottomWidth:0,borderBottomColor:"transparent"},profileListingIcon:{width:44,height:44,borderRadius:12,backgroundColor:"#FFFFFF",borderWidth:1,borderColor:"#DADCE0",alignItems:"center",justifyContent:"center",shadowColor:"#0F172A",shadowOffset:{width:0,height:2},shadowOpacity:0.14,shadowRadius:4,elevation:3},profileListingImage:{width:"100%",height:"100%",borderRadius:11},profileListingFallback:{fontSize:15,fontWeight:"800",color:BLUE},profileProject:{paddingVertical:10,borderBottomWidth:1,borderBottomColor:"#DADCE0"},skeletonHeaderTitle:{width:88,height:23,borderRadius:7,backgroundColor:"#E8EDF3"},skeletonMenu:{width:34,height:34,borderRadius:10,backgroundColor:"#E8EDF3"},skeletonNavIcon:{width:25,height:25,borderRadius:9,backgroundColor:"#E8EDF3",alignSelf:"center"},skeletonComposer:{minHeight:72,paddingHorizontal:16,paddingVertical:10,flexDirection:"row",alignItems:"center",gap:12,borderTopWidth:1,borderBottomWidth:1,borderColor:"#E3E3E3"},skeletonAvatar:{width:40,height:40,borderRadius:20,backgroundColor:"#E8EDF3"},skeletonComposerField:{height:44,flex:1,borderRadius:999,backgroundColor:"#E8EDF3"},skeletonPost:{paddingTop:4,paddingBottom:4,marginBottom:0,borderBottomWidth:0,backgroundColor:"#FFFFFF"},skeletonPostHeader:{flexDirection:"row",alignItems:"center",paddingHorizontal:16,minHeight:52,gap:10},skeletonAuthor:{flex:1,gap:7},skeletonName:{width:132,height:13,borderRadius:5,backgroundColor:"#E8EDF3"},skeletonTimestamp:{width:76,height:9,borderRadius:4,backgroundColor:"#EEF1F5"},skeletonMore:{width:28,height:18,borderRadius:6,backgroundColor:"#EEF1F5"},skeletonBodyLine:{height:11,marginHorizontal:16,marginTop:12,borderRadius:5,backgroundColor:"#E8EDF3"},skeletonBodyLineShort:{width:"62%",marginTop:8},skeletonMedia:{height:190,marginHorizontal:16,marginTop:14,borderRadius:10,backgroundColor:"#EEF1F5"},skeletonReactions:{flexDirection:"row",gap:8,paddingHorizontal:16,paddingTop:12},skeletonReaction:{flex:1,height:38,borderRadius:999,backgroundColor:"#EEF1F5"},endSkeletonClip:{width:"100%",overflow:"hidden",backgroundColor:"#FFFFFF"},endSkeletonShimmer:{position:"absolute",top:0,bottom:0,width:130,backgroundColor:"rgba(255,255,255,0.55)"},profilePostImage:{width:"100%",alignSelf:"stretch",marginHorizontal:0}
+  reactionSummary:{paddingHorizontal:14,paddingTop:8,paddingBottom:4,backgroundColor:"#FFFFFF"},
+  reactionSummaryText:{fontSize:12,color:"#65676B"},
+  focusedCommentsArea:{flexGrow:1,minHeight:180,backgroundColor:"#F0F2F5",paddingHorizontal:10,paddingTop:8,paddingBottom:14},
+  focusedCommentsEmpty:{minHeight:140,alignItems:"center",justifyContent:"center",paddingHorizontal:22},
+  focusedCommentsEmptyText:{fontSize:13,color:"#65676B",textAlign:"center"},
+  focusedPostImage:{width:"100%",height:360,alignSelf:"stretch",marginTop:12,backgroundColor:"#F0F2F5"},
+
 });
