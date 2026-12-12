@@ -4,12 +4,12 @@ This repository is the native React Native + Expo Android client for MAS. It is 
 
 ## Current code status
 
-- The app shell has User, Developer and Social modes.
+- The app shell has User and Developer modes. Social is not exposed in the native APK.
 - Developer dashboard data is queried from the existing MAS Supabase project for the signed-in developer.
 - `src/screens/StoreScreen.tsx` contains a database-backed catalogue implementation. When Supabase is not configured, it shows an unavailable-catalogue message and clears the listing state. It does not insert sample listings.
 - `index.ts` registers `NativeRoot.tsx`, which is the active runtime root. `App.tsx` is a legacy, unreferenced root and must not be treated as the source of truth for current navigation or screen wiring.
-- `NativeRoot.tsx` mounts `StoreScreen` for User Mode and `SocialScreen` for Social Mode. These are native screens, not WebView routes.
-- `src/screens/SocialScreen.tsx` contains database-backed Social functionality for posts, profiles, comments, connections, messages, notifications, media, investor profiles and opportunities. Production schema, storage, RLS and authenticated end-to-end behavior still require acceptance testing.
+- `NativeRoot.tsx` mounts `StoreScreen` for User Mode and `DeveloperScreen` for Developer Mode. The legacy native Social screen is not mounted or reachable from the APK.
+- `src/screens/SocialScreen.tsx` remains in the repository as legacy code but is not exposed by the native APK. Its backend schema and data are unchanged.
 - `src/screens/DeveloperScreen.tsx` is mounted for Developer Mode. It includes the native dashboard and routes to the implemented publishing, product detail, analytics, verification, subscription, profile/settings, quality, reviews, notifications, resources, team, wallet and testing screens. Some WebApp destinations and workflows remain incomplete or explicitly unavailable in the native client; do not infer full parity from the presence of a route or screen.
 - The current app shell does not intentionally route ordinary navigation to the MAS website. The Didit flow uses the MAS API endpoint to create a verification session; this is an API request, not a page handoff.
 - The native Google OAuth callback is `mw.wealthgrid.mas://auth/callback`. Supabase redirect allowlisting and real-device authentication still require verification.

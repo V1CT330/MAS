@@ -11,6 +11,7 @@ import NativeDeveloperSettingsScreen from "./NativeDeveloperSettingsScreen";
 import NativeQualityScreen from "./NativeQualityScreen";
 import NativeReviewsScreen from "./NativeReviewsScreen";
 import NotificationsScreen from "./NotificationsScreen";
+import SocialScreen from "./SocialScreen";
 import NativeResourcesScreen from "./NativeResourcesScreen";
 import NativeTeamScreen from "./NativeTeamScreen";
 import NativeWalletScreen from "./NativeWalletScreen";
@@ -19,7 +20,6 @@ import NativeAdvertiseScreen from "./NativeAdvertiseScreen";
 import NativeSpotlightScreen from "./NativeSpotlightScreen";
 import NativeSecurityScreen from "./NativeSecurityScreen";
 import NativeDeveloperProfileScreen from "./NativeDeveloperProfileScreen";
-import SocialScreen from "./SocialScreen";
 
 type Product = { id: string; name: string; kind: string; status: string; downloads: number | null; rating_avg: number | null; rating_count: number | null; updated_at: string; tagline: string | null; description: string | null; category: string; icon_url: string | null; screenshots: string[] | null; website_url: string | null };
 type Metric = { day: string; views: number; installs: number };
@@ -328,8 +328,8 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     switch (path) {
       case "/console":
       case "/console/products": setActiveWorkflow("dashboard"); setStatusFilter("all"); setSearch(""); break;
-      case "/console/social": setActiveWorkflow("social"); break;
       case "/console/store": setActiveWorkflow("profile"); break;
+      case "/console/social": setActiveWorkflow("social"); break;
       case "/upload": setActiveWorkflow("publishing"); break;
       case "/console/analytics": setActiveWorkflow("analytics"); break;
       case "/console/verification": setActiveWorkflow("verification"); break;
@@ -411,9 +411,9 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     </>
   );
 
+  if (activeWorkflow === "social") return <View style={styles.socialFullScreen}><SocialScreen exitLabel="Developer Mode" onOpenListing={(slug) => { const match = products.find((product) => product.id === slug || product.name === slug); if (match) { setActiveListingId(match.id); setActiveWorkflow("listing"); } }} onRequireAuth={() => setError("Sign in again to continue using Social.")} onExit={() => { setMenuOpen(false); setActiveWorkflow("dashboard"); }} /></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "publishing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativePublishingScreen onSaved={(listing) => { setActiveListingId(listing.id); setActiveWorkflow("listing"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "analytics") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAnalyticsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "social") return <View style={styles.socialFullScreen}><SocialScreen exitLabel="Developer Mode" onOpenListing={(slug) => { const match = products.find((product) => product.id === slug || product.name === slug); if (match) { setActiveListingId(match.id); setActiveWorkflow("listing"); } }} onRequireAuth={() => setError("Sign in again to continue using Social.")} onExit={() => { setMenuOpen(false); setActiveWorkflow("dashboard"); }} /></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "profile") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperProfileScreen developerId={userId} onBack={() => setActiveWorkflow("dashboard")} onOpenListing={(listing) => { setActiveListingId(listing.id); setActiveWorkflow("listing"); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "quality") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeQualityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onStartListing={() => setActiveWorkflow("publishing")} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "reviews") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeReviewsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onSelectListing={(listingId) => { setActiveListingId(listingId); setActiveWorkflow("listing"); }} /></View></View>;

@@ -17,7 +17,6 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
   const [profile, setProfile] = useState<Profile | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
-  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -29,7 +28,7 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
     setNotice("");
     try {
       if (!isSupabaseConfigured) {
-        setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
+        setUserId(null); setEmail(null); setProfile(null);
         setNotice("MAS account services are not configured in this build.");
         return;
       }
@@ -40,7 +39,7 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
       if (sessionError) throw sessionError;
       const user = sessionData.session?.user;
       if (!user) {
-        setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
+        setUserId(null); setEmail(null); setProfile(null);
         return;
       }
 
@@ -48,40 +47,29 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
       setUserId(id);
       setEmail(user.email ?? null);
 
-      const [profileOutcome, roleOutcome] = await Promise.allSettled([
-        supabase.from("profiles").select("id,display_name,developer_name,bio,mode,is_developer,developer_terms_accepted_at,developer_terms_version").eq("id", id).maybeSingle(),
-        supabase.from("user_roles").select("role").eq("user_id", id).eq("role", "admin").maybeSingle(),
-      ]);
+      const { data: profileData, error: profileError } = await supabase
+        .from("profiles")
+        .select("id,display_name,developer_name,bio,mode,is_developer,developer_terms_accepted_at,developer_terms_version")
+        .eq("id", id)
+        .maybeSingle();
 
-      let accountNotice = "";
-      if (profileOutcome.status === "fulfilled" && !profileOutcome.value.error) {
-        const result = profileOutcome.value.data as Profile | null;
-        setProfile(result);
-        setDisplayName(result?.display_name ?? "");
-        setBio(result?.bio ?? "");
-      } else {
+      if (profileError) {
         setProfile(null);
         setDisplayName("");
         setBio("");
-        const reason = profileOutcome.status === "rejected"
-          ? profileOutcome.reason
-          : profileOutcome.value.error;
-        accountNotice = "You are signed in, but MAS could not load your profile. "
-          + (reason instanceof Error ? reason.message : "Try refreshing your account.");
-        console.warn("MAS profile lookup failed", reason);
+        const accountNotice = "You are signed in, but MAS could not load your profile. " + profileError.message;
+        console.warn("MAS profile lookup failed", profileError);
+        setNotice(accountNotice);
+        return;
       }
 
-      if (roleOutcome.status === "fulfilled" && !roleOutcome.value.error) {
-        setIsAdmin(Boolean(roleOutcome.value.data));
-      } else {
-        setIsAdmin(false);
-        if (!accountNotice) accountNotice = "You are signed in, but MAS could not check administrator access.";
-        console.warn("MAS role lookup failed", roleOutcome.status === "rejected" ? roleOutcome.reason : roleOutcome.value.error);
-      }
-      if (accountNotice) setNotice(accountNotice);
+      const result = profileData as Profile | null;
+      setProfile(result);
+      setDisplayName(result?.display_name ?? "");
+      setBio(result?.bio ?? "");
     } catch (error) {
       // Only session retrieval errors are authentication-state errors.
-      setUserId(null); setEmail(null); setProfile(null); setIsAdmin(false);
+      setUserId(null); setEmail(null); setProfile(null);
       setNotice(error instanceof Error ? error.message : "Could not read your MAS sign-in session. Check your connection and try again.");
     } finally {
       setLoading(false);
@@ -197,7 +185,7 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      setProfile(null); setUserId(null); setEmail(null); setIsAdmin(false);
+      setProfile(null); setUserId(null); setEmail(null);
       setNotice("You are signed out.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not sign out. Try again.");
@@ -210,9 +198,9 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
 
   return <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={[styles.content, !userId && styles.authContent]} keyboardShouldPersistTaps="handled">
     {userId ? <><Text style={styles.heading}>Your account</Text><Text style={styles.subtitle}>Manage your MAS profile and account access.</Text></> : null}
-    {!userId ? <View style={styles.authPanel}><Text style={styles.authHeading}>Welcome to the <Text style={styles.authHeadingAccent}>store</Text></Text><Text style={styles.authDescription}>Sign in to install apps, review them, and publish your own.</Text><TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void signIn()} style={[styles.googleButton, busy && styles.disabledButton]}><Text style={styles.googleButtonText}>{busy ? "Starting sign-in…" : "Continue with Google"}</Text></TouchableOpacity><View style={styles.authDivider}><View style={styles.authDividerLine} /><Text style={styles.authDividerText}>or email</Text><View style={styles.authDividerLine} /></View><View style={styles.authFields}><View><Text style={styles.authLabel}>Email</Text><TextInput value={authEmail} onChangeText={setAuthEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" style={styles.authInput} /></View><View><Text style={styles.authLabel}>Password</Text><TextInput value={authPassword} onChangeText={setAuthPassword} autoCapitalize="none" autoComplete={authMode === "signup" ? "new-password" : "current-password"} secureTextEntry style={styles.authInput} /></View><TouchableOpacity accessibilityRole="button" disabled={busy || !authEmail.trim() || authPassword.length < 6} onPress={() => void signInWithEmail()} style={[styles.emailButton, (busy || !authEmail.trim() || authPassword.length < 6) && styles.disabledButton]}><Text style={styles.emailButtonText}>{busy ? "Please wait…" : authMode === "signup" ? "Create account" : "Sign in"}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => setAuthMode(authMode === "signup" ? "signin" : "signup")} style={styles.authModeToggle}><Text style={styles.authModeText}>{authMode === "signup" ? "I already have an account" : "Create a new account"}</Text></TouchableOpacity></View></View> : <>
+    {!userId ? <View style={styles.authPanel}><Text style={styles.authHeading}>Welcome to the <Text style={styles.authHeadingAccent}>store</Text></Text><Text style={styles.authDescription}>Sign in to visit and save websites, leave reviews, and publish your own website.</Text><TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void signIn()} style={[styles.googleButton, busy && styles.disabledButton]}><Text style={styles.googleButtonText}>{busy ? "Starting sign-in…" : "Continue with Google"}</Text></TouchableOpacity><View style={styles.authDivider}><View style={styles.authDividerLine} /><Text style={styles.authDividerText}>or email</Text><View style={styles.authDividerLine} /></View><View style={styles.authFields}><View><Text style={styles.authLabel}>Email</Text><TextInput value={authEmail} onChangeText={setAuthEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" style={styles.authInput} /></View><View><Text style={styles.authLabel}>Password</Text><TextInput value={authPassword} onChangeText={setAuthPassword} autoCapitalize="none" autoComplete={authMode === "signup" ? "new-password" : "current-password"} secureTextEntry style={styles.authInput} /></View><TouchableOpacity accessibilityRole="button" disabled={busy || !authEmail.trim() || authPassword.length < 6} onPress={() => void signInWithEmail()} style={[styles.emailButton, (busy || !authEmail.trim() || authPassword.length < 6) && styles.disabledButton]}><Text style={styles.emailButtonText}>{busy ? "Please wait…" : authMode === "signup" ? "Create account" : "Sign in"}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => setAuthMode(authMode === "signup" ? "signin" : "signup")} style={styles.authModeToggle}><Text style={styles.authModeText}>{authMode === "signup" ? "I already have an account" : "Create a new account"}</Text></TouchableOpacity></View></View> : <>
       <View style={styles.card}><Text style={styles.title}>{profile?.display_name || profile?.developer_name || "MAS account"}</Text><Text style={styles.subtitle}>{email ?? "Signed-in account"}</Text><Text style={styles.label}>Display name</Text><TextInput value={displayName} onChangeText={setDisplayName} maxLength={80} placeholder="Your name" style={styles.input} /><Text style={styles.label}>Bio</Text><TextInput value={bio} onChangeText={setBio} maxLength={300} multiline textAlignVertical="top" placeholder="A little about yourself" style={[styles.input, styles.bio]} /><Button label={busy ? "Saving…" : "Save profile"} disabled={busy} onPress={() => void saveProfile()} /></View>
-      <View style={styles.card}><Text style={styles.title}>Workspaces</Text><Text style={styles.subtitle}>Open your MAS workspaces.</Text><TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.action}><><Text style={styles.workspaceLink}>{acceptingTerms ? "Activating Developer Mode…" : profile?.mode === "developer" ? "Open Developer Mode" : "Activate Developer Mode"}</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity><TouchableOpacity onPress={onOpenSocial} style={styles.action}><><Text style={styles.workspaceLink}>Social</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity>{isAdmin ? <TouchableOpacity onPress={() => setNotice("The administration dashboard is not available in this native build yet.")} style={styles.action}><><Text style={styles.workspaceLink}>Administration dashboard</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity> : null}</View>
+      <View style={styles.card}><Text style={styles.title}>Workspaces</Text><Text style={styles.subtitle}>Open your MAS workspaces.</Text><TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.action}><><Text style={styles.workspaceLink}>{acceptingTerms ? "Activating Developer Mode…" : profile?.mode === "developer" ? "Open Developer Mode" : "Activate Developer Mode"}</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity><TouchableOpacity onPress={onOpenSocial} style={styles.action}><><Text style={styles.workspaceLink}>Social</Text><Ionicons name="chevron-forward" size={17} color={BLUE} /></></TouchableOpacity></View>
       <TouchableOpacity disabled={busy} onPress={() => void signOut()} style={styles.signOut}><Text style={styles.signOutText}>{busy ? "Please wait…" : "Sign out"}</Text></TouchableOpacity>
     </>}
     {authErrorMessage ? <Text accessibilityRole="alert" style={styles.notice}>{authErrorMessage}</Text> : null}
@@ -222,4 +210,4 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
   </ScrollView>;
 }
 function Button({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) { return <TouchableOpacity disabled={disabled} onPress={onPress} style={[styles.button, disabled && { opacity: 0.6 }]}><Text style={styles.buttonText}>{label}</Text></TouchableOpacity>; }
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: "#FFFFFF" }, content: { width: "100%", maxWidth: 480, alignSelf: "center", paddingHorizontal: 16, paddingTop: 22, paddingBottom: 30 }, center: { flex: 1, alignItems: "center", justifyContent: "center" }, heading: { color: "#1F1F1F", fontSize: 24, fontWeight: "700" }, subtitle: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 5 }, authContent: { paddingTop: 8 }, authPanel: { width: "100%", maxWidth: 384, alignSelf: "center", paddingTop: 0 }, authHeading: { color: "#1F1F1F", fontSize: 24, fontWeight: "700", letterSpacing: -0.4 }, authHeadingAccent: { color: "#1877F2" }, authDescription: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 4 }, googleButton: { minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: 20, paddingHorizontal: 16 }, googleButtonText: { color: "#202124", fontSize: 14, fontWeight: "500" }, disabledButton: { opacity: 0.72 }, authDivider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 20 }, authDividerLine: { flex: 1, height: 1, backgroundColor: "#E0E0E0" }, authDividerText: { color: "#475569", fontSize: 12 }, authFields: { gap: 12 }, authLabel: { color: "#202124", fontSize: 14, fontWeight: "500", marginBottom: 5 }, authInput: { height: 44, minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, backgroundColor: "#FFFFFF", paddingHorizontal: 12, color: "#202124", fontSize: 14 }, emailButton: { minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 }, emailButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" }, authModeToggle: { minHeight: 44, alignItems: "center", justifyContent: "center" }, authModeText: { color: "#444746", fontSize: 14, textDecorationLine: "underline" }, card: { backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16, padding: 20, marginTop: 14 }, title: { color: "#111827", fontSize: 15, fontWeight: "700" }, label: { color: "#344054", fontSize: 12, fontWeight: "700", marginTop: 13, marginBottom: 6 }, input: { borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 9, backgroundColor: "#FFF", paddingHorizontal: 11, minHeight: 44, color: "#111827" }, bio: { minHeight: 88, paddingTop: 10 }, button: { marginTop: 13, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 }, buttonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" }, link: { color: BLUE, fontSize: 12, fontWeight: "700", marginTop: 11 }, workspaceLink: { color: BLUE, fontSize: 12, fontWeight: "700" }, action: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 5 }, signOut: { minHeight: 44, marginTop: 16, padding: 13, borderRadius: 6, alignItems: "center", borderWidth: 1, borderColor: "#FECACA", backgroundColor: "#FFF" }, signOutText: { color: "#B91C1C", fontSize: 13, fontWeight: "700" }, notice: { marginTop: 12, color: "#263448", backgroundColor: "#EEF2FF", borderWidth: 1, borderColor: "#AFC8F4", padding: 11, borderRadius: 6, fontSize: 12 }, refresh: { minHeight: 44, alignItems: "center", justifyContent: "center", padding: 14 } });
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: "#FFFFFF" }, content: { width: "100%", maxWidth: 480, alignSelf: "center", paddingHorizontal: 16, paddingTop: 22, paddingBottom: 104 }, center: { flex: 1, alignItems: "center", justifyContent: "center" }, heading: { color: "#1F1F1F", fontSize: 24, fontWeight: "700" }, subtitle: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 5 }, authContent: { paddingTop: 8 }, authPanel: { width: "100%", maxWidth: 384, alignSelf: "center", paddingTop: 0 }, authHeading: { color: "#1F1F1F", fontSize: 24, fontWeight: "700", letterSpacing: -0.4 }, authHeadingAccent: { color: "#1877F2" }, authDescription: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 4 }, googleButton: { minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: 20, paddingHorizontal: 16 }, googleButtonText: { color: "#202124", fontSize: 14, fontWeight: "500" }, disabledButton: { opacity: 0.72 }, authDivider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 20 }, authDividerLine: { flex: 1, height: 1, backgroundColor: "#E0E0E0" }, authDividerText: { color: "#475569", fontSize: 12 }, authFields: { gap: 12 }, authLabel: { color: "#202124", fontSize: 14, fontWeight: "500", marginBottom: 5 }, authInput: { height: 44, minHeight: 44, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, backgroundColor: "#FFFFFF", paddingHorizontal: 12, color: "#202124", fontSize: 14 }, emailButton: { minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 }, emailButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" }, authModeToggle: { minHeight: 44, alignItems: "center", justifyContent: "center" }, authModeText: { color: "#444746", fontSize: 14, textDecorationLine: "underline" }, card: { backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16, padding: 20, marginTop: 14 }, title: { color: "#111827", fontSize: 15, fontWeight: "700" }, label: { color: "#344054", fontSize: 12, fontWeight: "700", marginTop: 13, marginBottom: 6 }, input: { borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 9, backgroundColor: "#FFF", paddingHorizontal: 11, minHeight: 44, color: "#111827" }, bio: { minHeight: 88, paddingTop: 10 }, button: { marginTop: 13, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#155FCC", backgroundColor: "#1877F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 }, buttonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" }, link: { color: BLUE, fontSize: 12, fontWeight: "700", marginTop: 11 }, workspaceLink: { color: BLUE, fontSize: 12, fontWeight: "700" }, action: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 5 }, signOut: { minHeight: 44, marginTop: 16, padding: 13, borderRadius: 6, alignItems: "center", borderWidth: 1, borderColor: "#FECACA", backgroundColor: "#FFF" }, signOutText: { color: "#B91C1C", fontSize: 13, fontWeight: "700" }, notice: { marginTop: 12, color: "#263448", backgroundColor: "#EEF2FF", borderWidth: 1, borderColor: "#AFC8F4", padding: 11, borderRadius: 6, fontSize: 12 }, refresh: { minHeight: 44, alignItems: "center", justifyContent: "center", padding: 14 } });

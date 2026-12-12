@@ -14,7 +14,7 @@
 ## Active native architecture
 
 - `index.ts` registers `NativeRoot.tsx`. `App.tsx` is a legacy, unreferenced root and is not the runtime source of truth.
-- `NativeRoot.tsx` owns the native Store/Developer/Social spaces, Store tabs, OAuth deep-link listener and screen wiring.
+- `NativeRoot.tsx` owns the native Store/Developer spaces, Store tabs, OAuth deep-link listener and screen wiring. Social is intentionally not exposed in the APK.
 - `src/screens/StoreScreen.tsx` implements native published-listing discovery, filters and search.
 - `src/screens/LibraryScreen.tsx` implements installed, saved and history views, signed downloads and explicit update confirmation.
 - `src/screens/NotificationsScreen.tsx` implements user/developer notification lists, mark-all-read, dismiss, refresh and error/empty states.
@@ -39,7 +39,7 @@
 | KYC/verification | Server-authoritative status, phone contact update and validated Didit session handoff | Manual document upload is intentionally disabled; test Didit return/webhook/status refresh on a real device |
 | Developer Pro/payments | Native legacy subscription status only; new Pro checkout and trials are paused | Publisher billing is per listing in the WebApp; never update payment or subscription state from the client |
 | Wallet/earnings | Secure WebApp handoff; no client-side balance or payout writes | Keep withdrawals and unimplemented marketplace settlement disabled until trusted server workflows exist |
-| Social | Feed, media, comments/replies, likes, connections, messages, notifications, investor directory/opportunities, monetization setup states and search across people/posts/apps/projects | Verify production RLS, media permissions, message read state, pagination and external links on device |
+| Social | Not exposed in the native APK; the legacy native Social screen remains unmounted | The WebApp and its Social backend/data are unchanged; do not delete or migrate Social tables as part of this APK-only change |
 | Administration | Secure WebApp handoff | Keep privileged moderation/KYC decisions server-side; client role checks are not authorization |
 | Responsive UX/accessibility | Native width-aware layouts, full-width search/input fields and responsive dashboard metric columns | Physical-device checks for short/narrow screens, keyboard/IME, safe areas, font scaling, screen readers and touch targets remain outstanding |
 

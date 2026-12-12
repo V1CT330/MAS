@@ -169,7 +169,7 @@ export default function NativeStoreListingDetailScreen({
   const stats = useMemo(() => [
     { value: averageRating.toFixed(1), label: `${reviewCount} reviews`, icon: "star" as const },
     { value: Number(listing.downloads ?? 0).toLocaleString(), label: isWebsite ? "visits" : "installs", icon: "download" as const },
-    { value: latest?.version ?? "N/A", label: formatBytes(latest?.size_bytes), icon: "phone-portrait" as const },
+    { value: isWebsite ? (listing.website_url?.replace(/^https?:\/\//i, "").split("/")[0].replace(/^www\./i, "") || "Website") : latest?.version ?? "N/A", label: isWebsite ? "Website" : formatBytes(latest?.size_bytes), icon: isWebsite ? "globe-outline" as const : "phone-portrait" as const },
   ], [averageRating, reviewCount, listing.downloads, isWebsite, latest?.version, latest?.size_bytes]);
 
   const handleGet = async () => {
@@ -273,7 +273,7 @@ export default function NativeStoreListingDetailScreen({
         <TouchableOpacity onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to store" style={styles.backButton}>
           <Ionicons name="arrow-back" size={22} color="#1F1F1F" />
         </TouchableOpacity>
-        <Text style={styles.topTitle} numberOfLines={1}>App details</Text>
+        <Text style={styles.topTitle} numberOfLines={1}>{isWebsite ? "Website details" : "App details"}</Text>
         <View style={styles.topSpacer} />
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -324,7 +324,7 @@ export default function NativeStoreListingDetailScreen({
         </View> : null}
 
         <View style={styles.panel}>
-          <Text style={styles.sectionTitle}>What's new</Text>
+          <Text style={styles.sectionTitle}>{isWebsite ? "Website updates" : "What's new"}</Text>
           {loading ? <ActivityIndicator color={BLUE} /> : versions.length ? versions.map((version) => <View key={version.id} style={styles.versionRow}>
             <Text style={styles.versionTitle}>Version {version.version}</Text>
             <Text style={styles.muted}>{formatDate(version.created_at)} · {formatBytes(version.size_bytes)}</Text>
@@ -341,7 +341,7 @@ export default function NativeStoreListingDetailScreen({
                 <Ionicons name={value <= rating ? "star" : "star-outline"} size={27} color={value <= rating ? "#3B82F6" : "#94A3B8"} />
               </TouchableOpacity>)}
             </View>
-            <TextInput value={reviewBody} onChangeText={setReviewBody} maxLength={600} multiline placeholder="Share how this app works for you" placeholderTextColor="#94A3B8" style={styles.reviewInput} />
+            <TextInput value={reviewBody} onChangeText={setReviewBody} maxLength={600} multiline placeholder={isWebsite ? "Share your experience with this website" : "Share how this app works for you"} placeholderTextColor="#94A3B8" style={styles.reviewInput} />
             <TouchableOpacity disabled={reviewBusy} onPress={() => void submitReview()} style={[styles.reviewButton, reviewBusy && styles.disabled]}>
               {reviewBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.reviewButtonText}>Post review</Text>}
             </TouchableOpacity>
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   backButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
   topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#1F1F1F" },
   topSpacer: { width: 42 },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 104 },
   headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14 },
   appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 5 },
   iconFallback: { alignItems: "center", justifyContent: "center" },
