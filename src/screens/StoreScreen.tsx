@@ -279,8 +279,9 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
       await Linking.openURL(signed.signedUrl);
     }
     const { error: installError } = await supabase.rpc("register_install", { _listing_id: item.id, _device: "Android" });
-    if (installError) throw installError;
-    setNotice(item.kind === "website" ? "Website opened and visit recorded." : `${item.kind === "ai_agent" ? "AI agent" : item.kind === "extension" ? "Browser extension" : "App"} package download opened.`);
+    setNotice(installError
+      ? item.kind === "website" ? "Website opened, but MAS could not record the visit." : "Download opened, but MAS could not record the download activity."
+      : item.kind === "website" ? "Website opened and visit recorded." : `${item.kind === "ai_agent" ? "AI agent" : item.kind === "extension" ? "Browser extension" : "App"} package download opened.`);
   };
 
   const toggleSaved = async (item: StoreListing) => {
