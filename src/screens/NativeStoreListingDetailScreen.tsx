@@ -169,7 +169,7 @@ export default function NativeStoreListingDetailScreen({
   const stats = useMemo(() => [
     { value: averageRating.toFixed(1), label: `${reviewCount} reviews`, icon: "star" as const },
     { value: Number(listing.downloads ?? 0).toLocaleString(), label: isWebsite ? "visits" : "installs", icon: "download" as const },
-    { value: isWebsite ? (listing.website_url ? new URL(listing.website_url).hostname.replace(/^www\./, "") : "Website") : latest?.version ?? "N/A", label: isWebsite ? "Website" : formatBytes(latest?.size_bytes), icon: isWebsite ? "globe-outline" as const : "phone-portrait" as const },
+    { value: isWebsite ? (listing.website_url?.replace(/^https?:\/\//i, "").split("/")[0].replace(/^www\./i, "") || "Website") : latest?.version ?? "N/A", label: isWebsite ? "Website" : formatBytes(latest?.size_bytes), icon: isWebsite ? "globe-outline" as const : "phone-portrait" as const },
   ], [averageRating, reviewCount, listing.downloads, isWebsite, latest?.version, latest?.size_bytes]);
 
   const handleGet = async () => {
