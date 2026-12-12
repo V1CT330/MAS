@@ -74,6 +74,7 @@ export default function NativeStoreListingDetailScreen({
   const [reviews, setReviews] = useState<ReviewRow[]>([]);
   const [developer, setDeveloper] = useState<DeveloperRow | null>(null);
   const [installedVersionId, setInstalledVersionId] = useState<string | null>(null);
+  const [pendingInstallVersionId, setPendingInstallVersionId] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [rating, setRating] = useState(5);
   const [reviewBody, setReviewBody] = useState("");
@@ -146,6 +147,15 @@ export default function NativeStoreListingDetailScreen({
   }, [loadDetail]);
 
   useEffect(() => {
+    const refreshDetail = () => { void loadDetail(); };
+    const channel = supabase.channel("mas-native-listing-detail-" + listing.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "listing_versions", filter: "listing_id=eq." + listing.id }, refreshDetail)
+      .on("postgres_changes", { event: "*", schema: "public", table: "reviews", filter: "listing_id=eq." + listing.id }, refreshDetail)
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [listing.id, loadDetail]);
+
+  useEffect(() => {
     if (listing.status !== "published") return;
     let active = true;
     void (async () => {
@@ -198,8 +208,20 @@ export default function NativeStoreListingDetailScreen({
     await Linking.openURL(data.signedUrl);
     const { error: registerError } = await supabase.rpc("register_install", { _listing_id: listing.id, _device: "Android" });
     if (registerError) throw registerError;
-    setInstalledVersionId(latest.id);
-    setNotice("Download started. Open the package from your downloads to install it.");
+    setPendingInstallVersionId(latest.id !== installedVersionId ? latest.id : null);
+    setNotice("Download started. Install the package from your downloads, then confirm below so it appears in your Installed library.");
+  };
+
+  const confirmInstall = async () => {
+    if (!userId || listing.kind !== "app" || !pendingInstallVersionId) return;
+    const { error } = await supabase.from("installed_apps").upsert(
+      { user_id: userId, listing_id: listing.id, installed_version_id: pendingInstallVersionId },
+      { onConflict: "user_id,listing_id" },
+    );
+    if (error) throw error;
+    setInstalledVersionId(pendingInstallVersionId);
+    setPendingInstallVersionId(null);
+    setNotice("Confirmed. This app is now in your Installed library.");
   };
 
   const toggleSave = async () => {
@@ -304,6 +326,10 @@ export default function NativeStoreListingDetailScreen({
           {actionBusy ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name={isWebsite ? "open-outline" : "download-outline"} size={18} color="#FFFFFF" />}
           <Text style={styles.primaryText}>{actionBusy ? "Please wait…" : primaryLabel}</Text>
         </TouchableOpacity>
+        {userId && listing.kind === "app" && pendingInstallVersionId ? <TouchableOpacity disabled={actionBusy} onPress={() => void runAction(confirmInstall)} style={styles.secondaryButton}>
+          <Ionicons name="checkmark-circle-outline" size={17} color={BLUE} />
+          <Text style={styles.secondaryText}>I installed this app</Text>
+        </TouchableOpacity> : null}
         {userId ? <TouchableOpacity disabled={actionBusy} onPress={() => void runAction(toggleSave)} style={styles.secondaryButton}>
           <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={17} color={BLUE} />
           <Text style={styles.secondaryText}>{saved ? "Remove from saved" : "Save to library"}</Text>
