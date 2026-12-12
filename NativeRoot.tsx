@@ -109,7 +109,7 @@ export default function NativeRoot() {
         {storeTab === "apps" ? <View style={styles.searchShell}>
           <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
           <Ionicons name="search" size={18} color="#5F6368" />
-          <TextInput value={storeSearch} onChangeText={(value) => setStoreSearch(value.slice(0, 120))} maxLength={120} placeholder="Search apps & websites" placeholderTextColor="#5F6368" accessibilityLabel="Search apps and websites" returnKeyType="search" style={styles.searchInput} />
+          <TextInput value={storeSearch} onChangeText={(value) => setStoreSearch(value.slice(0, 120))} maxLength={120} placeholder="Search websites" placeholderTextColor="#5F6368" accessibilityLabel="Search websites" returnKeyType="search" style={styles.searchInput} />
         </View> : null}
       </View>
     </View> : null}
@@ -118,7 +118,7 @@ export default function NativeRoot() {
     </View>
     {space === "store" ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: storeTab === item }} onPress={() => setStoreTab(item)} style={styles.bottomTab}>
         <View style={[styles.bottomIconPill, storeTab === item && styles.bottomIconPillActive]}><BottomTabIcon tab={item} active={storeTab === item} /></View>
-        <Text style={[styles.bottomText, storeTab === item && styles.bottomTextActive]}>{item === "apps" ? "Apps" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text>
+        <Text style={[styles.bottomText, storeTab === item && styles.bottomTextActive]}>{item === "apps" ? "Websites" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text>
       </TouchableOpacity>)}</View></View> : null}
   </SafeAreaView>;
 }
@@ -126,10 +126,10 @@ export default function NativeRoot() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   developerSafeArea: { backgroundColor: "#FFFFFF" },
-  header: { minHeight: 74, flexShrink: 0, zIndex: 20, elevation: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
-  headerFrame: { width: "100%", maxWidth: 1024, minHeight: 60, alignSelf: "center", flexDirection: "row", alignItems: "center" },
+  header: { minHeight: 68, flexShrink: 0, zIndex: 20, elevation: 0, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 6, backgroundColor: "#FFFFFF", borderBottomWidth: 0, shadowOpacity: 0 },
+  headerFrame: { width: "100%", maxWidth: 1024, minHeight: 56, alignSelf: "center", flexDirection: "row", alignItems: "center" },
   brandLogo: { width: 28, height: 28, marginRight: 12 },
-  searchShell: { flex: 1, minWidth: 0, minHeight: 60, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, borderRadius: 30, borderWidth: 0, borderColor: "transparent", backgroundColor: "#F1F3F4" },
+  searchShell: { flex: 1, width: "100%", minWidth: 0, minHeight: 56, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, borderRadius: 999, borderWidth: 0, borderColor: "transparent", backgroundColor: "#F1F3F4", elevation: 0, shadowOpacity: 0 },
   searchInput: { flex: 1, minWidth: 0, padding: 0, color: "#202124", fontSize: 16, fontFamily: "Roboto", backgroundColor: "transparent" },
   socialHeader: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
   socialTitle: { color: "#202124", fontSize: 18, fontWeight: "800" },
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
 function BottomTabIcon({ tab, active }: { tab: StoreTab; active: boolean }) {
   const color = active ? "#1A73E8" : "#5F6368";
   const iconName =
-    tab === "apps" ? "game-controller-outline" :
+    tab === "apps" ? "globe-outline" :
     tab === "library" ? "grid-outline" :
     tab === "alerts" ? "notifications-outline" :
     "person-outline";
