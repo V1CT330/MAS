@@ -43,6 +43,16 @@ export default function LibraryScreen() {
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase.channel("mas-native-library-" + userId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "wishlist", filter: "user_id=eq." + userId }, () => { void load(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "installed_apps", filter: "user_id=eq." + userId }, () => { void load(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "install_events", filter: "user_id=eq." + userId }, () => { void load(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [userId, load]);
+
   const removeSaved = async (listingId: string) => {
     if (!userId) return;
     setBusyId(listingId); setError("");
