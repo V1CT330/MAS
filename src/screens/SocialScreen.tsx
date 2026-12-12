@@ -418,8 +418,16 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
 
   useEffect(() => {
     void load();
+    const refreshSocial = () => { void load({ silent: true }); };
     const channel = supabase.channel("mas-native-social")
-      .on("postgres_changes", { event: "*", schema: "public", table: "social_messages" }, () => { void load({ silent: true }); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_posts" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_post_comments" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_post_reactions" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_connections" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_messages" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_notifications" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_stories" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, refreshSocial)
       .subscribe();
     const appStateSubscription = AppState.addEventListener("change", (nextState) => {
       const wasInactive = previousAppState.current === "background" || previousAppState.current === "inactive";
