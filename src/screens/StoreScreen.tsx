@@ -81,7 +81,7 @@ type SponsoredCreative = {
   image_url: string | null;
   destination_url: string;
   placements: string[];
-  creative_type: "app_listing" | "website_banner" | "custom";
+  creative_type: "website_banner";
   listing_slug: string | null;
   listing_name: string | null;
   listing_icon_url: string | null;
@@ -90,7 +90,7 @@ type SponsoredCreative = {
   listing_status: string | null;
   imageDisplayUrl: string | null;
 };
-type StoreKind = "all" | "app" | "website";
+type StoreKind = "all" | "website";
 
 export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void; onOpenDeveloperProfile?: (developerId: string) => void }) {
   const [listings, setListings] = useState<StoreListing[]>([]);
@@ -178,16 +178,13 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
         if (!isSupabaseConfigured) return;
         const adsDb = supabase as any;
         const columns = "id,headline,body,image_url,destination_url,placements,creative_type,listing_slug,listing_name,listing_icon_url,listing_banner_url,listing_kind,listing_status";
-        const [apps, websites] = await Promise.all([
-          adsDb.from("active_ad_creatives").select(columns).eq("creative_type", "app_listing").contains("placements", ["store"]).limit(4),
-          adsDb.from("active_ad_creatives").select(columns).eq("creative_type", "website_banner").contains("placements", ["store"]).limit(4),
-        ]);
+        const websites = await adsDb.from("active_ad_creatives").select(columns).eq("creative_type", "website_banner").contains("placements", ["store"]).limit(4);
         if (!active) return;
-        if (apps.error || websites.error) {
-          console.warn("MAS sponsored store placements could not be loaded.", apps.error ?? websites.error);
+        if (websites.error) {
+          console.warn("MAS sponsored website placements could not be loaded.", websites.error);
           return;
         }
-        const creatives = [...(apps.data ?? []), ...(websites.data ?? [])] as Array<Omit<SponsoredCreative, "imageDisplayUrl">>;
+        const creatives = (websites.data ?? []) as Array<Omit<SponsoredCreative, "imageDisplayUrl">>;
         const resolved = await Promise.all(creatives.map(async (ad) => {
           const rawImage = ad.image_url || ad.listing_banner_url || ad.listing_icon_url;
           const imageDisplayUrl = await resolveStoreImageUrl(rawImage);
@@ -300,14 +297,6 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   };
 
   const openSponsored = async (ad: SponsoredCreative) => {
-    if (ad.creative_type === "app_listing") {
-      if (ad.listing_status !== "published" || !ad.listing_slug) return;
-      void recordSponsoredClick(ad.id);
-      const listing = listings.find((item) => item.slug === ad.listing_slug);
-      if (listing) setSelected(listing);
-      else setNotice("This sponsored listing is not currently available in the native catalogue.");
-      return;
-    }
     try {
       const destination = new URL(ad.destination_url);
       if (destination.protocol !== "https:") throw new Error("This sponsored website does not have a secure HTTPS address.");
@@ -374,7 +363,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
             {item.iconDisplayUrl ? <PreviewImage uri={item.iconDisplayUrl} style={styles.icon} /> : <View style={[styles.icon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
             <View style={styles.cardText}>
               <Text numberOfLines={2} style={styles.title}>{item.name}</Text>
-              <Text numberOfLines={2} style={styles.body}>{item.tagline || item.description || "Discover this MAS listing"}</Text>
+              <Text numberOfLines={2} style={styles.body}>{item.tagline || item.description || "Explore this website on MAS"}</Text>
               <Text style={styles.meta}>Website · {item.category} · {Number(item.downloads ?? 0).toLocaleString()} visits</Text>
             </View>
           </TouchableOpacity>
