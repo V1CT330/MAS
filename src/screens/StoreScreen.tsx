@@ -146,6 +146,14 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   useEffect(() => { void loadListings(); return () => { loadGeneration.current += 1; }; }, [loadListings]);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    const channel = supabase.channel("mas-native-store-catalogue")
+      .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, () => { void loadListings(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [loadListings]);
+
+  useEffect(() => {
     if (!developerProfileId) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       setDeveloperProfileId(null);
