@@ -67,7 +67,6 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
       setProfile(result);
       setDisplayName(result?.display_name ?? "");
       setBio(result?.bio ?? "");
-      if (accountNotice) setNotice(accountNotice);
     } catch (error) {
       // Only session retrieval errors are authentication-state errors.
       setUserId(null); setEmail(null); setProfile(null);
