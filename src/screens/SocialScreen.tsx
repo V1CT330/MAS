@@ -679,7 +679,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     Alert.alert("Profile options",name(id),actions);
   };
 
-  const hidePost = (postId:string) => { setHiddenPostIds(current => new Set([...current,postId])); setActivePostMenu(null); };
+  const hidePost = (postId:string) => { setHiddenPostIds(current => new Set([...current,postId])); setActivePostMenu(null); if (focusedPostId === postId) { setFocusedPostId(null); setCommentTarget(null); } };
 
   const openPostOptions = (post:Post) => {
     const isOwner = post.author_id === userId;
@@ -688,7 +688,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       {text:"Share post link",onPress:()=>void sharePost(post)},
       {text:"Hide post",onPress:()=>hidePost(post.id)},
       {text:"Report post",onPress:()=>Alert.alert("Report post","Choose a reason",[...(["Spam","Harassment","Misinformation","Inappropriate content"] as const).map(reason=>({text:reason,onPress:()=>{hidePost(post.id);Alert.alert("Report noted","No moderation submission system is connected. This post is now hidden locally.");}})),{text:"Cancel",style:"cancel"}])},
-      ...(isOwner?[{text:"Edit post",onPress:()=>{setEditingPostId(post.id);setDraft(post.body);setPicked(null);setComposerOpen(true);}},{text:"Delete post",style:"destructive",onPress:()=>Alert.alert("Delete post?","This permanently deletes your post.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:async()=>{setBusy(true);const {error:e}=await supabase.from("social_posts").delete().eq("id",post.id).eq("author_id",userId);if(e)Alert.alert("Could not delete post",e.message);else{setPosts(current=>current.filter(item=>item.id!==post.id));setComments(current=>current.filter(item=>item.post_id!==post.id));}setBusy(false);}}])}]:[]),
+      ...(isOwner?[{text:"Edit post",onPress:()=>{setFocusedPostId(null);setCommentTarget(null);setSection("Feed");setEditingPostId(post.id);setDraft(post.body);setPicked(null);setComposerOpen(true);}},{text:"Delete post",style:"destructive",onPress:()=>Alert.alert("Delete post?","This permanently deletes your post.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:async()=>{setBusy(true);const {error:e}=await supabase.from("social_posts").delete().eq("id",post.id).eq("author_id",userId);if(e)Alert.alert("Could not delete post",e.message);else{setPosts(current=>current.filter(item=>item.id!==post.id));setComments(current=>current.filter(item=>item.post_id!==post.id));if(focusedPostId===post.id){setFocusedPostId(null);setCommentTarget(null);}}setBusy(false);}}])}]:[]),
       {text:"Cancel",style:"cancel"}
     ];
     Alert.alert("Post options",isOwner?"Manage your post":"Choose an action",actions);
