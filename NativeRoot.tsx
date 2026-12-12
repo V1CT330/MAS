@@ -110,7 +110,7 @@ export default function NativeRoot() {
       <View style={styles.headerFrame}>
         {storeTab === "apps" ? <View style={styles.searchShell}>
           <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
-          <Ionicons name="search" size={18} color="#5F6368" />
+          <Ionicons name="search" size={16} color="#5F6368" />
           <TextInput value={storeSearch} onChangeText={(value) => setStoreSearch(value.slice(0, 120))} maxLength={120} placeholder="Search apps & websites" placeholderTextColor="#5F6368" accessibilityLabel="Search apps and websites" returnKeyType="search" style={styles.searchInput} />
         </View> : null}
       </View>
@@ -128,10 +128,10 @@ export default function NativeRoot() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
   developerSafeArea: { backgroundColor: "#FFFFFF" },
-  header: { minHeight: 74, flexShrink: 0, zIndex: 20, elevation: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
-  headerFrame: { width: "100%", maxWidth: 1024, minHeight: 60, alignSelf: "center", flexDirection: "row", alignItems: "center" },
-  brandLogo: { width: 28, height: 28, marginRight: 12 },
-  searchShell: { flex: 1, minWidth: 0, minHeight: 60, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, borderRadius: 30, borderWidth: 0, borderColor: "transparent", backgroundColor: "#F1F3F4" },
+  header: { flexShrink: 0, zIndex: 20, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8, backgroundColor: "#FFFFFF" },
+  headerFrame: { width: "100%", maxWidth: 1024, minHeight: 56, alignSelf: "center", flexDirection: "row", alignItems: "center" },
+  brandLogo: { width: 28, height: 28 },
+  searchShell: { flex: 1, minWidth: 0, minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, borderRadius: 999, borderWidth: 0, borderColor: "transparent", backgroundColor: "#F1F3F4", shadowColor: "#000000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 2 },
   searchInput: { flex: 1, minWidth: 0, padding: 0, color: "#202124", fontSize: 16, fontFamily: "Roboto", backgroundColor: "transparent" },
   socialHeader: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
   socialTitle: { color: "#202124", fontSize: 18, fontWeight: "800" },
