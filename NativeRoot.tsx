@@ -106,7 +106,7 @@ export default function NativeRoot() {
 
   return <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
     <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-    {space === "store" && (storeTab === "apps" || storeTab === "account" && !hasSession) ? <View style={styles.header}>
+    {space === "store" && storeTab === "apps" ? <View style={styles.header}>
       <View style={styles.headerFrame}>
         {storeTab === "apps" ? <View style={styles.searchShell}>
           <Image source={require("./assets/mas-logo-mark.png")} style={styles.brandLogo} resizeMode="contain" accessibilityLabel="Malawian App Store" />
@@ -118,7 +118,7 @@ export default function NativeRoot() {
     <View style={styles.body}>
       <View style={styles.contentFrame}>{current}</View>
     </View>
-    {space === "store" ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: storeTab === item }} onPress={() => setStoreTab(item)} style={styles.bottomTab}>
+    {space === "store" && !(storeTab === "account" && !hasSession) ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: storeTab === item }} onPress={() => setStoreTab(item)} style={styles.bottomTab}>
         <View style={[styles.bottomIconPill, styles.bottomIconPillActive]}><BottomTabIcon tab={item} active={storeTab === item} /></View>
         <Text style={[styles.bottomText, storeTab === item && styles.bottomTextActive]}>{item === "apps" ? "Apps" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text>
       </TouchableOpacity>)}</View></View> : null}
