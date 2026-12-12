@@ -207,9 +207,12 @@ export default function NativeStoreListingDetailScreen({
     if (error || !data?.signedUrl) throw new Error("Could not prepare the secure download. Please try again.");
     await Linking.openURL(data.signedUrl);
     const { error: registerError } = await supabase.rpc("register_install", { _listing_id: listing.id, _device: "Android" });
-    if (registerError) throw registerError;
     setPendingInstallVersionId(latest.id !== installedVersionId ? latest.id : null);
-    setNotice("Download started. Install the package from your downloads, then confirm below so it appears in your Installed library.");
+    setNotice(registerError
+      ? "The download opened, but MAS could not record the download activity. After installing, confirm below to update your Installed library."
+      : latest.id !== installedVersionId
+        ? "Download started. Install the package from your downloads, then confirm below so it appears in your Installed library."
+        : "Download started. Open the package from your downloads to install it.");
   };
 
   const confirmInstall = async () => {
