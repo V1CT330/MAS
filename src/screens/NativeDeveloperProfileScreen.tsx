@@ -81,7 +81,7 @@ export default function NativeDeveloperProfileScreen({
           .eq("id", developerId).maybeSingle(),
         supabase.from("listings")
           .select("id,developer_id,slug,name,tagline,description,category,kind,icon_url,screenshots,website_url,price_mwk,status,downloads,rating_avg,rating_count,created_at,updated_at")
-          .eq("developer_id", developerId).eq("status", "published").order("downloads", { ascending: false }),
+          .eq("developer_id", developerId).eq("status", "published").eq("kind", "website").order("downloads", { ascending: false }),
         (supabase as any).from("developer_portfolio_projects")
           .select("id,title,description,project_type,url,image_url,created_at")
           .eq("developer_id", developerId).order("created_at", { ascending: false }),
@@ -199,15 +199,15 @@ export default function NativeDeveloperProfileScreen({
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Published listings</Text>
+          <Text style={styles.sectionTitle}>Published websites</Text>
           {listings.length ? listings.map((item) => (
             <View key={item.id} style={styles.listingCard}>
               <TouchableOpacity accessibilityRole="button" onPress={() => onOpenListing(item)} style={styles.listingHeader}>
                 {item.iconDisplayUrl ? <Image source={{ uri: item.iconDisplayUrl }} style={styles.listingIcon} /> : <View style={[styles.listingIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
                 <View style={styles.listingCopy}>
-                  <Text numberOfLines={1} style={styles.listingName}>{item.name}</Text>
+                  <Text numberOfLines={2} style={styles.listingName}>{item.name}</Text>
                   <Text numberOfLines={2} style={styles.listingTagline}>{item.tagline || item.category}</Text>
-                  <Text style={styles.listingMeta}>{item.kind === "website" ? "Website" : "App"} · {Number(item.downloads ?? 0).toLocaleString()} {item.kind === "website" ? "visits" : "installs"}</Text>
+                  <Text style={styles.listingMeta}>Website · {Number(item.downloads ?? 0).toLocaleString()} visits</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color="#444746" />
               </TouchableOpacity>
@@ -219,7 +219,7 @@ export default function NativeDeveloperProfileScreen({
                 imageStyle={styles.previewImage}
               />
             </View>
-          )) : !loading ? <Text style={styles.empty}>No published listings yet.</Text> : null}
+          )) : !loading ? <Text style={styles.empty}>No published websites yet.</Text> : null}
         </View>
       </ScrollView>
     </View>
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   backButton: { width: 42, height: 44, alignItems: "center", justifyContent: "center" },
   topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#1F1F1F" },
   topSpacer: { width: 42 },
-  content: { paddingBottom: 36 },
+  content: { paddingBottom: 104 },
   cover: { width: "100%", height: 150, backgroundColor: "#D3E3FD" },
   coverFallback: { width: "100%", height: 112, backgroundColor: "#D3E3FD" },
   identityCard: { marginHorizontal: 16, marginTop: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#F8F9FA" },
