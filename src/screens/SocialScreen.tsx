@@ -1359,7 +1359,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       <Text style={s.headerTitle}>Social</Text>
       <View style={s.headerActions}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Create post" onPress={()=>setComposerOpen(true)} style={s.headerActionButton}><MaterialCommunityIcons name="plus" size={23} color="#1F1F1F" /></TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Search Social" onPress={()=>{setSection("Search");setMenuOpen(false);}} style={s.headerActionButton}><MaterialCommunityIcons name="magnify" size={22} color="#1F1F1F" /></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="menu" size={27} color="#1F1F1F" /></TouchableOpacity>
       </View>
     </View> : null}
