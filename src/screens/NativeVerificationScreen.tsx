@@ -7,19 +7,49 @@ import { supabase } from "../lib/supabase";
 type Props = { onBack: () => void };
 type KycStatus = "none" | "pending" | "approved" | "rejected" | string;
 const MAS_API_ORIGIN = "https://malawian-app-store.vercel.app"; // API endpoint only; never used for page navigation.
-// Manual uploads stay hidden until the production private KYC storage bucket is provisioned.
-const MANUAL_KYC_UPLOAD_ENABLED = false;
+// The production kyc-docs bucket is private, size-limited and restricted to
+// the submitting user plus authorized administrators by Storage RLS policies.
+const MANUAL_KYC_UPLOAD_ENABLED = true;
+const MAX_KYC_DOCUMENT_BYTES = 10 * 1024 * 1024;
+
+function getKycMimeType(asset: DocumentPicker.DocumentPickerAsset): string {
+  const supplied = asset.mimeType?.toLowerCase().split(";")[0].trim();
+  const byMime: Record<string, string> = {
+    "image/jpeg": "image/jpeg",
+    "image/jpg": "image/jpeg",
+    "image/png": "image/png",
+    "image/webp": "image/webp",
+    "application/pdf": "application/pdf",
+  };
+  if (supplied && byMime[supplied]) return byMime[supplied];
+
+  const extension = asset.name.split(".").pop()?.toLowerCase();
+  const byExtension: Record<string, string> = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    pdf: "application/pdf",
+  };
+  if (extension && byExtension[extension]) return byExtension[extension];
+  throw new Error("Choose a JPEG, PNG, WebP image or PDF identity document.");
+}
 
 async function uploadDocument(userId: string, asset: DocumentPicker.DocumentPickerAsset) {
+  const contentType = getKycMimeType(asset);
   const response = await fetch(asset.uri);
   if (!response.ok) throw new Error("Could not read the selected identity document.");
   const body = await response.arrayBuffer();
-  if (!body.byteLength || body.byteLength > 10 * 1024 * 1024) throw new Error("Identity document must be larger than 0 bytes and no larger than 10 MB.");
-  const extension = asset.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+  if (!body.byteLength || body.byteLength > MAX_KYC_DOCUMENT_BYTES) {
+    throw new Error("Identity document must be larger than 0 bytes and no larger than 10 MB.");
+  }
+  const extension = contentType === "application/pdf" ? "pdf"
+    : contentType === "image/png" ? "png"
+    : contentType === "image/webp" ? "webp" : "jpg";
   const path = userId + "/kyc/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
   const { error } = await supabase.storage.from("kyc-docs").upload(path, body, {
     upsert: false,
-    contentType: asset.mimeType || "application/octet-stream",
+    contentType,
   });
   if (error) throw error;
   return path;
@@ -69,11 +99,17 @@ export default function NativeVerificationScreen({ onBack }: Props) {
 
   const chooseDocument = async () => {
     try {
-      const result = await DocumentPicker.getDocumentAsync({ type: ["image/*", "application/pdf"], copyToCacheDirectory: true, multiple: false });
+      const result = await DocumentPicker.getDocumentAsync({ type: ["image/jpeg", "image/png", "image/webp", "application/pdf"], copyToCacheDirectory: true, multiple: false });
       if (result.canceled) return;
       const asset = result.assets[0];
-      if (!asset.size || asset.size > 10 * 1024 * 1024) {
-        setMessage("Choose an image or PDF up to 10 MB.");
+      try {
+        getKycMimeType(asset);
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "Choose a supported identity document.");
+        return;
+      }
+      if (!asset.size || asset.size > MAX_KYC_DOCUMENT_BYTES) {
+        setMessage("Choose a JPEG, PNG, WebP image or PDF up to 10 MB.");
         return;
       }
       setDocument(asset);
@@ -169,7 +205,7 @@ export default function NativeVerificationScreen({ onBack }: Props) {
     <View style={s.statusRow}>
       <View style={s.statusCopy}>
         <Text style={s.label}>Verification status</Text>
-        {status === "approved" ? <Text style={s.copy}>Your developer identity is verified. You do not need to submit another application.</Text> : status === "pending" ? <Text style={s.copy}>Your verification is awaiting review. Do not submit duplicate documents.</Text> : status === "rejected" ? <Text style={s.copy}>Your previous submission needs attention. Contact MAS support if you need clarification before resubmitting.</Text> : <Text style={s.copy}>Use secure automatic verification through Didit. Manual document upload is temporarily unavailable.</Text>}
+        {status === "approved" ? <Text style={s.copy}>Your developer identity is verified. You do not need to submit another application.</Text> : status === "pending" ? <Text style={s.copy}>Your verification is awaiting review. Do not submit duplicate documents.</Text> : status === "rejected" ? <Text style={s.copy}>Your previous submission needs attention. Contact MAS support if you need clarification before resubmitting.</Text> : <Text style={s.copy}>Verify through Didit or submit an identity document for secure manual review.</Text>}
       </View>
       <View style={[s.statusBadge, status === "approved" ? s.statusBadgeApproved : status === "pending" ? s.statusBadgePending : status === "rejected" ? s.statusBadgeRejected : s.statusBadgeNeutral]}>
         <Text style={[s.statusBadgeText, status === "approved" ? s.statusBadgeApprovedText : status === "pending" ? s.statusBadgePendingText : status === "rejected" ? s.statusBadgeRejectedText : s.statusBadgeNeutralText]}>{statusLabel}</Text>
@@ -193,7 +229,7 @@ export default function NativeVerificationScreen({ onBack }: Props) {
     {status !== "approved" && status !== "pending" ? <View style={s.panel}>
       <Text style={s.heading}>Identity verification</Text>
       <Text style={s.copy}>Verify securely through Didit. MAS updates your status only after the provider result is received and validated.</Text>
-      {!MANUAL_KYC_UPLOAD_ENABLED ? <Text style={s.note}>Manual document upload is temporarily unavailable while secure document storage is being provisioned. Use the Didit option below.</Text> : null}
+      {null}
       <Action title={busy ? "Preparing Didit…" : "Verify with Didit"} disabled={busy} onPress={() => void startDidit()} />
       <Text style={s.copy}>Didit opens in a secure hosted page. Your MAS status changes only after the verified provider result is received.</Text>
     </View> : null}
