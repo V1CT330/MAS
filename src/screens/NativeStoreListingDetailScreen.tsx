@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   backButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
   topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#1F1F1F" },
   topSpacer: { width: 42 },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 104 },
   headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14 },
   appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 5 },
   iconFallback: { alignItems: "center", justifyContent: "center" },
