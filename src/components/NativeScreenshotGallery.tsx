@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, type StyleProp, type ViewStyle, type ImageStyle } from "react-native";
 
 export default function NativeScreenshotGallery({
@@ -18,7 +18,42 @@ export default function NativeScreenshotGallery({
 }) {
   const images = screenshots.filter((item): item is string => typeof item === "string" && /^https?:\/\//i.test(item));
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [imageSizes, setImageSizes] = useState<Record<string, { width: number; height: number }>>({});
   const { width, height } = useWindowDimensions();
+
+  useEffect(() => {
+    let mounted = true;
+    images.forEach((uri) => {
+      if (imageSizes[uri]) return;
+      Image.getSize(
+        uri,
+        (imageWidth, imageHeight) => {
+          if (!mounted || imageWidth <= 0 || imageHeight <= 0) return;
+          setImageSizes((current) => current[uri] ? current : {
+            ...current,
+            [uri]: { width: imageWidth, height: imageHeight },
+          });
+        },
+        () => {
+          if (!mounted) return;
+          setImageSizes((current) => current[uri] ? current : {
+            ...current,
+            [uri]: { width: 3, height: 4 },
+          });
+        },
+      );
+    });
+    return () => { mounted = false; };
+  }, [images.join("|")]);
+
+  const previewFrameSize = (uri: string) => {
+    const dimensions = imageSizes[uri] ?? { width: 3, height: 4 };
+    const scale = Math.min(240 / dimensions.width, 240 / dimensions.height);
+    return {
+      width: Math.max(96, Math.round(dimensions.width * scale)),
+      height: Math.max(96, Math.round(dimensions.height * scale)),
+    };
+  };
 
   if (!images.length) return null;
 
@@ -38,9 +73,17 @@ export default function NativeScreenshotGallery({
               accessibilityLabel={`Open ${title} screenshot ${index + 1}`}
               onPress={() => setActiveIndex(index)}
               activeOpacity={0.88}
-              style={frameStyle}
+              style={[
+                frameStyle,
+                previewFrameSize(item),
+                { padding: 0, borderWidth: 0, borderRadius: 12, backgroundColor: "transparent", overflow: "hidden" },
+              ]}
             >
-              <Image source={{ uri: item }} style={imageStyle} resizeMode="contain" />
+              <Image
+                source={{ uri: item }}
+                style={[imageStyle, { width: "100%", height: "100%", borderRadius: 12, backgroundColor: "transparent" }]}
+                resizeMode="stretch"
+              />
             </TouchableOpacity>
           )}
         />
