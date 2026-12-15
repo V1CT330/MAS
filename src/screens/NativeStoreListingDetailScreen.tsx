@@ -63,7 +63,6 @@ function formatDate(value: string): string {
 
 export default function NativeStoreListingDetailScreen({
   listing,
-  onBack,
   onRequireAuth,
   onOpenDeveloperProfile,
   similarListings = [],
