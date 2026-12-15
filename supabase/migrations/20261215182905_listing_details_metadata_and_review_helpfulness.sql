@@ -84,7 +84,9 @@ create policy review_votes_delete_own
   on public.review_votes for delete to authenticated
   using (user_id = (select auth.uid()));
 
-grant select, insert, delete on public.review_votes to authenticated;
+revoke all on table public.review_votes from anon, authenticated, public;
+grant select, delete on table public.review_votes to authenticated;
+grant insert (review_id, user_id, is_helpful) on table public.review_votes to authenticated;
 grant update (is_helpful) on public.review_votes to authenticated;
 
 create schema if not exists private;
