@@ -363,7 +363,6 @@ export default function NativeStoreListingDetailScreen({
             <View style={styles.badges}>
               <Text style={styles.badge}>{listing.kind.replace("_", " ")}</Text>
               <Text style={styles.badgeOutline}>{listing.category}</Text>
-              {developer?.kyc_status === "approved" ? <View style={styles.verified}><Ionicons name="checkmark" size={11} color="#FFFFFF" /><Text style={styles.verifiedText}>Verified</Text></View> : null}
             </View>
           </View>
         </View>
@@ -525,8 +524,6 @@ const styles = StyleSheet.create({
   badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 9 },
   badge: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: "#D3E3FD", color: BLUE, fontSize: 10, fontWeight: "800", textTransform: "capitalize" },
   badgeOutline: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: "#DADCE0", color: "#444746", fontSize: 10, fontWeight: "700" },
-  verified: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 999, backgroundColor: BLUE },
-  verifiedText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
   stats: { flexDirection: "row", gap: 9, marginTop: 12 },
   stat:  { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 13, paddingHorizontal: 4, borderRadius: 13, borderWidth: 1, borderColor: "#E8EDF4", backgroundColor: "#F8FAFC" },
   statValue: { fontSize: 18, fontWeight: "800", color: "#1F1F1F" },
