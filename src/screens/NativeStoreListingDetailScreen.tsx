@@ -336,21 +336,6 @@ export default function NativeStoreListingDetailScreen({
 
   return (
     <View style={styles.root}>
-      <View style={styles.topBar}>
-        <TouchableOpacity onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to store" style={styles.topIcon}>
-          <Ionicons name="arrow-back" size={22} color="#1F1F1F" />
-        </TouchableOpacity>
-        {listing.iconDisplayUrl ? <Image source={{ uri: listing.iconDisplayUrl }} style={styles.topIconImage} /> : null}
-        <Text numberOfLines={1} style={styles.topTitle}>{listing.name}</Text>
-        <TouchableOpacity onPress={() => setMenuOpen((value) => !value)} accessibilityRole="button" accessibilityLabel="More options" style={styles.topIcon}>
-          <Ionicons name="ellipsis-vertical" size={20} color="#1F1F1F" />
-        </TouchableOpacity>
-        {menuOpen ? <View style={styles.menu}>
-          <TouchableOpacity onPress={() => { setMenuOpen(false); void runAction(shareListing); }} style={styles.menuItem}><Ionicons name="share-outline" size={18} color="#202124" /><Text style={styles.menuText}>Share</Text></TouchableOpacity>
-          <TouchableOpacity onPress={() => { setMenuOpen(false); void runAction(toggleSave); }} style={styles.menuItem}><Ionicons name="bookmark-outline" size={18} color="#202124" /><Text style={styles.menuText}>{saved ? "Remove from wishlist" : "Add to wishlist"}</Text></TouchableOpacity>
-          <TouchableOpacity onPress={() => void runAction(reportListing)} style={styles.menuItem}><Ionicons name="flag-outline" size={18} color="#202124" /><Text style={styles.menuText}>Flag</Text></TouchableOpacity>
-        </View> : null}
-      </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {dataError ? <Text accessibilityRole="alert" style={styles.error}>{dataError}</Text> : null}
         <View style={styles.headerCard}>
@@ -489,10 +474,6 @@ export default function NativeStoreListingDetailScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, minHeight: 0, backgroundColor: "#FFFFFF" },
-  topBar: { height: 56, flexDirection: "row", alignItems: "center", paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: "#E8EAED", backgroundColor: "#FFFFFF", zIndex: 5 },
-  topIcon: { width: 42, height: 44, alignItems: "center", justifyContent: "center" },
-  topIconImage: { width: 30, height: 30, borderRadius: 8, marginLeft: 2 },
-  topTitle: { flex: 1, minWidth: 0, color: "#202124", fontSize: 15, fontWeight: "700", marginHorizontal: 8 },
   menu: { position: "absolute", top: 52, right: 8, width: 190, paddingVertical: 5, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8EAED", elevation: 8, zIndex: 20 },
   menuItem: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 13 },
   menuText: { color: "#202124", fontSize: 13, fontWeight: "600" },
@@ -528,9 +509,9 @@ const styles = StyleSheet.create({
   stat:  { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 13, paddingHorizontal: 4, borderRadius: 13, borderWidth: 1, borderColor: "#E8EDF4", backgroundColor: "#F8FAFC" },
   statValue: { fontSize: 18, fontWeight: "800", color: "#1F1F1F" },
   statLabel: { fontSize: 10, color: "#444746", marginTop: 3, textAlign: "center" },
-  primaryButton: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 16, marginTop: 16, borderRadius: 12, backgroundColor: BLUE },
+  primaryButton: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 16, marginTop: 16, borderRadius: 999, backgroundColor: BLUE },
   primaryText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
-  secondaryButton: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 9, borderRadius: 12, borderWidth: 1, borderColor: "#D7E3F5", backgroundColor: "#FFFFFF" },
+  secondaryButton: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 9, borderRadius: 999, borderWidth: 1, borderColor: "#D7E3F5", backgroundColor: "#FFFFFF" },
   secondaryText: { color: BLUE, fontSize: 14, fontWeight: "700" },
   disabled: { opacity: 0.55 },
   notice: { marginTop: 10, padding: 11, borderRadius: 9, backgroundColor: "#D3E3FD", color: "#1D4ED8", fontSize: 12, lineHeight: 17 },
