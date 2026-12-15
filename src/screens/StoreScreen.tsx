@@ -67,6 +67,22 @@ export type StoreListing = Listing & {
   developer?: { developer_name?: string | null; display_name?: string | null } | null;
   iconDisplayUrl?: string | null;
   screenshotDisplayUrls?: Array<string | null>;
+  video_url?: string | null;
+  promo_images?: string[];
+  tags?: string[];
+  age_rating?: string | null;
+  contains_ads?: boolean | null;
+  has_in_app_purchases?: boolean | null;
+  permissions?: string[] | null;
+  data_safety_shared?: string[] | null;
+  data_safety_collected?: string[] | null;
+  data_safety_encrypted_in_transit?: boolean | null;
+  data_safety_deletion_available?: boolean | null;
+  data_safety_deletion_url?: string | null;
+  data_safety_updated_at?: string | null;
+  privacy_policy_url?: string | null;
+  support_email?: string | null;
+  support_address?: string | null;
 };
 
 function PreviewImage({ uri, style, resizeMode = "cover" }: { uri: string; style: StyleProp<ImageStyle>; resizeMode?: "cover" | "contain" }) {
