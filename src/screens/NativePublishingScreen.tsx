@@ -48,6 +48,19 @@ export default function NativePublishingScreen({ onSaved }: Props) {
   const [tagline, setTagline] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
+  const [ageRating, setAgeRating] = useState("Not rated");
+  const [containsAds, setContainsAds] = useState<boolean | null>(null);
+  const [hasInAppPurchases, setHasInAppPurchases] = useState<boolean | null>(null);
+  const [permissionsText, setPermissionsText] = useState("");
+  const [dataSharedText, setDataSharedText] = useState("");
+  const [dataCollectedText, setDataCollectedText] = useState("");
+  const [encryptedInTransit, setEncryptedInTransit] = useState<boolean | null>(null);
+  const [deletionAvailable, setDeletionAvailable] = useState<boolean | null>(null);
+  const [deletionUrl, setDeletionUrl] = useState("");
+  const [privacyPolicyUrl, setPrivacyPolicyUrl] = useState("");
+  const [supportEmail, setSupportEmail] = useState("");
+  const [supportAddress, setSupportAddress] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [version, setVersion] = useState("1.0.0");
   const [packageFile, setPackageFile] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
@@ -147,6 +160,20 @@ export default function NativePublishingScreen({ onSaved }: Props) {
         icon_url: iconPath,
         screenshots: screenshotPaths,
         website_url: kind === "website" ? websiteUrl.trim() : null,
+        age_rating: ageRating,
+        contains_ads: containsAds,
+        has_in_app_purchases: hasInAppPurchases,
+        permissions: permissionsText.trim() ? permissionsText.split(",").map((value) => value.trim()).filter(Boolean) : null,
+        data_safety_shared: dataSharedText.trim() ? dataSharedText.split(",").map((value) => value.trim()).filter(Boolean) : null,
+        data_safety_collected: dataCollectedText.trim() ? dataCollectedText.split(",").map((value) => value.trim()).filter(Boolean) : null,
+        data_safety_encrypted_in_transit: encryptedInTransit,
+        data_safety_deletion_available: deletionAvailable,
+        data_safety_deletion_url: deletionUrl.trim() || null,
+        data_safety_updated_at: encryptedInTransit !== null && deletionAvailable !== null && dataSharedText.trim() && dataCollectedText.trim() ? new Date().toISOString() : null,
+        privacy_policy_url: privacyPolicyUrl.trim() || null,
+        support_email: supportEmail.trim() || null,
+        support_address: supportAddress.trim() || null,
+        video_url: videoUrl.trim() || null,
         status: "draft",
       }).select("id").single();
       if (listingError || !listing) throw listingError || new Error("Could not create the listing draft.");
@@ -237,6 +264,41 @@ export default function NativePublishingScreen({ onSaved }: Props) {
         <Text style={styles.fileTitle}>{screenshots.length ? screenshots.length + " screenshot(s) selected" : "Choose screenshots"}</Text>
         <Text style={styles.helper}>Optional while drafting · Up to 8 images · 10 MB each</Text>
       </TouchableOpacity>
+      <Text style={styles.label}>Age rating</Text>
+      <View style={styles.wrap}>
+        {["3+", "7+", "12+", "16+", "18+", "Not rated"].map((value) => <TouchableOpacity key={value} onPress={() => setAgeRating(value)} style={[styles.chip, ageRating === value && styles.chipActive]}><Text style={[styles.chipText, ageRating === value && styles.chipTextActive]}>{value}</Text></TouchableOpacity>)}
+      </View>
+      <Text style={styles.label}>Contains ads</Text>
+      <View style={styles.wrap}>
+        {[{label:"Yes",value:true},{label:"No",value:false}].map((item) => <TouchableOpacity key={item.label} onPress={() => setContainsAds(item.value)} style={[styles.chip, containsAds === item.value && styles.chipActive]}><Text style={[styles.chipText, containsAds === item.value && styles.chipTextActive]}>{item.label}</Text></TouchableOpacity>)}
+      </View>
+      <Text style={styles.label}>In-app purchases</Text>
+      <View style={styles.wrap}>
+        {[{label:"Yes",value:true},{label:"No",value:false}].map((item) => <TouchableOpacity key={item.label} onPress={() => setHasInAppPurchases(item.value)} style={[styles.chip, hasInAppPurchases === item.value && styles.chipActive]}><Text style={[styles.chipText, hasInAppPurchases === item.value && styles.chipTextActive]}>{item.label}</Text></TouchableOpacity>)}
+      </View>
+      <Text style={styles.label}>Permissions requested</Text>
+      <TextInput value={permissionsText} onChangeText={setPermissionsText} placeholder="Camera, Location, Notifications" style={styles.input} />
+      <Text style={styles.label}>Data safety declaration</Text>
+      <Text style={styles.helper}>Comma-separated data types. Leave blank if not assessed. Enter None only when no data applies.</Text>
+      <TextInput value={dataSharedText} onChangeText={setDataSharedText} placeholder="Data shared" style={styles.input} />
+      <TextInput value={dataCollectedText} onChangeText={setDataCollectedText} placeholder="Data collected" style={styles.input} />
+      <Text style={styles.label}>Data encrypted in transit</Text>
+      <View style={styles.wrap}>
+        {[{label:"Yes",value:true},{label:"No",value:false}].map((item) => <TouchableOpacity key={item.label} onPress={() => setEncryptedInTransit(item.value)} style={[styles.chip, encryptedInTransit === item.value && styles.chipActive]}><Text style={[styles.chipText, encryptedInTransit === item.value && styles.chipTextActive]}>{item.label}</Text></TouchableOpacity>)}
+      </View>
+      <Text style={styles.label}>Users can request data deletion</Text>
+      <View style={styles.wrap}>
+        {[{label:"Yes",value:true},{label:"No",value:false}].map((item) => <TouchableOpacity key={item.label} onPress={() => setDeletionAvailable(item.value)} style={[styles.chip, deletionAvailable === item.value && styles.chipActive]}><Text style={[styles.chipText, deletionAvailable === item.value && styles.chipTextActive]}>{item.label}</Text></TouchableOpacity>)}
+      </View>
+      <TextInput value={deletionUrl} onChangeText={setDeletionUrl} autoCapitalize="none" keyboardType="url" placeholder="Data deletion request URL" style={styles.input} />
+      <Text style={styles.label}>Privacy policy URL</Text>
+      <TextInput value={privacyPolicyUrl} onChangeText={setPrivacyPolicyUrl} autoCapitalize="none" keyboardType="url" placeholder="https://..." style={styles.input} />
+      <Text style={styles.label}>Support email</Text>
+      <TextInput value={supportEmail} onChangeText={setSupportEmail} autoCapitalize="none" keyboardType="email-address" placeholder="support@example.com" style={styles.input} />
+      <Text style={styles.label}>Support address</Text>
+      <TextInput value={supportAddress} onChangeText={setSupportAddress} placeholder="Business or postal address" style={styles.input} />
+      <Text style={styles.label}>Promo video URL</Text>
+      <TextInput value={videoUrl} onChangeText={setVideoUrl} autoCapitalize="none" keyboardType="url" placeholder="https://..." style={styles.input} />
       <Text style={styles.label}>Version</Text>
       <TextInput value={version} onChangeText={setVersion} autoCapitalize="none" placeholder="1.0.0" style={styles.input} />
       <TouchableOpacity disabled={saving} onPress={() => void saveDraft()} style={[styles.primaryButton, saving && styles.disabled]}>
