@@ -68,7 +68,6 @@ export default function NativeStoreListingDetailScreen({
   onOpenDeveloperProfile,
   similarListings = [],
   onOpenSimilar,
-  onOpenSearch,
 }: {
   listing: StoreListing;
   onBack: () => void;
@@ -76,7 +75,6 @@ export default function NativeStoreListingDetailScreen({
   onOpenDeveloperProfile: (developerId: string) => void;
   similarListings?: StoreListing[];
   onOpenSimilar?: (item: StoreListing) => void;
-  onOpenSearch?: () => void;
 }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [versions, setVersions] = useState<VersionRow[]>([]);
@@ -344,9 +342,6 @@ export default function NativeStoreListingDetailScreen({
         </TouchableOpacity>
         {listing.iconDisplayUrl ? <Image source={{ uri: listing.iconDisplayUrl }} style={styles.topIconImage} /> : null}
         <Text numberOfLines={1} style={styles.topTitle}>{listing.name}</Text>
-        <TouchableOpacity onPress={() => { onBack(); onOpenSearch?.(); }} accessibilityRole="button" accessibilityLabel="Search" style={styles.topIcon}>
-          <Ionicons name="search" size={20} color="#1F1F1F" />
-        </TouchableOpacity>
         <TouchableOpacity onPress={() => setMenuOpen((value) => !value)} accessibilityRole="button" accessibilityLabel="More options" style={styles.topIcon}>
           <Ionicons name="ellipsis-vertical" size={20} color="#1F1F1F" />
         </TouchableOpacity>
