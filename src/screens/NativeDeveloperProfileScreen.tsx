@@ -80,7 +80,7 @@ export default function NativeDeveloperProfileScreen({
           .select("id,display_name,developer_name,avatar_url,kyc_status,bio,cover_image_url,website_url,github_url,portfolio_url,facebook_url,x_url,linkedin_url,instagram_url,youtube_url")
           .eq("id", developerId).maybeSingle(),
         supabase.from("listings")
-          .select("id,developer_id,slug,name,tagline,description,category,kind,icon_url,screenshots,website_url,price_mwk,status,downloads,rating_avg,rating_count,created_at,updated_at")
+          .select("id,developer_id,slug,name,tagline,description,category,kind,icon_url,screenshots,website_url,price_mwk,status,downloads,rating_avg,rating_count,created_at,updated_at,video_url,promo_images,tags,age_rating,contains_ads,has_in_app_purchases,permissions,data_safety_shared,data_safety_collected,data_safety_encrypted_in_transit,data_safety_deletion_available,data_safety_deletion_url,data_safety_updated_at,privacy_policy_url,support_email,support_address")
           .eq("developer_id", developerId).eq("status", "published").order("downloads", { ascending: false }),
         (supabase as any).from("developer_portfolio_projects")
           .select("id,title,description,project_type,url,image_url,created_at")
