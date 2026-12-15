@@ -50,8 +50,8 @@ export default function NativeScreenshotGallery({
     const dimensions = imageSizes[uri] ?? { width: 3, height: 4 };
     const scale = Math.min(240 / dimensions.width, 240 / dimensions.height);
     return {
-      width: Math.max(96, Math.round(dimensions.width * scale)),
-      height: Math.max(96, Math.round(dimensions.height * scale)),
+      width: Math.max(1, Math.round(dimensions.width * scale)),
+      height: Math.max(1, Math.round(dimensions.height * scale)),
     };
   };
 
@@ -82,7 +82,7 @@ export default function NativeScreenshotGallery({
               <Image
                 source={{ uri: item }}
                 style={[imageStyle, { width: "100%", height: "100%", borderRadius: 12, backgroundColor: "transparent" }]}
-                resizeMode="stretch"
+                resizeMode="cover"
               />
             </TouchableOpacity>
           )}
