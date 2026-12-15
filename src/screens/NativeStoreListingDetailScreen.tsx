@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Image,
   Linking,
+  Share,
   ScrollView,
   StyleSheet,
   Text,
@@ -38,6 +39,8 @@ type DeveloperRow = {
   display_name: string | null;
   developer_name: string | null;
   kyc_status: string | null;
+  website_url?: string | null;
+  location?: string | null;
 };
 
 function formatBytes(value: number | null | undefined): string {
@@ -63,11 +66,17 @@ export default function NativeStoreListingDetailScreen({
   onBack,
   onRequireAuth,
   onOpenDeveloperProfile,
+  similarListings = [],
+  onOpenSimilar,
+  onOpenSearch,
 }: {
   listing: StoreListing;
   onBack: () => void;
   onRequireAuth: () => void;
   onOpenDeveloperProfile: (developerId: string) => void;
+  similarListings?: StoreListing[];
+  onOpenSimilar?: (item: StoreListing) => void;
+  onOpenSearch?: () => void;
 }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [versions, setVersions] = useState<VersionRow[]>([]);
@@ -83,6 +92,9 @@ export default function NativeStoreListingDetailScreen({
   const [actionBusy, setActionBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [dataError, setDataError] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [aboutExpanded, setAboutExpanded] = useState(false);
+  const [contactExpanded, setContactExpanded] = useState(false);
 
   const latest = versions[0] ?? null;
   const displayDeveloper = developer?.developer_name || developer?.display_name
@@ -105,11 +117,11 @@ export default function NativeStoreListingDetailScreen({
           .in("status", ["released", "published"])
           .order("created_at", { ascending: false }),
         supabase.from("reviews")
-          .select("id,user_id,rating,body,created_at")
+          .select("id,user_id,rating,body,created_at,helpful_count,not_helpful_count")
           .eq("listing_id", listing.id)
           .order("created_at", { ascending: false }),
         supabase.from("public_profiles")
-          .select("id,display_name,developer_name,kyc_status")
+          .select("id,display_name,developer_name,kyc_status,website_url,location")
           .eq("id", listing.developer_id)
           .maybeSingle(),
       ]);
@@ -274,6 +286,38 @@ export default function NativeStoreListingDetailScreen({
     }
   };
 
+  const shareListing = async () => {
+    await Share.share({
+      title: listing.name,
+      message: listing.name + " on Malawian App Store" + (listing.tagline ? " — " + listing.tagline : "") + "\nhttps://malawian-app-store-j6pm.vercel.app",
+    });
+  };
+
+  const reportListing = async () => {
+    if (!userId) { onRequireAuth(); return; }
+    const { error } = await supabase.from("reports").insert({
+      listing_id: listing.id, user_id: userId, kind: "other", details: "Reported from native listing details",
+    });
+    if (error) throw error;
+    setMenuOpen(false);
+    setNotice("Report submitted for review.");
+  };
+
+  const voteReview = async (reviewId: string, helpful: boolean) => {
+    if (!userId) { onRequireAuth(); return; }
+    const { data: existing, error: readError } = await supabase.from("review_votes")
+      .select("id").eq("review_id", reviewId).eq("user_id", userId).maybeSingle();
+    if (readError) throw readError;
+    if (existing?.id) {
+      const { error } = await supabase.from("review_votes").update({ is_helpful: helpful }).eq("id", existing.id);
+      if (error) throw error;
+    } else {
+      const { error } = await supabase.from("review_votes").insert({ review_id: reviewId, user_id: userId, is_helpful: helpful });
+      if (error) throw error;
+    }
+    await loadDetail();
+  };
+
   const runAction = async (action: () => Promise<void>) => {
     setActionBusy(true);
     setNotice("");
@@ -294,10 +338,25 @@ export default function NativeStoreListingDetailScreen({
 
   return (
     <View style={styles.root}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <TouchableOpacity onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to store" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={21} color="#1F1F1F" />
+      <View style={styles.topBar}>
+        <TouchableOpacity onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to store" style={styles.topIcon}>
+          <Ionicons name="arrow-back" size={22} color="#1F1F1F" />
         </TouchableOpacity>
+        {listing.iconDisplayUrl ? <Image source={{ uri: listing.iconDisplayUrl }} style={styles.topIconImage} /> : null}
+        <Text numberOfLines={1} style={styles.topTitle}>{listing.name}</Text>
+        <TouchableOpacity onPress={() => { onBack(); onOpenSearch?.(); }} accessibilityRole="button" accessibilityLabel="Search" style={styles.topIcon}>
+          <Ionicons name="search" size={20} color="#1F1F1F" />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setMenuOpen((value) => !value)} accessibilityRole="button" accessibilityLabel="More options" style={styles.topIcon}>
+          <Ionicons name="ellipsis-vertical" size={20} color="#1F1F1F" />
+        </TouchableOpacity>
+        {menuOpen ? <View style={styles.menu}>
+          <TouchableOpacity onPress={() => { setMenuOpen(false); void runAction(shareListing); }} style={styles.menuItem}><Ionicons name="share-outline" size={18} color="#202124" /><Text style={styles.menuText}>Share</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => { setMenuOpen(false); void runAction(toggleSave); }} style={styles.menuItem}><Ionicons name="bookmark-outline" size={18} color="#202124" /><Text style={styles.menuText}>{saved ? "Remove from wishlist" : "Add to wishlist"}</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => void runAction(reportListing)} style={styles.menuItem}><Ionicons name="flag-outline" size={18} color="#202124" /><Text style={styles.menuText}>Flag</Text></TouchableOpacity>
+        </View> : null}
+      </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {dataError ? <Text accessibilityRole="alert" style={styles.error}>{dataError}</Text> : null}
         <View style={styles.headerCard}>
           {listing.iconDisplayUrl
@@ -344,8 +403,12 @@ export default function NativeStoreListingDetailScreen({
         />
 
         {listing.description ? <View style={styles.panel}>
-          <Text style={styles.sectionTitle}>About</Text>
-          <Text style={styles.body}>{listing.description}</Text>
+          <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>About this app</Text><TouchableOpacity onPress={() => setAboutExpanded((value) => !value)}><Text style={styles.linkText}>{aboutExpanded ? "Show less" : "See more"}</Text></TouchableOpacity></View>
+          <Text numberOfLines={aboutExpanded ? undefined : 5} style={styles.body}>{listing.description}</Text>
+          <Text style={styles.muted}>Age rating: {listing.age_rating || "Not provided"}</Text>
+          {listing.permissions?.length ? <Text style={styles.muted}>Permissions: {listing.permissions.join(", ")}</Text> : <Text style={styles.muted}>Permissions not provided.</Text>}
+          <View style={styles.tagRow}>{(listing.tags ?? []).map((tag) => <Text key={tag} style={styles.tag}>{tag}</Text>)}</View>
+          <TouchableOpacity onPress={() => setAboutExpanded((value) => !value)} style={styles.detailsLink}><Text style={styles.detailsLinkText}>App details</Text><Ionicons name="chevron-forward" size={18} color="#5F6368" /></TouchableOpacity>
         </View> : null}
 
         <View style={styles.panel}>
@@ -355,6 +418,19 @@ export default function NativeStoreListingDetailScreen({
             <Text style={styles.muted}>{formatDate(version.created_at)} · {formatBytes(version.size_bytes)}</Text>
             {version.changelog ? <Text style={styles.body}>{version.changelog}</Text> : null}
           </View>) : <Text style={styles.muted}>No versions published yet.</Text>}
+        </View>
+
+        <View style={styles.panel}>
+          <Text style={styles.sectionTitle}>Data safety</Text>
+          {listing.data_safety_shared != null && listing.data_safety_collected != null && listing.data_safety_encrypted_in_transit != null ? <>
+            <Text style={styles.body}>Data shared: {(listing.data_safety_shared ?? []).join(", ") || "None declared"}</Text>
+            <Text style={styles.body}>Data collected: {(listing.data_safety_collected ?? []).join(", ") || "None declared"}</Text>
+            <Text style={styles.body}>Encrypted in transit: {listing.data_safety_encrypted_in_transit ? "Yes" : "No"}</Text>
+            {listing.data_safety_deletion_available != null ? <Text style={styles.body}>Data deletion requests: {listing.data_safety_deletion_available ? "Available" : "Not available"}</Text> : null}
+            {listing.data_safety_deletion_url ? <TouchableOpacity onPress={() => void Linking.openURL(listing.data_safety_deletion_url as string)}><Text style={styles.linkText}>Request data deletion</Text></TouchableOpacity> : null}
+            <Text style={styles.muted}>Developer-provided declaration. Last updated {listing.data_safety_updated_at ? formatDate(listing.data_safety_updated_at) : "not recorded"}.</Text>
+          </> : <Text style={styles.body}>The developer has not submitted a complete data safety declaration. MAS does not assume that no data is collected or shared.</Text>}
+          {listing.privacy_policy_url ? <TouchableOpacity onPress={() => void Linking.openURL(listing.privacy_policy_url as string)}><Text style={styles.linkText}>Privacy policy</Text></TouchableOpacity> : null}
         </View>
 
         <View style={styles.panel}>
@@ -375,8 +451,38 @@ export default function NativeStoreListingDetailScreen({
             <View style={styles.reviewStars}>{[1, 2, 3, 4, 5].map((value) => <Ionicons key={value} name={value <= Math.round(review.rating) ? "star" : "star-outline"} size={14} color={value <= Math.round(review.rating) ? "#3B82F6" : "#DADCE0"} />)}</View>
             {review.body ? <Text style={styles.body}>{review.body}</Text> : null}
             <Text style={styles.muted}>{formatDate(review.created_at)}</Text>
+            <View style={styles.voteRow}>
+              <Text style={styles.muted}>Was this helpful?</Text>
+              <TouchableOpacity onPress={() => void runAction(() => voteReview(review.id, true))} style={styles.voteButton}><Text style={styles.voteText}>Yes · {(review as any).helpful_count ?? 0}</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => void runAction(() => voteReview(review.id, false))} style={styles.voteButton}><Text style={styles.voteText}>No · {(review as any).not_helpful_count ?? 0}</Text></TouchableOpacity>
+            </View>
           </View>) : <Text style={styles.muted}>No reviews yet.</Text>}
         </View>
+
+        <View style={styles.panel}>
+          <TouchableOpacity onPress={() => setContactExpanded((value) => !value)} style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Developer contact</Text>
+            <Ionicons name={contactExpanded ? "chevron-up" : "chevron-down"} size={19} color="#5F6368" />
+          </TouchableOpacity>
+          {contactExpanded ? <>
+            {listing.support_email ? <TouchableOpacity onPress={() => void Linking.openURL("mailto:" + listing.support_email)}><Text style={styles.linkText}>{listing.support_email}</Text></TouchableOpacity> : null}
+            {listing.support_address ? <Text style={styles.body}>{listing.support_address}</Text> : null}
+            {developer?.website_url ? <TouchableOpacity onPress={() => void Linking.openURL(developer.website_url as string)}><Text style={styles.linkText}>Developer website</Text></TouchableOpacity> : null}
+            {developer?.location ? <Text style={styles.body}>{developer.location}</Text> : null}
+            {!listing.support_email && !listing.support_address && !developer?.website_url && !developer?.location ? <Text style={styles.muted}>No public contact details provided.</Text> : null}
+          </> : null}
+        </View>
+
+        {similarListings.filter((item) => item.id !== listing.id && item.status === "published" && item.category === listing.category).slice(0, 8).length ? <View style={styles.panel}>
+          <Text style={styles.sectionTitle}>Similar apps</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.similarRow}>
+            {similarListings.filter((item) => item.id !== listing.id && item.status === "published" && item.category === listing.category).slice(0, 8).map((item) => <TouchableOpacity key={item.id} onPress={() => onOpenSimilar?.(item)} style={styles.similarCard}>
+              {item.iconDisplayUrl ? <Image source={{ uri: item.iconDisplayUrl }} style={styles.similarIcon} /> : <View style={[styles.similarIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
+              <Text numberOfLines={2} style={styles.similarName}>{item.name}</Text>
+              <Text style={styles.muted}>{Number(item.rating_count ?? 0) ? Number(item.rating_avg ?? 0).toFixed(1) + " ★" : "New"}</Text>
+            </TouchableOpacity>)}
+          </ScrollView>
+        </View> : null}
 
         <View style={styles.trust}>
           <Ionicons name="shield-checkmark" size={17} color="#16A34A" />
@@ -389,6 +495,27 @@ export default function NativeStoreListingDetailScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, minHeight: 0, backgroundColor: "#FFFFFF" },
+  topBar: { height: 56, flexDirection: "row", alignItems: "center", paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: "#E8EAED", backgroundColor: "#FFFFFF", zIndex: 5 },
+  topIcon: { width: 42, height: 44, alignItems: "center", justifyContent: "center" },
+  topIconImage: { width: 30, height: 30, borderRadius: 8, marginLeft: 2 },
+  topTitle: { flex: 1, minWidth: 0, color: "#202124", fontSize: 15, fontWeight: "700", marginHorizontal: 8 },
+  menu: { position: "absolute", top: 52, right: 8, width: 190, paddingVertical: 5, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8EAED", elevation: 8, zIndex: 20 },
+  menuItem: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 13 },
+  menuText: { color: "#202124", fontSize: 13, fontWeight: "600" },
+  sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  linkText: { color: BLUE, fontSize: 12, fontWeight: "700", marginTop: 6 },
+  detailsLink: { minHeight: 40, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: "#E8EAED", marginTop: 10 },
+  detailsLinkText: { color: "#202124", fontSize: 13, fontWeight: "700" },
+  tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
+  tag: { color: "#174EA6", backgroundColor: "#E8F0FE", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, fontSize: 10, fontWeight: "600" },
+  voteRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 7, marginTop: 7 },
+  voteButton: { paddingHorizontal: 9, paddingVertical: 5, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 999 },
+  voteText: { color: "#3C4043", fontSize: 10, fontWeight: "600" },
+  similarRow: { gap: 12, paddingVertical: 8 },
+  similarCard: { width: 112, alignItems: "flex-start" },
+  similarIcon: { width: 72, height: 72, borderRadius: 16, backgroundColor: "#F1F3F4" },
+  similarName: { color: "#202124", fontSize: 12, fontWeight: "700", marginTop: 6 },
+
   backButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", marginBottom: 12, borderRadius: 12, backgroundColor: "#F1F5F9" },
   content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 },
   headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "#E8EDF4", backgroundColor: "#FFFFFF" },
