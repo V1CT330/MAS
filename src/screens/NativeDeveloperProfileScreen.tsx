@@ -55,7 +55,6 @@ const socialLinks: Array<{ key: keyof DeveloperProfile; label: string }> = [
 
 export default function NativeDeveloperProfileScreen({
   developerId,
-  onBack,
   onOpenListing,
 }: {
   developerId: string;
