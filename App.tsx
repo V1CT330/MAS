@@ -85,6 +85,7 @@ export default function App() {
   const [filter, setFilter] = useState("all");
   const [notice, setNotice] = useState("AI is intentionally not included in this APK.");
   const [socialDetailFullScreen, setSocialProfileFullScreen] = useState(false);
+  const [storeDetailFullScreen, setStoreDetailFullScreen] = useState(false);
 
   const title = useMemo(() => CONSOLE_ROUTES.find((route) => route.path === activeRoute)?.label ?? "Developer console", [activeRoute]);
   const filteredListings = useMemo(() => listings.filter((item) =>
@@ -305,6 +306,7 @@ export default function App() {
       onRequireAuth={() => void signIn()}
       initialListingSlug={initialListingSlug}
       onListingOpened={() => setInitialListingSlug(null)}
+      onDetailPageChange={setStoreDetailFullScreen}
       onOpenDeveloperProfile={(id) => { setPendingSocialProfileId(id); setMode("social"); }}
     />;
     return null;
@@ -316,10 +318,12 @@ export default function App() {
       <NativeStatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
       <View style={[styles.container, mode === "developer" && styles.developerContainer, mode === "social" && socialDetailFullScreen && styles.socialProfileContainer]}>
         {mode === "developer" ? <DeveloperScreen onExit={() => setMode("user")} /> : mode === "social" && socialDetailFullScreen ? <View style={styles.nativeScreen}>{renderContent()}</View> : <>
+          {!storeDetailFullScreen ? <>
           <View style={styles.topBar}><View><Text style={styles.overline}>Malawian App Store</Text><Text style={styles.title}>{mode === "social" ? "Social" : "MAS storefront"}</Text></View><Text style={styles.liveBadge}>{isSupabaseConfigured ? "Live" : "Preview"}</Text></View>
           <View style={styles.modeRow}>{(["user", "developer", "social"] as Mode[]).filter((item) => item !== "developer").map((item) => <TouchableOpacity key={item} style={[styles.modeButton, mode === item && styles.modeButtonActive]} onPress={() => setMode(item)}><Text style={[styles.modeButtonText, mode === item && styles.modeButtonTextActive]}>{item === "user" ? "App Store" : "Social"}</Text></TouchableOpacity>)}
             <TouchableOpacity style={styles.modeButton} onPress={() => setMode("developer")}><Text style={styles.modeButtonText}>Developer Mode</Text></TouchableOpacity>
           </View>
+          </> : null}
           <View style={styles.nativeScreen}>{renderContent()}</View>
         </>}
       </View>
