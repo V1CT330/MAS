@@ -141,13 +141,6 @@ export default function NativeDeveloperProfileScreen({
 
   return (
     <View style={styles.root}>
-      <View style={styles.topBar}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to app details" onPress={onBack} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#1F1F1F" />
-        </TouchableOpacity>
-        <Text style={styles.topTitle}>Developer profile</Text>
-        <View style={styles.topSpacer} />
-      </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.cover} resizeMode="cover" /> : <View style={styles.coverFallback} />}
         <View style={styles.identityCard}>
@@ -228,10 +221,6 @@ export default function NativeDeveloperProfileScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
-  topBar: { minHeight: 54, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
-  backButton: { width: 42, height: 44, alignItems: "center", justifyContent: "center" },
-  topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#1F1F1F" },
-  topSpacer: { width: 42 },
   content: { paddingBottom: 36 },
   cover: { width: "100%", height: 150, backgroundColor: "#D3E3FD" },
   coverFallback: { width: "100%", height: 112, backgroundColor: "#D3E3FD" },
