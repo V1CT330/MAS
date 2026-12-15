@@ -350,6 +350,14 @@ export default function NativeStoreListingDetailScreen({
               <Text style={styles.badgeOutline}>{listing.category}</Text>
             </View>
           </View>
+          <TouchableOpacity onPress={() => setMenuOpen((value) => !value)} accessibilityRole="button" accessibilityLabel="More listing options" style={styles.contentMenuButton}>
+            <Ionicons name="ellipsis-vertical" size={20} color="#1F1F1F" />
+          </TouchableOpacity>
+          {menuOpen ? <View style={styles.menu}>
+            <TouchableOpacity onPress={() => { setMenuOpen(false); void runAction(shareListing); }} style={styles.menuItem}><Ionicons name="share-outline" size={18} color="#202124" /><Text style={styles.menuText}>Share</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => { setMenuOpen(false); void runAction(toggleSave); }} style={styles.menuItem}><Ionicons name="bookmark-outline" size={18} color="#202124" /><Text style={styles.menuText}>{saved ? "Remove from wishlist" : "Add to wishlist"}</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => void runAction(reportListing)} style={styles.menuItem}><Ionicons name="flag-outline" size={18} color="#202124" /><Text style={styles.menuText}>Flag</Text></TouchableOpacity>
+          </View> : null}
         </View>
 
         <View style={styles.stats}>
@@ -474,7 +482,8 @@ export default function NativeStoreListingDetailScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, minHeight: 0, backgroundColor: "#FFFFFF" },
-  menu: { position: "absolute", top: 52, right: 8, width: 190, paddingVertical: 5, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8EAED", elevation: 8, zIndex: 20 },
+  contentMenuButton: { width: 36, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 999 },
+  menu: { position: "absolute", top: 48, right: 8, width: 190, paddingVertical: 5, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8EAED", elevation: 8, zIndex: 20 },
   menuItem: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 13 },
   menuText: { color: "#202124", fontSize: 13, fontWeight: "600" },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
