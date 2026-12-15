@@ -108,7 +108,7 @@ type SponsoredCreative = {
 };
 type StoreKind = "all" | "app" | "website";
 
-export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened, onListingClosed }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void; onListingClosed?: () => void; onOpenDeveloperProfile?: (developerId: string) => void }) {
+export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened, onListingClosed, onDetailPageChange }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void; onListingClosed?: () => void; onDetailPageChange?: (active: boolean) => void; onOpenDeveloperProfile?: (developerId: string) => void }) {
   const [listings, setListings] = useState<StoreListing[]>([]);
   const [kind, setKind] = useState<StoreKind>("all");
   const [category, setCategory] = useState("All");
@@ -168,6 +168,20 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [loadListings]);
+
+  useEffect(() => {
+    onDetailPageChange?.(Boolean(selected || developerProfileId));
+  }, [selected, developerProfileId, onDetailPageChange]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      setSelected(null);
+      onListingClosed?.();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [selected, onListingClosed]);
 
   useEffect(() => {
     if (!developerProfileId) return;
