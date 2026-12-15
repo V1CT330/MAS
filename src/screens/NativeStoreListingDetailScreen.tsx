@@ -294,14 +294,10 @@ export default function NativeStoreListingDetailScreen({
 
   return (
     <View style={styles.root}>
-      <View style={styles.topBar}>
-        <TouchableOpacity onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to store" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#1F1F1F" />
-        </TouchableOpacity>
-        <Text style={styles.topTitle} numberOfLines={1}>App details</Text>
-        <View style={styles.topSpacer} />
-      </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <TouchableOpacity onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to store" style={styles.backButton}>
+          <Ionicons name="arrow-back" size={21} color="#1F1F1F" />
+        </TouchableOpacity>
         {dataError ? <Text accessibilityRole="alert" style={styles.error}>{dataError}</Text> : null}
         <View style={styles.headerCard}>
           {listing.iconDisplayUrl
@@ -393,12 +389,9 @@ export default function NativeStoreListingDetailScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, minHeight: 0, backgroundColor: "#FFFFFF" },
-  topBar: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0", backgroundColor: "#FFFFFF" },
-  backButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
-  topTitle: { flex: 1, fontSize: 17, fontWeight: "800", color: "#1F1F1F" },
-  topSpacer: { width: 42 },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 },
-  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14 },
+  backButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", marginBottom: 12, borderRadius: 12, backgroundColor: "#F1F5F9" },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 },
+  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "#E8EDF4", backgroundColor: "#FFFFFF" },
   appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 5 },
   iconFallback: { alignItems: "center", justifyContent: "center" },
   iconLetter: { fontSize: 26, fontWeight: "800", color: BLUE },
@@ -412,13 +405,13 @@ const styles = StyleSheet.create({
   badgeOutline: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: "#DADCE0", color: "#444746", fontSize: 10, fontWeight: "700" },
   verified: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 999, backgroundColor: BLUE },
   verifiedText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
-  stats: { flexDirection: "row", gap: 9, marginTop: 14 },
-  stat:  { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 12, paddingHorizontal: 4 },
+  stats: { flexDirection: "row", gap: 9, marginTop: 12 },
+  stat:  { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 13, paddingHorizontal: 4, borderRadius: 13, borderWidth: 1, borderColor: "#E8EDF4", backgroundColor: "#F8FAFC" },
   statValue: { fontSize: 18, fontWeight: "800", color: "#1F1F1F" },
   statLabel: { fontSize: 10, color: "#444746", marginTop: 3, textAlign: "center" },
-  primaryButton: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 16, marginTop: 16, borderRadius: 999, backgroundColor: BLUE },
+  primaryButton: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 16, marginTop: 16, borderRadius: 12, backgroundColor: BLUE },
   primaryText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
-  secondaryButton: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 9, borderRadius: 999, borderWidth: 1, borderColor: BLUE, backgroundColor: "#FFFFFF" },
+  secondaryButton: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 9, borderRadius: 12, borderWidth: 1, borderColor: "#D7E3F5", backgroundColor: "#FFFFFF" },
   secondaryText: { color: BLUE, fontSize: 14, fontWeight: "700" },
   disabled: { opacity: 0.55 },
   notice: { marginTop: 10, padding: 11, borderRadius: 9, backgroundColor: "#D3E3FD", color: "#1D4ED8", fontSize: 12, lineHeight: 17 },
@@ -429,12 +422,12 @@ const styles = StyleSheet.create({
   screenshotFrame: { width: 192, height: 240, borderRadius: 14, borderWidth: 1, borderColor: "#DADCE0", padding: 4, backgroundColor: "#F8FAFC", overflow: "hidden" },
   websiteScreenshotFrame: { width: 300, height: 150 },
   screenshot: { width: "100%", height: "100%", borderRadius: 10, backgroundColor: "#EFF4FA" },
-  panel:  { marginTop: 22, padding: 0, borderWidth: 0, borderRadius: 0, backgroundColor: "transparent" },
+  panel:  { marginTop: 16, padding: 16, borderWidth: 1, borderColor: "#E8EDF4", borderRadius: 16, backgroundColor: "#FFFFFF" },
   body: { fontSize: 13, lineHeight: 20, color: "#444746" },
   muted: { fontSize: 11, lineHeight: 17, color: "#444746", marginTop: 4 },
   versionRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   versionTitle: { fontSize: 13, fontWeight: "700", color: "#1F1F1F" },
-  reviewForm:  { padding: 0, marginBottom: 16, borderRadius: 0, backgroundColor: "transparent" },
+  reviewForm:  { padding: 12, marginBottom: 16, borderRadius: 12, backgroundColor: "#F8FAFC" },
   stars: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
   starButton: { minWidth: 36, minHeight: 40, alignItems: "center", justifyContent: "center" },
   reviewInput: { minHeight: 88, maxHeight: 150, marginTop: 10, padding: 12, borderRadius: 9, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF", color: "#1F1F1F", textAlignVertical: "top", fontSize: 14 },
