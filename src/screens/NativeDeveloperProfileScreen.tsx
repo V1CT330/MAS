@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   listingIcon: { width: 64, height: 64, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.16, shadowRadius: 5, elevation: 4 },
   iconFallback: { alignItems: "center", justifyContent: "center" },
   iconLetter: { color: BLUE, fontSize: 20, fontWeight: "800" },
-  listingCopy: { flex: 1, minWidth: 0 },
+  listingCopy: { flex: 1, minWidth: 0, justifyContent: "center" },
   listingName: { color: "#1F1F1F", fontSize: 14, fontWeight: "700" },
   listingTagline: { color: "#444746", fontSize: 11, marginTop: 3 },
   listingMeta: { color: "#444746", fontSize: 10, marginTop: 5 },
