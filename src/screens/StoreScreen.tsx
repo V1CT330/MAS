@@ -92,7 +92,7 @@ type SponsoredCreative = {
 };
 type StoreKind = "all" | "app" | "website";
 
-export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void; onOpenDeveloperProfile?: (developerId: string) => void }) {
+export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened, onListingClosed }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void; onListingClosed?: () => void; onOpenDeveloperProfile?: (developerId: string) => void }) {
   const [listings, setListings] = useState<StoreListing[]>([]);
   const [kind, setKind] = useState<StoreKind>("all");
   const [category, setCategory] = useState("All");
@@ -340,7 +340,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
     { value: "website", label: "Websites" },
   ];
 
-  return developerProfileId ? <NativeDeveloperProfileScreen developerId={developerProfileId} onBack={() => setDeveloperProfileId(null)} onOpenListing={(listing) => { setSelected(listing); setDeveloperProfileId(null); }} /> : selected ? <NativeStoreListingDetailScreen listing={selected} onBack={() => setSelected(null)} onRequireAuth={onRequireAuth} onOpenDeveloperProfile={setDeveloperProfileId} /> : activeShelf ? (
+  return developerProfileId ? <NativeDeveloperProfileScreen developerId={developerProfileId} onBack={() => setDeveloperProfileId(null)} onOpenListing={(listing) => { setSelected(listing); setDeveloperProfileId(null); onListingOpened(); }} /> : selected ? <NativeStoreListingDetailScreen listing={selected} onBack={() => { setSelected(null); onListingClosed?.(); }} onRequireAuth={onRequireAuth} onOpenDeveloperProfile={setDeveloperProfileId} similarListings={listings} onOpenSimilar={setSelected} onOpenSearch={() => onSearchChange("")} /> : activeShelf ? (
     <View style={styles.root}>
       <View style={styles.shelfPageHeader}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to store" onPress={() => setActiveShelf(null)} style={styles.shelfPageBack}><Ionicons name="arrow-back" size={22} color="#202124" /></TouchableOpacity>
@@ -348,7 +348,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.shelfPageContent}>
         <Text style={styles.shelfPageSubtitle}>{activeShelf.subtitle}</Text>
-        {activeShelf.items.map((item) => <TouchableOpacity key={item.id} accessibilityRole="button" onPress={() => setSelected(item)} style={styles.shelfPageItem}>
+        {activeShelf.items.map((item) => <TouchableOpacity key={item.id} accessibilityRole="button" onPress={() => { setSelected(item); onListingOpened(); }} style={styles.shelfPageItem}>
           {item.iconDisplayUrl ? <PreviewImage uri={item.iconDisplayUrl} style={styles.shelfPageIcon} /> : <View style={[styles.shelfPageIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
           <View style={styles.shelfPageCopy}>
             <Text numberOfLines={2} style={styles.shelfPageName}>{item.name}</Text>
