@@ -107,13 +107,15 @@ type SponsoredCreative = {
   imageDisplayUrl: string | null;
 };
 type StoreKind = "all" | "app" | "website";
+type StoreShelf = { title: string; subtitle: string; items: StoreListing[] };
+type StoreNavigationState = { selected: StoreListing | null; activeShelf: StoreShelf | null; developerProfileId: string | null };
 
 export default function StoreScreen({ search, onSearchChange, onRequireAuth, initialListingSlug, onListingOpened, onListingClosed, onDetailPageChange }: { search: string; onSearchChange: (value: string) => void; onRequireAuth: () => void; initialListingSlug: string | null; onListingOpened: () => void; onListingClosed?: () => void; onDetailPageChange?: (active: boolean) => void; onOpenDeveloperProfile?: (developerId: string) => void }) {
   const [listings, setListings] = useState<StoreListing[]>([]);
   const [kind, setKind] = useState<StoreKind>("all");
   const [category, setCategory] = useState("All");
   const [selected, setSelected] = useState<StoreListing | null>(null);
-  const [activeShelf, setActiveShelf] = useState<{ title: string; subtitle: string; items: StoreListing[] } | null>(null);
+  const [activeShelf, setActiveShelf] = useState<StoreShelf | null>(null);
   const [developerProfileId, setDeveloperProfileId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -123,6 +125,65 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
 
   const loadGeneration = useRef(0);
   const trackedSponsoredImpressions = useRef(new Set<string>());
+  const navigationHistory = useRef<StoreNavigationState[]>([]);
+
+  const navigateTo = useCallback((next: StoreNavigationState) => {
+    navigationHistory.current.push({ selected, activeShelf, developerProfileId });
+    setSelected(next.selected);
+    setActiveShelf(next.activeShelf);
+    setDeveloperProfileId(next.developerProfileId);
+  }, [selected, activeShelf, developerProfileId]);
+
+  const openListing = useCallback((listing: StoreListing) => {
+    navigateTo({ selected: listing, activeShelf: null, developerProfileId: null });
+    onListingOpened();
+  }, [navigateTo, onListingOpened]);
+
+  const openDeveloperProfile = useCallback((developerId: string) => {
+    navigateTo({ selected: null, activeShelf: null, developerProfileId: developerId });
+  }, [navigateTo]);
+
+  const openShelf = useCallback((shelf: StoreShelf) => {
+    navigateTo({ selected: null, activeShelf: shelf, developerProfileId: null });
+  }, [navigateTo]);
+
+  const goBack = useCallback((): boolean => {
+    const previous = navigationHistory.current.pop();
+    if (previous) {
+      setSelected(previous.selected);
+      setActiveShelf(previous.activeShelf);
+      setDeveloperProfileId(previous.developerProfileId);
+      if (!previous.selected && !previous.developerProfileId) onListingClosed?.();
+      return true;
+    }
+    if (developerProfileId) {
+      setDeveloperProfileId(null);
+      if (!selected) onListingClosed?.();
+      return true;
+    }
+    if (selected) {
+      setSelected(null);
+      onListingClosed?.();
+      return true;
+    }
+    if (activeShelf) {
+      setActiveShelf(null);
+      return true;
+    }
+    if (search.trim()) {
+      onSearchChange("");
+      return true;
+    }
+    if (category !== "All") {
+      setCategory("All");
+      return true;
+    }
+    if (kind !== "all") {
+      setKind("all");
+      return true;
+    }
+    return false;
+  }, [activeShelf, category, developerProfileId, kind, onListingClosed, onSearchChange, search, selected]);
   const loadListings = useCallback(async () => {
     const requestId = ++loadGeneration.current;
     setLoading(true);
@@ -174,40 +235,16 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   }, [selected, developerProfileId, onDetailPageChange]);
 
   useEffect(() => {
-    if (!selected) return;
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      setSelected(null);
-      onListingClosed?.();
-      return true;
-    });
+    const subscription = BackHandler.addEventListener("hardwareBackPress", goBack);
     return () => subscription.remove();
-  }, [selected, onListingClosed]);
-
-  useEffect(() => {
-    if (!developerProfileId) return;
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      setDeveloperProfileId(null);
-      return true;
-    });
-    return () => subscription.remove();
-  }, [developerProfileId]);
-
-  useEffect(() => {
-    if (!activeShelf) return;
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      setActiveShelf(null);
-      return true;
-    });
-    return () => subscription.remove();
-  }, [activeShelf]);
+  }, [goBack]);
 
   useEffect(() => {
     if (!initialListingSlug || loading) return;
     const listing = listings.find((item) => item.slug === initialListingSlug);
-    if (listing) setSelected(listing);
+    if (listing) openListing(listing);
     else setNotice("This listing is not currently available in the native catalogue.");
-    onListingOpened();
-  }, [initialListingSlug, loading, listings, onListingOpened]);
+  }, [initialListingSlug, loading, listings, openListing]);
 
   useEffect(() => {
     let active = true;
@@ -350,7 +387,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
       if (ad.listing_status !== "published" || !ad.listing_slug) return;
       void recordSponsoredClick(ad.id);
       const listing = listings.find((item) => item.slug === ad.listing_slug);
-      if (listing) setSelected(listing);
+      if (listing) openListing(listing);
       else setNotice("This sponsored listing is not currently available in the native catalogue.");
       return;
     }
@@ -370,15 +407,15 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
     { value: "website", label: "Websites" },
   ];
 
-  return developerProfileId ? <NativeDeveloperProfileScreen developerId={developerProfileId} onBack={() => setDeveloperProfileId(null)} onOpenListing={(listing) => { setSelected(listing); setDeveloperProfileId(null); onListingOpened(); }} /> : selected ? <NativeStoreListingDetailScreen listing={selected} onBack={() => { setSelected(null); onListingClosed?.(); }} onRequireAuth={onRequireAuth} onOpenDeveloperProfile={setDeveloperProfileId} similarListings={listings} onOpenSimilar={setSelected} onOpenSearch={() => onSearchChange("")} /> : activeShelf ? (
+  return developerProfileId ? <NativeDeveloperProfileScreen developerId={developerProfileId} onBack={goBack} onOpenListing={openListing} /> : selected ? <NativeStoreListingDetailScreen listing={selected} onBack={goBack} onRequireAuth={onRequireAuth} onOpenDeveloperProfile={openDeveloperProfile} similarListings={listings} onOpenSimilar={openListing} /> : activeShelf ? (
     <View style={styles.root}>
       <View style={styles.shelfPageHeader}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to store" onPress={() => setActiveShelf(null)} style={styles.shelfPageBack}><Ionicons name="arrow-back" size={22} color="#202124" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to store" onPress={goBack} style={styles.shelfPageBack}><Ionicons name="arrow-back" size={22} color="#202124" /></TouchableOpacity>
         <Text numberOfLines={1} style={styles.shelfPageTitle}>{activeShelf.title}</Text>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.shelfPageContent}>
         <Text style={styles.shelfPageSubtitle}>{activeShelf.subtitle}</Text>
-        {activeShelf.items.map((item) => <TouchableOpacity key={item.id} accessibilityRole="button" onPress={() => { setSelected(item); onListingOpened(); }} style={styles.shelfPageItem}>
+        {activeShelf.items.map((item) => <TouchableOpacity key={item.id} accessibilityRole="button" onPress={() => openListing(item)} style={styles.shelfPageItem}>
           {item.iconDisplayUrl ? <PreviewImage uri={item.iconDisplayUrl} style={styles.shelfPageIcon} /> : <View style={[styles.shelfPageIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
           <View style={styles.shelfPageCopy}>
             <Text numberOfLines={2} style={styles.shelfPageName}>{item.name}</Text>
@@ -428,13 +465,13 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
         </View> : null}
         {!loading && !filtered.length && !hasVisibleSponsored && !adsLoading ? <View style={styles.empty}><Text style={styles.title}>{notice ? "Store unavailable" : search || kind !== "all" || category !== "All" ? "No matching products" : "Nothing here yet"}</Text><Text style={styles.body}>{notice || (search || kind !== "all" || category !== "All" ? "Try a different search or filter." : "New listings from Malawian developers will appear here.")}</Text>{notice ? <TouchableOpacity style={styles.secondaryButton} onPress={() => void loadListings()}><Text style={styles.secondaryText}>Try again</Text></TouchableOpacity> : null}</View> : null}
         {isBrowsing && !loading && filtered.length > 0 ? <>
-          <DiscoveryShelf title="Recommended for you" subtitle="Fresh from Malawian developers" items={recommended} onSelect={setSelected} onOpenShelf={() => setActiveShelf({ title: "Recommended for you", subtitle: "Fresh from Malawian developers", items: recommended })} />
-          <DiscoveryShelf title="Top charts" subtitle="Most popular this week" items={topCharts} onSelect={setSelected} onOpenShelf={() => setActiveShelf({ title: "Top charts", subtitle: "Most popular this week", items: topCharts })} />
-          <DiscoveryShelf title="Top rated" subtitle="Loved by reviewers" items={topRated} onSelect={setSelected} onOpenShelf={() => setActiveShelf({ title: "Top rated", subtitle: "Listings with the strongest ratings", items: topRated })} />
+          <DiscoveryShelf title="Recommended for you" subtitle="Fresh from Malawian developers" items={recommended} onSelect={openListing} onOpenShelf={() => openShelf({ title: "Recommended for you", subtitle: "Fresh from Malawian developers", items: recommended })} />
+          <DiscoveryShelf title="Top charts" subtitle="Most popular this week" items={topCharts} onSelect={openListing} onOpenShelf={() => openShelf({ title: "Top charts", subtitle: "Most popular this week", items: topCharts })} />
+          <DiscoveryShelf title="Top rated" subtitle="Loved by reviewers" items={topRated} onSelect={openListing} onOpenShelf={() => openShelf({ title: "Top rated", subtitle: "Listings with the strongest ratings", items: topRated })} />
         </> : null}
         {!loading && filtered.length > 0 ? <Text style={styles.listHeading}>{isBrowsing ? "All listings" : `${filtered.length} result${filtered.length === 1 ? "" : "s"}`}</Text> : null}
         {filtered.map((item) => <View key={item.id} style={styles.card}>
-          <TouchableOpacity accessibilityRole="button" onPress={() => setSelected(item)} style={styles.cardHeader}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => openListing(item)} style={styles.cardHeader}>
             {item.iconDisplayUrl ? <PreviewImage uri={item.iconDisplayUrl} style={styles.icon} /> : <View style={[styles.icon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
             <View style={styles.cardText}>
               <Text numberOfLines={2} style={styles.appTitle}>{item.name}</Text>
