@@ -63,6 +63,7 @@ function formatDate(value: string): string {
 
 export default function NativeStoreListingDetailScreen({
   listing,
+  onBack,
   onRequireAuth,
   onOpenDeveloperProfile,
   similarListings = [],
@@ -336,6 +337,9 @@ export default function NativeStoreListingDetailScreen({
   return (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={21} color="#202124" />
+        </TouchableOpacity>
         {dataError ? <Text accessibilityRole="alert" style={styles.error}>{dataError}</Text> : null}
         <View style={styles.headerCard}>
           {listing.iconDisplayUrl
