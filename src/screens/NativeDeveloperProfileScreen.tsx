@@ -55,6 +55,7 @@ const socialLinks: Array<{ key: keyof DeveloperProfile; label: string }> = [
 
 export default function NativeDeveloperProfileScreen({
   developerId,
+  onBack,
   onOpenListing,
 }: {
   developerId: string;
@@ -141,6 +142,10 @@ export default function NativeDeveloperProfileScreen({
   return (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={20} color={BLUE} />
+          <Text style={styles.backButtonText}>Back</Text>
+        </TouchableOpacity>
         {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.cover} resizeMode="cover" /> : <View style={styles.coverFallback} />}
         <View style={styles.identityCard}>
           <View style={styles.identityRow}>
@@ -221,6 +226,8 @@ export default function NativeDeveloperProfileScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { paddingBottom: 36 },
+  backButton: { minHeight: 44, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 16, marginTop: 8 },
+  backButtonText: { color: BLUE, fontSize: 13, fontWeight: "700" },
   cover: { width: "100%", height: 150, backgroundColor: "#D3E3FD" },
   coverFallback: { width: "100%", height: 112, backgroundColor: "#D3E3FD" },
   identityCard:  { marginHorizontal: 16, marginTop: 12, padding: 0, borderRadius: 0, borderWidth: 0, backgroundColor: "transparent" },
