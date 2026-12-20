@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   backText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "700" },
   intro: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   eyebrow: { fontFamily: "Roboto", color: "#A16207", fontSize: 12, fontWeight: "700", letterSpacing: 0.6 },
-  heading: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 25, fontWeight: "700", marginTop: 8 },
+  heading: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "600", marginTop: 8 },
   body: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 7 },
   metrics: { borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   metric: { paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: "#DADCE0" , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 12},
