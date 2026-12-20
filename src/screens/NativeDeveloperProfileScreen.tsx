@@ -183,9 +183,9 @@ export default function NativeDeveloperProfileScreen({
             <View style={styles.identityCopy}>
               <View style={styles.nameRow}>
                 <Text style={styles.name}>{displayName}</Text>
-                {profile?.kyc_status === "approved" ? <Ionicons name="checkmark-circle" size={19} color={BLUE} /> : null}
+                {profile?.kyc_status === "approved" ? <Ionicons name="checkmark-circle" size={21} color="#0866FF" /> : null}
               </View>
-              {profile?.kyc_status === "approved" ? <Text style={styles.verified}>Verified developer</Text> : null}
+
             </View>
           </View>
           {profile?.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   identityCopy: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   name: { flexShrink: 1, color: "#1F1F1F", fontFamily: "Roboto", fontSize: 24, fontWeight: "700" },
-  verified: { fontFamily: "Roboto", color: BLUE, fontSize: 12, fontWeight: "700", marginTop: 3 , borderRadius: 999},
+
   bio: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 13 },
   profileActions: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16 },
   followButton: { minHeight: 42, flex: 1, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#D3E3FD" },
