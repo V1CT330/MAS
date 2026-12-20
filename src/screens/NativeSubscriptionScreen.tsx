@@ -57,7 +57,7 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
 
   if (loading) return <View style={s.center}><ActivityIndicator color="#0B57D0" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content}>
-    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back-outline" size={20} color="#0B57D0" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
+    
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Premium developer tools</Text>
     <Text style={s.copy}>Developer Pro is postponed while MAS completes launch readiness.</Text>
