@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
 
   backButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", marginBottom: 12, borderRadius: 12, backgroundColor: "#F1F5F9" },
   content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 },
-  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "#E8EDF4", backgroundColor: "#FFFFFF" },
+  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 16, borderWidth: 0, borderColor: "transparent", backgroundColor: "#FFFFFF" },
   appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 5 },
   iconFallback: { alignItems: "center", justifyContent: "center" },
   iconLetter: { fontSize: 26, fontWeight: "800", color: BLUE },
