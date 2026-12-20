@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
 import type { StoreListing } from "./StoreScreen";
 import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
+import NativeDeveloperInboxScreen from "./NativeDeveloperInboxScreen";
 
 const BLUE = "#0B57D0";
 
@@ -46,7 +47,6 @@ const socialLinks: Array<{ key: keyof DeveloperProfile; label: string }> = [
   { key: "website_url", label: "Website" },
   { key: "github_url", label: "GitHub" },
   { key: "portfolio_url", label: "Portfolio" },
-  { key: "facebook_url", label: "Facebook" },
   { key: "x_url", label: "X" },
   { key: "linkedin_url", label: "LinkedIn" },
   { key: "instagram_url", label: "Instagram" },
@@ -70,12 +70,20 @@ export default function NativeDeveloperProfileScreen({
   const [listings, setListings] = useState<ProfileListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [following, setFollowing] = useState(false);
+  const [followerCount, setFollowerCount] = useState(0);
+  const [followBusy, setFollowBusy] = useState(false);
+  const [messageOpen, setMessageOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [profileResult, listingResult, projectResult] = await Promise.all([
+      const authResult = await supabase.auth.getUser();
+      const viewerId = authResult.data.user?.id ?? null;
+      setCurrentUserId(viewerId);
+      const [profileResult, listingResult, projectResult, followCountResult, followStateResult] = await Promise.all([
         supabase.from("public_profiles")
           .select("id,display_name,developer_name,avatar_url,kyc_status,bio,cover_image_url,website_url,github_url,portfolio_url,facebook_url,x_url,linkedin_url,instagram_url,youtube_url")
           .eq("id", developerId).maybeSingle(),
@@ -85,10 +93,16 @@ export default function NativeDeveloperProfileScreen({
         (supabase as any).from("developer_portfolio_projects")
           .select("id,title,description,project_type,url,image_url,created_at")
           .eq("developer_id", developerId).order("created_at", { ascending: false }),
+        supabase.from("developer_follows").select("id", { count: "exact", head: true }).eq("developer_id", developerId),
+        viewerId ? supabase.from("developer_follows").select("id").eq("developer_id", developerId).eq("follower_id", viewerId).maybeSingle() : Promise.resolve({ data: null, error: null }),
       ]);
       if (profileResult.error) throw profileResult.error;
       if (!profileResult.data) throw new Error("This developer profile could not be found.");
       const nextProfile = profileResult.data as DeveloperProfile;
+      if (followCountResult.error) throw followCountResult.error;
+      if (followStateResult.error) throw followStateResult.error;
+      setFollowerCount(followCountResult.count ?? 0);
+      setFollowing(Boolean(followStateResult.data));
       setProfile(nextProfile);
 
       if (listingResult.error) {
@@ -129,6 +143,24 @@ export default function NativeDeveloperProfileScreen({
 
   const displayName = profile?.developer_name || profile?.display_name || "Developer";
 
+  const toggleFollow = async () => {
+    if (!currentUserId) { setError("Sign in to follow this developer."); return; }
+    if (currentUserId === developerId) { setError("You cannot follow your own developer profile."); return; }
+    setFollowBusy(true); setError("");
+    try {
+      if (following) {
+        const { error: deleteError } = await supabase.from("developer_follows").delete().eq("developer_id", developerId).eq("follower_id", currentUserId);
+        if (deleteError) throw deleteError;
+        setFollowing(false); setFollowerCount(value => Math.max(0, value - 1));
+      } else {
+        const { error: insertError } = await supabase.from("developer_follows").insert({ developer_id: developerId, follower_id: currentUserId });
+        if (insertError) throw insertError;
+        setFollowing(true); setFollowerCount(value => value + 1);
+      }
+    } catch (followError) { setError(followError instanceof Error ? followError.message : "Could not update your follow."); }
+    finally { setFollowBusy(false); }
+  };
+
   const openExternal = async (value: string) => {
     try {
       const url = new URL(value);
@@ -139,13 +171,11 @@ export default function NativeDeveloperProfileScreen({
     }
   };
 
+  if (messageOpen) return <NativeDeveloperInboxScreen initialRecipientId={developerId} onBack={() => setMessageOpen(false)} />;
+
   return (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color={BLUE} />
-          <Text style={styles.backButtonText}>Back</Text>
-        </TouchableOpacity>
         {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.cover} resizeMode="cover" /> : <View style={styles.coverFallback} />}
         <View style={styles.identityCard}>
           <View style={styles.identityRow}>
@@ -161,6 +191,11 @@ export default function NativeDeveloperProfileScreen({
             </View>
           </View>
           {profile?.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
+          <View style={styles.profileActions}>
+            {currentUserId !== developerId ? <TouchableOpacity accessibilityRole="button" disabled={followBusy} onPress={() => void toggleFollow()} style={[styles.followButton, following && styles.followingButton]}><Text style={[styles.followButtonText, following && styles.followingButtonText]}>{followBusy ? "Please wait…" : following ? "Following" : "Follow"}</Text></TouchableOpacity> : null}
+            {currentUserId !== developerId ? <TouchableOpacity accessibilityRole="button" onPress={() => setMessageOpen(true)} style={styles.messageButton}><Ionicons name="chatbubble-outline" size={16} color={BLUE} /><Text style={styles.messageButtonText}>Message</Text></TouchableOpacity> : null}
+          </View>
+          <Text style={styles.followerCount}>{followerCount.toLocaleString()} followers</Text>
           <View style={styles.socialRow}>
             {socialLinks.map((item) => {
               const value = profile?.[item.key];
@@ -226,8 +261,6 @@ export default function NativeDeveloperProfileScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { paddingBottom: 36 },
-  backButton: { minHeight: 44, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 16, marginTop: 8 },
-  backButtonText: { color: BLUE, fontSize: 13, fontWeight: "700" },
   cover: { width: "100%", height: 150, backgroundColor: "#D3E3FD" },
   coverFallback: { width: "100%", height: 112, backgroundColor: "#D3E3FD" },
   identityCard:  { marginHorizontal: 16, marginTop: 12, padding: 0, borderRadius: 0, borderWidth: 0, backgroundColor: "transparent" },
@@ -237,14 +270,22 @@ const styles = StyleSheet.create({
   avatarLetter: { color: BLUE, fontSize: 24, fontWeight: "800" },
   identityCopy: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  name: { flexShrink: 1, color: "#1F1F1F", fontSize: 20, fontWeight: "800" },
+  name: { flexShrink: 1, color: "#1F1F1F", fontFamily: "Roboto", fontSize: 24, fontWeight: "700" },
   verified: { color: BLUE, fontSize: 12, fontWeight: "700", marginTop: 3 , borderRadius: 999},
   bio: { color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 13 },
+  profileActions: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16 },
+  followButton: { minHeight: 42, flex: 1, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#D3E3FD" },
+  followButtonText: { fontFamily: "Roboto", color: BLUE, fontSize: 14, fontWeight: "700" },
+  followingButton: { backgroundColor: "#F1F3F4" },
+  followingButtonText: { color: "#3C4043" },
+  messageButton: { minHeight: 42, flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 999, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF" },
+  messageButtonText: { fontFamily: "Roboto", color: BLUE, fontSize: 14, fontWeight: "700" },
+  followerCount: { fontFamily: "Roboto", color: "#5F6368", fontSize: 12, marginTop: 8 },
   socialRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
   socialLink: { minHeight: 34, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, borderRadius: 17, backgroundColor: "#D3E3FD" },
   socialText: { color: BLUE, fontSize: 11, fontWeight: "700" },
   section: { marginTop: 22, paddingHorizontal: 16 },
-  sectionTitle: { color: "#1F1F1F", fontSize: 18, fontWeight: "800" },
+  sectionTitle: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 20, fontWeight: "700" },
   sectionSubtitle: { color: "#444746", fontSize: 12, marginTop: 4, marginBottom: 10 },
   projectCard:  { borderWidth: 0, borderRadius: 0, overflow: "visible", backgroundColor: "transparent", marginTop: 14, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   projectImage: { width: "100%", height: 142, backgroundColor: "#F1F5F9" },
