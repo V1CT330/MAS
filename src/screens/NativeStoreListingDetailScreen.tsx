@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
   secondaryText: { color: BLUE, fontSize: 14, fontWeight: "700" },
   disabled: { opacity: 0.55 },
   notice: { marginTop: 10, padding: 11, borderRadius: 9, backgroundColor: "#D3E3FD", color: "#1D4ED8", fontSize: 12, lineHeight: 17 },
-  error: { marginBottom: 10, padding: 10, borderRadius: 8, backgroundColor: "#FFF7ED", color: "#9A3412", fontSize: 12 },
+  error: { marginBottom: 10, padding: 10, borderRadius: 8, backgroundColor: "#E7F3FF", color: "#0866FF", fontSize: 12 },
   section: { marginTop: 20 },
   sectionTitle: { fontSize: 18, fontWeight: "800", color: "#1F1F1F", marginBottom: 10 },
   screenshots: { gap: 12, paddingVertical: 4, paddingRight: 8 },
