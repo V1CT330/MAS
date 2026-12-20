@@ -174,12 +174,14 @@ export default function NativeDeveloperProfileScreen({
   return (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.cover} resizeMode="cover" /> : <View style={styles.coverFallback} />}
+        <View style={styles.coverStage}>
+          {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.cover} resizeMode="cover" /> : <View style={styles.coverFallback} />}
+          <View style={styles.avatarShell}>
+            {avatarUrl ? <Image source={{ uri: avatarUrl }} style={styles.avatar} /> : <Text style={styles.avatarLetter}>{displayName.slice(0, 1).toUpperCase()}</Text>}
+          </View>
+        </View>
         <View style={styles.identityCard}>
           <View style={styles.identityRow}>
-            <View style={styles.avatarShell}>
-              {avatarUrl ? <Image source={{ uri: avatarUrl }} style={styles.avatar} /> : <Text style={styles.avatarLetter}>{displayName.slice(0, 1).toUpperCase()}</Text>}
-            </View>
             <View style={styles.identityCopy}>
               <View style={styles.nameRow}>
                 <Text style={styles.name}>{displayName}</Text>
@@ -259,12 +261,13 @@ export default function NativeDeveloperProfileScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { paddingBottom: 36 },
+  coverStage: { width: "100%", height: 150, position: "relative", marginBottom: 42 },
   cover: { width: "100%", height: 150, backgroundColor: "#D3E3FD" },
-  coverFallback: { width: "100%", height: 112, backgroundColor: "#D3E3FD" },
-  identityCard:  { marginHorizontal: 16, marginTop: 12, padding: 0, borderRadius: 0, borderWidth: 0, backgroundColor: "transparent" },
+  coverFallback: { width: "100%", height: 150, backgroundColor: "#D3E3FD" },
+  identityCard:  { marginHorizontal: 16, marginTop: 0, padding: 0, borderRadius: 0, borderWidth: 0, backgroundColor: "transparent" },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  avatarShell: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: "#D7E6FA", backgroundColor: "#F1F6FD", overflow: "hidden", alignItems: "center", justifyContent: "center" },
-  avatar: { width: 64, height: 64, borderRadius: 32 },
+  avatarShell: { position: "absolute", left: 32, bottom: -44, width: 88, height: 88, borderRadius: 44, borderWidth: 4, borderColor: "#FFFFFF", backgroundColor: "#F1F6FD", overflow: "hidden", alignItems: "center", justifyContent: "center", elevation: 3, shadowColor: "#000000", shadowOpacity: 0.12, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
+  avatar: { width: 80, height: 80, borderRadius: 40 },
   avatarLetter: { color: BLUE, fontSize: 24, fontWeight: "800" },
   identityCopy: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
