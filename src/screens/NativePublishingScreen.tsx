@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import { CATEGORIES, slugify, type ListingKind } from "../shared/mas-core";
@@ -219,7 +219,7 @@ export default function NativePublishingScreen({ onSaved }: Props) {
     { value: "extension", label: "Browser extension" },
   ];
 
-  return <View style={styles.content}>
+  return <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
     <View style={styles.intro}>
       <Text style={styles.eyebrow}>PUBLISHING</Text>
       <Text style={styles.heading}>Create a listing</Text>
@@ -306,28 +306,29 @@ export default function NativePublishingScreen({ onSaved }: Props) {
       </TouchableOpacity>
       {message ? <Text style={styles.message}>{message}</Text> : null}
     </View>
-  </View>;
+  </ScrollView>;
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, paddingBottom: 36 },
-  intro: { marginBottom: 14 },
-  eyebrow: { fontFamily: "Roboto", color: "#5F6B7A", fontSize: 12, fontWeight: "700", letterSpacing: 1.1 },
-  heading: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "700", marginTop: 4 },
-  subheading: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 19, marginTop: 6 },
+  content: { flex: 1, backgroundColor: "#FFFFFF" },
+  contentContainer: { width: "100%", maxWidth: 760, alignSelf: "center", paddingHorizontal: 20, paddingTop: 20, paddingBottom: 48 },
+  intro: { marginBottom: 20 },
+  eyebrow: { fontFamily: "Roboto", color: "#5F6368", fontSize: 11, fontWeight: "600", letterSpacing: 0.7 },
+  heading: { fontFamily: "Roboto", color: "#202124", fontSize: 24, lineHeight: 30, fontWeight: "600", marginTop: 5 },
+  subheading: { fontFamily: "Roboto", color: "#5F6368", fontSize: 14, lineHeight: 21, marginTop: 8 },
   panel: { padding: 0, backgroundColor: "#FFFFFF", borderColor: "transparent", borderWidth: 0, borderRadius: 0 },
-  label: { fontFamily: "Roboto", color: "#3C4043", fontSize: 13, fontWeight: "700", marginTop: 13, marginBottom: 7 },
+  label: { fontFamily: "Roboto", color: "#202124", fontSize: 14, fontWeight: "500", marginTop: 18, marginBottom: 8 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { minHeight: 48, justifyContent: "center", borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 9 },
-  chipActive: { backgroundColor: "#D3E3FD", borderColor: "#8AB4F8" },
-  chipText: { fontFamily: "Roboto", color: "#444746", fontSize: 12, fontWeight: "600" },
-  chipTextActive: { color: "#174EA6" },
-  input: { fontFamily: "Roboto", minHeight: 60, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 8, paddingHorizontal: 20, color: "#1F1F1F", backgroundColor: "#FFF", marginBottom: 4, fontSize: 14 },
-  multiline: { minHeight: 140, paddingTop: 16 },
-  fileButton: { borderWidth: 1, borderColor: "#DADCE0", borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12, backgroundColor: "#FFFFFF", minHeight: 60, justifyContent: "center" },
+  chip: { minHeight: 40, justifyContent: "center", borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
+  chipActive: { backgroundColor: "#E7F3FF", borderColor: "#0866FF" },
+  chipText: { fontFamily: "Roboto", color: "#5F6368", fontSize: 13, fontWeight: "500" },
+  chipTextActive: { color: "#0866FF" },
+  input: { fontFamily: "Roboto", minHeight: 50, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 10, paddingHorizontal: 15, color: "#202124", backgroundColor: "#FFFFFF", marginBottom: 2, fontSize: 14 },
+  multiline: { minHeight: 120, paddingTop: 14 },
+  fileButton: { borderWidth: 1, borderColor: "#DADCE0", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: "#FFFFFF", minHeight: 56, justifyContent: "center" },
   fileTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 14, fontWeight: "600" },
   helper: { fontFamily: "Roboto", color: "#444746", fontSize: 12, marginTop: 4 },
-  primaryButton: { marginTop: 18, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  primaryButton: { marginTop: 24, minHeight: 48, borderRadius: 999, borderWidth: 0, borderColor: "#0866FF", backgroundColor: "#0866FF", alignItems: "center", justifyContent: "center", paddingHorizontal: 20, elevation: 0 },
   primaryText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 14, fontWeight: "700", letterSpacing: 0.2, textAlign: "center" },
   disabled: { opacity: 0.72 },
   message: { fontFamily: "Roboto", color: "#3C4043", fontSize: 13, lineHeight: 18, marginTop: 12 },
