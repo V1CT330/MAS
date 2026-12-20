@@ -55,11 +55,9 @@ const socialLinks: Array<{ key: keyof DeveloperProfile; label: string }> = [
 
 export default function NativeDeveloperProfileScreen({
   developerId,
-  onBack,
   onOpenListing,
 }: {
   developerId: string;
-  onBack: () => void;
   onOpenListing: (listing: ProfileListing) => void;
 }) {
   const [profile, setProfile] = useState<DeveloperProfile | null>(null);
