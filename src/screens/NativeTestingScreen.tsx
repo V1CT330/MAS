@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   name: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 13, fontWeight: "700" },
   meta: { fontFamily: "Roboto", color: "#444746", fontSize: 12, marginTop: 4 },
-  status: { fontFamily: "Roboto", color: "#35506F", backgroundColor: "#EFF4FA", borderRadius: 999, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 12, fontWeight: "700" },
+  status: { fontFamily: "Roboto", color: "#0866FF", backgroundColor: "#E7F3FF", borderRadius: 6, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 12, fontWeight: "700" },
   primary: { marginTop: 14, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   primaryText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 14, fontWeight: "700", letterSpacing: 0.2, textAlign: "center" },
   error: { backgroundColor: "#FFF7ED", borderRadius: 10, padding: 12, marginTop: 14 },
