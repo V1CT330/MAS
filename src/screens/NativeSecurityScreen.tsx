@@ -42,7 +42,7 @@ export default function NativeSecurityScreen({onBack}:{onBack:()=>void}) {
  };
 
  return <ScrollView style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-  <TouchableOpacity onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={19} color={BLUE}/><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
+  
   <Text style={s.eyebrow}>ACCOUNT PROTECTION</Text><Text style={s.title}>Security</Text><Text style={s.copy}>Manage account recovery information and review recorded sign-ins.</Text>
   <View style={s.panel}>
    <View style={s.row}><Text style={s.panelTitle}>Multi-factor authentication</Text><Text style={s.badge}>Not enabled</Text></View>
