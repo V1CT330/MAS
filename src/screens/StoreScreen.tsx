@@ -407,7 +407,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
     { value: "website", label: "Websites" },
   ];
 
-  return developerProfileId ? <NativeDeveloperProfileScreen developerId={developerProfileId} onBack={goBack} onOpenListing={openListing} /> : selected ? <NativeStoreListingDetailScreen listing={selected} onBack={goBack} onRequireAuth={onRequireAuth} onOpenDeveloperProfile={openDeveloperProfile} similarListings={listings} onOpenSimilar={openListing} /> : activeShelf ? (
+  return developerProfileId ? <NativeDeveloperProfileScreen developerId={developerProfileId} onOpenListing={openListing} /> : selected ? <NativeStoreListingDetailScreen listing={selected} onBack={goBack} onRequireAuth={onRequireAuth} onOpenDeveloperProfile={openDeveloperProfile} similarListings={listings} onOpenSimilar={openListing} /> : activeShelf ? (
     <View style={styles.root}>
       <View style={styles.shelfPageHeader}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to store" onPress={goBack} style={styles.shelfPageBack}><Ionicons name="arrow-back" size={22} color="#202124" /></TouchableOpacity>
