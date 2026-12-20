@@ -7,9 +7,7 @@ type Props = { onBack: () => void; onOpenSubscription: () => void };
 export default function NativeWalletScreen({ onBack, onOpenSubscription }: Props) {
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
-      <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.backText}>Developer dashboard</Text>
-      </TouchableOpacity>
+      
       <View style={styles.intro}>
         <Text style={styles.eyebrow}>WALLET STATUS · SETUP PENDING</Text>
         <Text style={styles.heading}>Earnings ledger not connected</Text>
@@ -41,7 +39,7 @@ const styles = StyleSheet.create({
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 10, marginBottom: 8 },
   backText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "700" },
   intro: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
-  eyebrow: { fontFamily: "Roboto", color: "#A16207", fontSize: 12, fontWeight: "700", letterSpacing: 0.6 },
+  eyebrow: { fontFamily: "Roboto", color: "#0866FF", fontSize: 12, fontWeight: "700", letterSpacing: 0.6 },
   heading: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "600", marginTop: 8 },
   body: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 7 },
   metrics: { borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
@@ -52,5 +50,5 @@ const styles = StyleSheet.create({
   infoTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 16, fontWeight: "700" },
   link: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 13, fontWeight: "700", marginTop: 9 },
   subscriptionLink: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  warning: { fontFamily: "Roboto", color: "#A16207", fontSize: 13, fontWeight: "700", marginTop: 9 },
+  warning: { fontFamily: "Roboto", color: "#0866FF", fontSize: 13, fontWeight: "700", marginTop: 9 },
 });
