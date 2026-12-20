@@ -79,9 +79,16 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
     if (!userId || !selectedPerson || !draft.trim() || busy) return;
     if (draft.trim().length > 4000) { setError("Messages are limited to 4,000 characters."); return; }
     setBusy(true); setError("");
-    const { error: sendError } = await supabase.from("social_messages").insert({ sender_id: userId, recipient_id: selectedPerson, body: draft.trim() });
-    if (sendError) setError(sendError.message); else { setDraft(""); await load(); }
-    setBusy(false);
+    try {
+      const { error: sendError } = await supabase.from("social_messages").insert({ sender_id: userId, recipient_id: selectedPerson, body: draft.trim() });
+      if (sendError) throw sendError;
+      setDraft("");
+      await load();
+    } catch (sendError) {
+      setError(sendError instanceof Error ? sendError.message : "Could not send this message.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const personName = (id: string) => people[id]?.developer_name || people[id]?.display_name || "MAS member";
