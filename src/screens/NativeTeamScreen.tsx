@@ -145,7 +145,7 @@ export default function NativeTeamScreen({ onBack, onUpgrade }: Props) {
 
   return <View style={styles.root}>
     <View style={styles.header}>
-      <TouchableOpacity onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color={BLUE} /><Text style={styles.backText}>Developer dashboard</Text></TouchableOpacity>
+      
       <Text style={styles.eyebrow}>WORKSPACE MANAGEMENT</Text>
       <Text style={styles.title}>Team collaboration</Text>
       <Text style={styles.subtitle}>Invite collaborators, manage access and review workspace activity.</Text>
