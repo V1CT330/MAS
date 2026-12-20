@@ -1193,7 +1193,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
           {profileAvatarUrls[id] ? <Image source={{uri:profileAvatarUrls[id]}} style={s.avatarLarge} resizeMode="cover" onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.avatarLarge}><Text style={s.avatarText}>{name(id).slice(0,1).toUpperCase()}</Text></View>}
           {isOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Update profile photo" disabled={!!profileMediaBusy} onPress={()=>void pickProfileImage("avatar")} style={s.avatarCamera}>{profileMediaBusy==="avatar"?<ActivityIndicator size="small" color="#FFFFFF"/>:<MaterialCommunityIcons name="camera" size={14} color="#FFFFFF"/>}</TouchableOpacity> : null}
         </View>
-        <View style={s.profileNameBlock}><View style={s.verifiedNameRow}><Text style={s.profileDisplayName}>{name(id)}</Text>{p.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><MaterialCommunityIcons name="check-decagram" size={14} color="#FFFFFF" /></View> : null}</View>{p.kyc_status === "approved" ? <Text style={s.verifiedLabel}>Verified developer</Text> : null}</View>
+        <View style={s.profileNameBlock}><View style={s.verifiedNameRow}><Text style={s.profileDisplayName}>{name(id)}</Text>{p.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={18} color="#0866FF" /> : null}</View>{p.kyc_status === "approved" ? <Text style={s.verifiedLabel}>Verified developer</Text> : null}</View>
       </View>
       {p.bio ? <TouchableOpacity accessibilityRole="button" onPress={openProfileEditor}><Text style={s.profileBio}>{p.bio}</Text></TouchableOpacity> : isOwner ? <TouchableOpacity accessibilityRole="button" onPress={openProfileEditor} style={s.addBioLink}><Text style={s.addBioText}>Add a bio...</Text></TouchableOpacity> : null}
       <View style={s.profileActionRow}>
@@ -1242,7 +1242,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
             <View style={s.postAuthorTap}>
               {profileAvatarUrls[id] ? <Image source={{uri:profileAvatarUrls[id]}} style={s.postAvatar} onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.postAvatarFallback}><Text style={s.postAvatarText}>{name(id).slice(0,1).toUpperCase()}</Text></View>}
               <View style={s.postAuthorMeta}>
-                <View style={s.verifiedNameRow}><Text style={s.postAuthorName}>{name(id)}</Text>{p.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><MaterialCommunityIcons name="check-decagram" size={14} color="#FFFFFF" /></View> : null}</View>
+                <View style={s.verifiedNameRow}><Text style={s.postAuthorName}>{name(id)}</Text>{p.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={18} color="#0866FF" /> : null}</View>
                 <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()}</Text>
               </View>
             </View>
@@ -1451,7 +1451,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
               <TouchableOpacity style={s.postAuthorTap} onPress={() => {setProfilePage(post.author_id);setSection("Feed");}}>
                 {profileAvatarUrls[post.author_id] ? <Image source={{uri:profileAvatarUrls[post.author_id]}} style={s.postAvatar} onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[post.author_id]; return next; })} /> : <View style={s.postAvatarFallback}><Text style={s.postAvatarText}>{name(post.author_id).slice(0,1).toUpperCase()}</Text></View>}
                 <View style={s.postAuthorMeta}>
-                  <View style={s.verifiedNameRow}><Text style={s.postAuthorName}>{name(post.author_id)}</Text>{profiles[post.author_id]?.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><MaterialCommunityIcons name="check-decagram" size={14} color="#FFFFFF" /></View> : null}</View>
+                  <View style={s.verifiedNameRow}><Text style={s.postAuthorName}>{name(post.author_id)}</Text>{profiles[post.author_id]?.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={18} color="#0866FF" /> : null}</View>
                   <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()} · 🌐</Text>
                 </View>
               </TouchableOpacity>
@@ -1504,7 +1504,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
             <View style={s.personMain}>
               {profileAvatarUrls[person.id] ? <Image source={{uri:profileAvatarUrls[person.id]}} style={s.friendAvatar} /> : <View style={s.friendAvatarFallback}><Text style={s.friendAvatarText}>{name(person.id).slice(0,1).toUpperCase()}</Text></View>}
               <TouchableOpacity style={s.personDetails} onPress={() => setProfilePage(person.id)}>
-                <View style={s.friendNameRow}><Text numberOfLines={1} ellipsizeMode="tail" style={[s.authorName,s.friendName]}>{name(person.id)}</Text>{person.kyc_status === "approved" ? <View accessibilityLabel="Verified developer" style={s.verifiedBadge}><MaterialCommunityIcons name="check-decagram" size={14} color="#FFFFFF" /></View> : null}</View>
+                <View style={s.friendNameRow}><Text numberOfLines={1} ellipsizeMode="tail" style={[s.authorName,s.friendName]}>{name(person.id)}</Text>{person.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={18} color="#0866FF" /> : null}</View>
                 <Text numberOfLines={1} ellipsizeMode="tail" style={s.muted}>{person.bio || "MAS member"}</Text>
               </TouchableOpacity>
             </View>
@@ -2498,7 +2498,7 @@ monetizationEligibilityRow:{flexDirection:"row",alignItems:"flex-start",gap:9,ma
 monetizationEligibilityText:{flex:1,fontSize:12,lineHeight:18,color:"#3F4752"},
 monetizationModalFootnote:{fontSize:10,lineHeight:15,color:"#737B86",marginTop:8},
 monetizationModalDone:{height:46,borderRadius:9,backgroundColor:BLUE,alignItems:"center",justifyContent:"center",marginTop:18},
-monetizationModalDoneText:{fontSize:14,fontWeight:"800",color:"#FFFFFF"},verifiedNameRow:{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap"},verifiedBadge:{width:18,height:18,borderRadius:9,backgroundColor:BLUE,alignItems:"center",justifyContent:"center"},verifiedLabel:{color:"#444746",fontSize:11,fontWeight:"600",marginTop:2},friendActionButton:{width:"100%",height:48,minHeight:48},friendButton:{width:"100%",height:48,minHeight:48,flexDirection:"row",gap:6,paddingHorizontal:6,borderRadius:8,borderWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFF",alignItems:"center",justifyContent:"center"},friendButtonText:{color:BLUE,fontSize:12,fontWeight:"700"},profilePage:{backgroundColor:"#FFFFFF",borderRadius:0,overflow:"hidden",paddingBottom:18,marginTop:0},
+monetizationModalDoneText:{fontSize:14,fontWeight:"800",color:"#FFFFFF"},verifiedNameRow:{flexDirection:"row",alignItems:"center",gap:6,flexWrap:"wrap"},verifiedLabel:{color:"#444746",fontSize:11,fontWeight:"600",marginTop:2},friendActionButton:{width:"100%",height:48,minHeight:48},friendButton:{width:"100%",height:48,minHeight:48,flexDirection:"row",gap:6,paddingHorizontal:6,borderRadius:8,borderWidth:1,borderColor:"#DADCE0",backgroundColor:"#FFF",alignItems:"center",justifyContent:"center"},friendButtonText:{color:BLUE,fontSize:12,fontWeight:"700"},profilePage:{backgroundColor:"#FFFFFF",borderRadius:0,overflow:"hidden",paddingBottom:18,marginTop:0},
 profileEditorOverlay:{position:"absolute",top:0,left:0,right:0,bottom:0,zIndex:50,backgroundColor:"rgba(0,0,0,0.45)",justifyContent:"flex-end"},
 profileEditorPanel:{backgroundColor:"#FFFFFF",borderTopLeftRadius:18,borderTopRightRadius:18,paddingHorizontal:18,paddingTop:16,paddingBottom:28},
 profileEditorHeader:{height:44,flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:14},
