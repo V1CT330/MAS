@@ -71,7 +71,7 @@ export default function NativeSpotlightScreen({ onBack }: { onBack: () => void }
   };
 
   return <ScrollView style={s.screen} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-    <TouchableOpacity onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={19} color={BLUE}/><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
+    
     <Text style={s.eyebrow}>GROW YOUR VISIBILITY</Text>
     <Text style={s.title}>Spotlight</Text>
     <Text style={s.copy}>Apply for opportunities that introduce your products and work to the MAS community.</Text>
