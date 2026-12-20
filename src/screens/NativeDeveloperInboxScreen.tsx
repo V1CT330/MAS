@@ -126,7 +126,7 @@ const s = StyleSheet.create({
   threadHost:{flex:1,minHeight:0},
   thread:{flex:1},
   threadContent:{padding:16,gap:10,flexGrow:1,justifyContent:"flex-end"},
-  bubble:{maxWidth:"84%",padding:11,borderRadius:16},
+  bubble:{maxWidth:"84%",padding:11,borderRadius: 12},
   mine:{alignSelf:"flex-end",backgroundColor:"#D3E3FD",borderBottomRightRadius:4},
   theirs:{alignSelf:"flex-start",backgroundColor:"#F1F3F4",borderBottomLeftRadius:4},
   mineText:{fontFamily:"Roboto",fontSize:14,color:"#202124"},
