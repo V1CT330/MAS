@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   backText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "600" },
   header: { gap: 3, marginBottom: 4 },
   eyebrow: { fontFamily: "Roboto", color: "#5F78A0", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
-  title: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 26, fontWeight: "700", marginTop: 4 },
+  title: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "600", marginTop: 4 },
   copy: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 4 },
   section: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0", gap: 10 },
   sectionTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 18, fontWeight: "700" },
