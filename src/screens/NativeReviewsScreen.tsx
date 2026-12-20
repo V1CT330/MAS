@@ -79,9 +79,7 @@ export default function NativeReviewsScreen({ onBack, onSelectListing }: Props) 
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
-      <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.backText}>Developer dashboard</Text>
-      </TouchableOpacity>
+      
       <Text style={styles.eyebrow}>PRODUCT FEEDBACK</Text>
       <Text style={styles.title}>Reviews</Text>
       <Text style={styles.description}>Ratings and feedback across your products, newest first.</Text>
@@ -157,12 +155,12 @@ const styles = StyleSheet.create({
   replyRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#DADCE0" },
   replyStatus: { fontFamily: "Roboto", fontSize: 11, fontWeight: "700" },
   replied: { color: "#0B57D0" },
-  pending: { color: "#9A6700" },
+  pending: { color: "#0866FF" },
   openButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
   openText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "700" },
   openContent: { flexDirection: "row", alignItems: "center", gap: 4 },
-  error: { backgroundColor: "#FFF7ED", borderColor: "#FED7AA", borderWidth: 1, borderRadius: 10, padding: 12 },
-  errorText: { fontFamily: "Roboto", color: "#9A3412", fontSize: 13, lineHeight: 18 },
+  error: { backgroundColor: "#E7F3FF", borderColor: "#AECBFA", borderWidth: 1, borderRadius: 10, padding: 12 },
+  errorText: { fontFamily: "Roboto", color: "#0866FF", fontSize: 13, lineHeight: 18 },
   action: { marginTop: 10, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   actionText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 14, fontWeight: "700", letterSpacing: 0.2, textAlign: "center" },
 });
