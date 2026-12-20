@@ -19,6 +19,7 @@ import NativeAdvertiseScreen from "./NativeAdvertiseScreen";
 import NativeSpotlightScreen from "./NativeSpotlightScreen";
 import NativeSecurityScreen from "./NativeSecurityScreen";
 import NativeDeveloperProfileScreen from "./NativeDeveloperProfileScreen";
+import NativeDeveloperInboxScreen from "./NativeDeveloperInboxScreen";
 import SocialScreen from "./SocialScreen";
 
 type Product = { id: string; name: string; kind: string; status: string; downloads: number | null; rating_avg: number | null; rating_count: number | null; updated_at: string; tagline: string | null; description: string | null; category: string; icon_url: string | null; screenshots: string[] | null; website_url: string | null };
@@ -43,7 +44,7 @@ const readinessScore = (product: Product) => {
   return Math.round(checks.filter(Boolean).length * 100 / checks.length);
 };
 type ProductStatus = "all" | "published" | "pending" | "draft" | "rejected" | "archived";
-type DeveloperWorkflow = "dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources" | "team" | "wallet" | "testing" | "advertise" | "spotlight" | "security" | "social" | "profile";
+type DeveloperWorkflow = "dashboard" | "publishing" | "listing" | "analytics" | "verification" | "subscription" | "settings" | "notifications" | "quality" | "reviews" | "resources" | "team" | "wallet" | "testing" | "advertise" | "spotlight" | "security" | "social" | "profile" | "inbox";
 
 const STATUS_FILTERS: ProductStatus[] = ["all", "published", "pending", "draft", "rejected", "archived"];
 const displayStatus = (value: string) => value === "published" ? "Live" : value === "pending" ? "In review" : value.charAt(0).toUpperCase() + value.slice(1);
@@ -63,6 +64,7 @@ const DRAWER_GROUPS = [
     items: [
       { title: "Dashboard", path: "/console", icon: "grid-outline", workflow: "dashboard" },
       { title: "Social", path: "/console/social", icon: "globe-outline", workflow: "social" },
+      { title: "Inbox", path: "/console/messages", icon: "chatbubble-ellipses-outline", workflow: "inbox" },
     ],
   },
   {
@@ -355,6 +357,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       case "/console":
       case "/console/products": setActiveWorkflow("dashboard"); setStatusFilter("all"); setSearch(""); break;
       case "/console/social": setActiveWorkflow("social"); break;
+      case "/console/messages": setActiveWorkflow("inbox"); break;
       case "/console/store": setActiveWorkflow("profile"); break;
       case "/upload": setActiveWorkflow("publishing"); break;
       case "/console/analytics": setActiveWorkflow("analytics"); break;
@@ -447,6 +450,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   if (userId && authorizedUserId === userId && activeWorkflow === "analytics") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAnalyticsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (activeWorkflow === "social") return <View style={styles.socialFullScreen}><SocialScreen exitLabel="Developer Mode" onOpenListing={(slug) => { const match = products.find((product) => product.id === slug || product.name === slug); if (match) openListingFrom(match.id, "dashboard"); }} onRequireAuth={() => setError("Sign in again to continue using Social.")} onExit={() => { setMenuOpen(false); setActiveWorkflow("dashboard"); }} /></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "profile") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperProfileScreen developerId={userId} onBack={() => setActiveWorkflow("dashboard")} onOpenListing={(listing) => openListingFrom(listing.id, "profile")} /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "inbox") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperInboxScreen onBack={() => setActiveWorkflow("dashboard")} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "quality") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeQualityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onStartListing={() => setActiveWorkflow("publishing")} onSelectListing={(listingId) => openListingFrom(listingId, "quality")} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "reviews") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeReviewsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onSelectListing={(listingId) => openListingFrom(listingId, "reviews")} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "verification") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeVerificationScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
