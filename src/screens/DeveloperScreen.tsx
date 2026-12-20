@@ -456,7 +456,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   if (userId && authorizedUserId === userId && activeWorkflow === "verification") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeVerificationScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "subscription") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeSubscriptionScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "settings") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperSettingsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (userId && authorizedUserId === userId && activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><TouchableOpacity accessibilityRole="button" onPress={() => setActiveWorkflow("dashboard")} style={styles.workflowBack}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.workflowBackText}>Developer dashboard</Text></TouchableOpacity><NotificationsScreen scope="developer" /></View></View>;
+  if (userId && authorizedUserId === userId && activeWorkflow === "notifications") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NotificationsScreen scope="developer" /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "resources") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeResourcesScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "team") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeTeamScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onUpgrade={() => setActiveWorkflow("subscription")} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "wallet") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeWalletScreen onBack={() => setActiveWorkflow("dashboard")} onOpenSubscription={() => setActiveWorkflow("subscription")} /></View></View>;
@@ -860,11 +860,11 @@ const styles = StyleSheet.create({
   buttonText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 14, fontWeight: "700", letterSpacing: 0.2, textAlign: "center" },
   toolRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
   toolCopy: { flex: 1, minWidth: 0 }, linkTitle: { fontFamily: "Roboto", color: "#2869B7", fontSize: 14, fontWeight: "700" },
-  error: { fontFamily: "Roboto", marginTop: 12, padding: 12, borderRadius: 8, color: "#9A3412", backgroundColor: "#FFF7ED", fontSize: 13, lineHeight: 19 },
+  error: { fontFamily: "Roboto", marginTop: 12, padding: 12, borderRadius: 8, color: "#0866FF", backgroundColor: "#E7F3FF", fontSize: 13, lineHeight: 19 },
   errorBanner: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: "#F3C98B", backgroundColor: "#FFF8EB" },
   errorBannerCopy: { flex: 1, minWidth: 0 },
-  errorBannerTitle: { fontFamily: "Roboto", color: "#8A4B12", fontSize: 13, fontWeight: "700" },
-  errorBannerText: { fontFamily: "Roboto", color: "#8A5A2B", fontSize: 12, lineHeight: 18, marginTop: 3 },
+  errorBannerTitle: { fontFamily: "Roboto", color: "#0866FF", fontSize: 13, fontWeight: "700" },
+  errorBannerText: { fontFamily: "Roboto", color: "#174EA6", fontSize: 12, lineHeight: 18, marginTop: 3 },
   retryButton: { minHeight: 38, justifyContent: "center", paddingHorizontal: 14, borderRadius: 20, backgroundColor: "#0B57D0" },
   retryButtonText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
   refreshNotice: { flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 4, paddingVertical: 8 },
