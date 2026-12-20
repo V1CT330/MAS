@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: "Roboto", color: "#5F6B7A", fontSize: 12, fontWeight: "700", letterSpacing: 1.1 },
   heading: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 25, fontWeight: "700", marginTop: 4 },
   subheading: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 19, marginTop: 6 },
-  panel: { padding: 0 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
+  panel: { padding: 0 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 12},
   label: { fontFamily: "Roboto", color: "#3C4043", fontSize: 13, fontWeight: "700", marginTop: 13, marginBottom: 7 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { minHeight: 48, justifyContent: "center", borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 9 },
