@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, BackHandler, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import NativePublishingScreen from "./NativePublishingScreen";
 import NativeListingDetailScreen from "./NativeListingDetailScreen";
@@ -393,7 +393,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         <View style={styles.shellHeaderCopy}>
           <Text numberOfLines={1} style={styles.shellTitle}>{developerName}</Text>
           <View style={styles.identityRow}>
-            <Ionicons name={kyc === "approved" ? "checkmark-circle" : "shield-checkmark-outline"} size={17} color={kyc === "approved" ? "#0284C7" : "#444746"} />
+            {kyc === "approved" ? <View accessibilityLabel="Facebook-style verified badge" style={styles.facebookVerifiedBadge}><MaterialCommunityIcons name="check-decagram" size={17} color="#FFFFFF" /></View> : <Ionicons name="shield-checkmark-outline" size={17} color="#444746" />}
             <Text style={styles.identityHeaderText}>{kyc === "approved" ? "Verified developer" : `Verification ${kyc}`}</Text>
           </View>
         </View>
@@ -742,6 +742,7 @@ const styles = StyleSheet.create({
   shellTitle: { fontFamily: "Roboto", color: "#202124", fontSize: 18, fontWeight: "600" },
   identityCheck: { fontFamily: "Roboto", color: "#0284C7", fontSize: 15, fontWeight: "700" },
   identityHeaderText: { fontFamily: "Roboto", color: "#444746", fontSize: 13, fontWeight: "500" },
+  facebookVerifiedBadge: { width: 19, height: 19, alignItems: "center", justifyContent: "center", backgroundColor: "#0866FF", borderRadius: 4 },
   switchSpaceButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#FFFFFF" },
   switchSpaceText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 12, fontWeight: "700" },
   menuButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center", flexShrink: 0 },
@@ -749,23 +750,23 @@ const styles = StyleSheet.create({
   menuGlyphLine: { width: 32, height: 3, borderRadius: 2, backgroundColor: "#1F1F1F" },
   drawerOverlay: { flex: 1, flexDirection: "row", backgroundColor: "rgba(32,33,36,0.32)" },
   drawerScrim: { flex: 1 },
-  drawerPanel: { width: 304, maxWidth: 304, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 16, paddingHorizontal: 12, paddingBottom: 12, elevation: 8 },
-  drawerHeader: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 8 },
+  drawerPanel: { width: 304, maxWidth: 304, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 16, paddingHorizontal: 0, paddingBottom: 12, elevation: 8 },
+  drawerHeader: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingBottom: 8 },
   drawerBrand: { flexDirection: "row", alignItems: "center", gap: 8, flex: 1 },
   drawerBrandImage: { width: 24, height: 24 },
   drawerTitle: { fontFamily: "Roboto", color: "#202124", fontSize: 16, fontWeight: "600" },
   drawerClose: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
-  drawerSectionLabel: { fontFamily: "Roboto", color: "#5F6368", fontSize: 11, fontWeight: "600", letterSpacing: 0.5, marginTop: 8, marginBottom: 6, paddingHorizontal: 16 },
+  drawerSectionLabel: { fontFamily: "Roboto", color: "#5F6368", fontSize: 11, fontWeight: "600", letterSpacing: 0.5, marginTop: 8, marginBottom: 6, paddingHorizontal: 12 },
   drawerScroll: { flex: 1, backgroundColor: "#FFFFFF" },
   drawerItems: { paddingBottom: 8 },
   drawerGroup: { gap: 2 },
   drawerDivider: { height: 1, backgroundColor: "#E8EAED", marginHorizontal: 12, marginTop: 8, marginBottom: 8 },
-  drawerItem: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24 },
+  drawerItem: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 24 },
   drawerItemActive: { backgroundColor: "#D3E3FD" },
   drawerItemIcon: { width: 24, height: 24, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   drawerItemTitle: { fontFamily: "Roboto", color: "#5F6368", fontSize: 14, fontWeight: "500" },
   drawerItemTitleActive: { fontFamily: "Roboto", color: "#0B57D0", fontWeight: "500" },
-  drawerFooter: { backgroundColor: "#FFFFFF", paddingTop: 8, paddingHorizontal: 8 },
+  drawerFooter: { backgroundColor: "#FFFFFF", paddingTop: 8, paddingHorizontal: 4 },
   drawerSupportButton: { minHeight: 42, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12 },
   drawerSupportText: { fontFamily: "Roboto", color: "#555555", fontSize: 14, fontWeight: "500" },
   drawerModeButton: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 14, paddingHorizontal: 16, borderRadius: 24, backgroundColor: "#F1F3F4" },
@@ -812,10 +813,10 @@ const styles = StyleSheet.create({
   trendLegendDot: { width: 7, height: 7, borderRadius: 4 },
   performanceLabel: { fontFamily: "Roboto", color: "#444746", fontSize: 13 },
   performanceValue: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 20, fontWeight: "700", marginTop: 3, fontVariant: ["tabular-nums"] },
-  countPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6 },
-  countPillWarning: { backgroundColor: "#FEF7E0" }, countPillGood: { backgroundColor: "#D3E3FD" },
+  countPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6, backgroundColor: "#E7F3FF" },
+  countPillWarning: { backgroundColor: "#E7F3FF" }, countPillGood: { backgroundColor: "#E7F3FF" },
   countPillText: { fontFamily: "Roboto", fontSize: 12, fontWeight: "700" },
-  countPillWarningText: { color: "#B06000" }, countPillGoodText: { color: "#0B57D0" },
+  countPillWarningText: { color: "#0866FF" }, countPillGoodText: { color: "#0866FF" },
   actionRow: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: "#DADCE0" },
   actionMark: { width: 8, height: 8, borderRadius: 4 },
   actionMarkWarning: { backgroundColor: "#D97757" }, actionMarkInfo: { backgroundColor: "#0B57D0" },
@@ -838,15 +839,15 @@ const styles = StyleSheet.create({
   healthBullet: { width: 8, height: 8, borderRadius: 4 },
   healthCount: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },
   healthAction: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 9 },
-  reputationBadge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: "#EEF2F7" },
-  reputationBadgeText: { fontFamily: "Roboto", color: "#444746", fontSize: 11, fontWeight: "700" },
+  reputationBadge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, backgroundColor: "#E7F3FF" },
+  reputationBadgeText: { fontFamily: "Roboto", color: "#0866FF", fontSize: 11, fontWeight: "700" },
   reputationValueRow: { flexDirection: "row", alignItems: "baseline", gap: 5, marginTop: 15 },
   reputationValue: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 31, fontWeight: "600" },
-  proActiveBadge: { backgroundColor: "#E7F7EE" },
-  proPostponedBadge: { backgroundColor: "#F2F4F7" },
+  proActiveBadge: { backgroundColor: "#E7F3FF" },
+  proPostponedBadge: { backgroundColor: "#E7F3FF" },
   productInfo: { flex: 1, minWidth: 0 }, productName: { fontFamily: "Roboto", color: "#2B394D", fontSize: 14, fontWeight: "700" },
-  status: { fontFamily: "Roboto", overflow: "hidden", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5, fontSize: 11, fontWeight: "700" },
-  statusLive: { color: "#0B57D0", backgroundColor: "#D3E3FD" }, statusRejected: { color: "#A33E36", backgroundColor: "#FCEDEA" }, statusPending: { color: "#B06000", backgroundColor: "#FEF7E0" }, statusNeutral: { color: "#444746", backgroundColor: "#DADCE0" },
+  status: { fontFamily: "Roboto", overflow: "hidden", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5, fontSize: 11, fontWeight: "700", color: "#0866FF", backgroundColor: "#E7F3FF" },
+  statusLive: { color: "#0866FF", backgroundColor: "#E7F3FF" }, statusRejected: { color: "#0866FF", backgroundColor: "#E7F3FF" }, statusPending: { color: "#0866FF", backgroundColor: "#E7F3FF" }, statusNeutral: { color: "#0866FF", backgroundColor: "#E7F3FF" },
   chevron: { fontFamily: "Roboto", color: "#8996A8", fontSize: 20 },
   emptyState: { backgroundColor: "#F7F9FC", borderRadius: 14, padding: 14 }, emptyTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 15, fontWeight: "700" },
   search: { width: "100%", minHeight: 48, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 24, backgroundColor: "#F8F9FA", paddingHorizontal: 16, color: "#202124", marginTop: 5, fontFamily: "Roboto", fontSize: 14 },
