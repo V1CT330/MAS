@@ -393,7 +393,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         <View style={styles.shellHeaderCopy}>
           <Text numberOfLines={1} style={styles.shellTitle}>{developerName}</Text>
           <View style={styles.identityRow}>
-            {kyc === "approved" ? <View accessibilityLabel="Facebook-style verified badge" style={styles.facebookVerifiedBadge}><MaterialCommunityIcons name="check-decagram" size={17} color="#FFFFFF" /></View> : <Ionicons name="shield-checkmark-outline" size={17} color="#444746" />}
+            {kyc === "approved" ? <MaterialCommunityIcons accessibilityLabel="Facebook-style verified badge" name="check-decagram" size={20} color="#0866FF" /> : <Ionicons name="shield-checkmark-outline" size={17} color="#444746" />}
             <Text style={styles.identityHeaderText}>{kyc === "approved" ? "Verified developer" : `Verification ${kyc}`}</Text>
           </View>
         </View>
@@ -742,7 +742,6 @@ const styles = StyleSheet.create({
   shellTitle: { fontFamily: "Roboto", color: "#202124", fontSize: 18, fontWeight: "600" },
   identityCheck: { fontFamily: "Roboto", color: "#0284C7", fontSize: 15, fontWeight: "700" },
   identityHeaderText: { fontFamily: "Roboto", color: "#444746", fontSize: 13, fontWeight: "500" },
-  facebookVerifiedBadge: { width: 19, height: 19, alignItems: "center", justifyContent: "center", backgroundColor: "#0866FF", borderRadius: 4 },
   switchSpaceButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#FFFFFF" },
   switchSpaceText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 12, fontWeight: "700" },
   menuButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center", flexShrink: 0 },
