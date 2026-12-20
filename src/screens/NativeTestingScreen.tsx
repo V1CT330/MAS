@@ -63,7 +63,7 @@ export default function NativeTestingScreen({ onBack, onUpgrade, onSelectListing
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
-      <TouchableOpacity onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.link}>Developer dashboard</Text></TouchableOpacity>
+      
       <Text style={styles.heading}>Beta testing</Text>
       <Text style={styles.body}>Invite testers per product, then track who is on each testing channel.</Text>
       {loading ? <ActivityIndicator color="#0B57D0" style={{ marginTop: 24 }} /> : null}
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   status: { fontFamily: "Roboto", color: "#0866FF", backgroundColor: "#E7F3FF", borderRadius: 6, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 12, fontWeight: "700" },
   primary: { marginTop: 14, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   primaryText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 14, fontWeight: "700", letterSpacing: 0.2, textAlign: "center" },
-  error: { backgroundColor: "#FFF7ED", borderRadius: 10, padding: 12, marginTop: 14 },
-  errorText: { fontFamily: "Roboto", color: "#9A3412", fontSize: 13, marginBottom: 8 },
+  error: { backgroundColor: "#E7F3FF", borderRadius: 10, padding: 12, marginTop: 14 },
+  errorText: { fontFamily: "Roboto", color: "#0866FF", fontSize: 13, marginBottom: 8 },
   retry: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
 });
