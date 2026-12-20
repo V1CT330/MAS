@@ -198,7 +198,7 @@ export default function NativeVerificationScreen({ onBack }: Props) {
 
   if (loading) return <View style={s.center}><ActivityIndicator color="#0B57D0" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={s.back}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={s.backText}>Developer dashboard</Text></TouchableOpacity>
+    
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Verification</Text>
     <Text style={s.copy}>Verify your identity to build trust with users and meet MAS publishing requirements.</Text>
