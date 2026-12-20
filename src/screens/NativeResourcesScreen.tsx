@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   requestCopy: { flex: 1, minWidth: 0 },
   requestTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 16, fontWeight: "700" },
   requestMeta: { fontFamily: "Roboto", color: "#444746", fontSize: 12, marginTop: 5, textTransform: "capitalize" },
-  empty: { paddingVertical: 16, gap: 4 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 16},
+  empty: { paddingVertical: 16, gap: 4 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 12},
   errorBlock: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: "#F2D4CC" },
   errorText: { fontFamily: "Roboto", color: "#9A3412", fontSize: 13, lineHeight: 19 },
   retry: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
