@@ -306,7 +306,7 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
   };
 
   return <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content}>
-    <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.backText}>Developer dashboard</Text></TouchableOpacity>
+    
     <View style={styles.headerRow}>
       <View style={styles.headerCopy}>
         <Text style={styles.kicker}>DEVELOPER MODE</Text>
