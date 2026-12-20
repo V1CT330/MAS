@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
 import type { StoreListing } from "./StoreScreen";
 import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
@@ -185,7 +185,7 @@ export default function NativeDeveloperProfileScreen({
             <View style={styles.identityCopy}>
               <View style={styles.nameRow}>
                 <Text style={styles.name}>{displayName}</Text>
-                {profile?.kyc_status === "approved" ? <Ionicons name="checkmark-circle" size={21} color="#0866FF" /> : null}
+                {profile?.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Facebook-style verified badge" name="check-decagram" size={22} color="#0866FF" /> : null}
               </View>
 
             </View>
