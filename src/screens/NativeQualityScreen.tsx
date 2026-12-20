@@ -100,9 +100,7 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <TouchableOpacity accessibilityRole="button" onPress={onBack} style={styles.back}>
-        <Ionicons name="arrow-back" size={18} color="#0B57D0" /><Text style={styles.backText}>Developer dashboard</Text>
-      </TouchableOpacity>
+      
       <View style={styles.header}>
         <Text style={styles.eyebrow}>DEVELOPER WORKSPACE</Text>
         <Text style={styles.title}>Quality</Text>
@@ -189,6 +187,6 @@ const styles = StyleSheet.create({
   complete: { fontFamily: "Roboto", color: "#217653", fontSize: 13, fontWeight: "600" },
   empty: { paddingVertical: 20, gap: 8, backgroundColor: "transparent", borderWidth: 0, borderRadius: 0 },
   messageBlock: { paddingVertical: 12, gap: 8 },
-  error: { fontFamily: "Roboto", color: "#9A3412", fontSize: 14, lineHeight: 20 },
+  error: { fontFamily: "Roboto", color: "#0866FF", fontSize: 14, lineHeight: 20 },
   retry: { alignSelf: "flex-start", paddingVertical: 8 },
 });
