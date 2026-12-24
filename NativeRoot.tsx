@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   tabsFrame: { width: "100%", maxWidth: 1024, alignSelf: "center", flexDirection: "row" },
   body: { flex: 1, minHeight: 0, width: "100%" },
   contentFrame: { flex: 1, minHeight: 0, width: "100%", maxWidth: 1024, alignSelf: "center" },
-  bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3, borderTopWidth: 1, borderTopColor: "#DADCE0" },
+  bottomTabs: { flexShrink: 0, zIndex: 30, elevation: 12, backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3, borderTopWidth: 1, borderTopColor: "#DADCE0" },
   bottomTab: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
   bottomIconPill: { width: 64, height: 28, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "transparent" },
   bottomIconPillActive: { backgroundColor: "#D2E3FC" },
