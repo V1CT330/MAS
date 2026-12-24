@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, Alert, Image, Linking, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
 import type { StoreListing } from "./StoreScreen";
@@ -43,22 +43,14 @@ async function resolveProfileImage(value: string | null): Promise<string | null>
   return error ? null : data?.signedUrl ?? null;
 }
 
-const socialLinks: Array<{ key: keyof DeveloperProfile; label: string }> = [
-  { key: "website_url", label: "Website" },
-  { key: "github_url", label: "GitHub" },
-  { key: "portfolio_url", label: "Portfolio" },
-  { key: "x_url", label: "X" },
-  { key: "linkedin_url", label: "LinkedIn" },
-  { key: "instagram_url", label: "Instagram" },
-  { key: "youtube_url", label: "YouTube" },
-];
-
 export default function NativeDeveloperProfileScreen({
   developerId,
   onOpenListing,
+  onBack,
 }: {
   developerId: string;
   onOpenListing: (listing: ProfileListing) => void;
+  onBack: () => void;
 }) {
   const [profile, setProfile] = useState<DeveloperProfile | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -87,7 +79,7 @@ export default function NativeDeveloperProfileScreen({
           .eq("id", developerId).maybeSingle(),
         supabase.from("listings")
           .select("id,developer_id,slug,name,tagline,description,category,kind,icon_url,screenshots,website_url,price_mwk,status,downloads,rating_avg,rating_count,created_at,updated_at,video_url,promo_images,tags,age_rating,contains_ads,has_in_app_purchases,permissions,data_safety_shared,data_safety_collected,data_safety_encrypted_in_transit,data_safety_deletion_available,data_safety_deletion_url,data_safety_updated_at,privacy_policy_url,support_email,support_address")
-          .eq("developer_id", developerId).eq("status", "published").order("downloads", { ascending: false }),
+          .eq("developer_id", developerId).eq("status", "published").order("created_at", { ascending: false }),
         (supabase as any).from("developer_portfolio_projects")
           .select("id,title,description,project_type,url,image_url,created_at")
           .eq("developer_id", developerId).order("created_at", { ascending: false }),
@@ -140,6 +132,12 @@ export default function NativeDeveloperProfileScreen({
   useEffect(() => { void load(); }, [load]);
 
   const displayName = profile?.developer_name || profile?.display_name || "Developer";
+  const appListings = useMemo(() => listings.filter((item) => item.kind !== "website"), [listings]);
+  const totalDownloads = listings.reduce((sum, item) => sum + Math.max(0, Number(item.downloads ?? 0)), 0);
+  const totalReviews = listings.reduce((sum, item) => sum + Math.max(0, Number(item.rating_count ?? 0)), 0);
+  const weightedRating = totalReviews
+    ? listings.reduce((sum, item) => sum + Number(item.rating_avg ?? 0) * Number(item.rating_count ?? 0), 0) / totalReviews
+    : 0;
 
   const toggleFollow = async () => {
     if (!currentUserId) { setError("Sign in to follow this developer."); return; }
@@ -169,90 +167,134 @@ export default function NativeDeveloperProfileScreen({
     }
   };
 
+  const shareProfile = async () => {
+    try {
+      const website = profile?.website_url?.trim();
+      await Share.share({ message: website ? `${displayName} — ${website}` : `${displayName} on Malawian App Store` });
+    } catch (shareError) {
+      setError(shareError instanceof Error ? shareError.message : "Could not share this developer profile.");
+    }
+  };
+
+  const showMore = () => Alert.alert(displayName, "Developer profile", [
+    { text: "Share profile", onPress: () => { void shareProfile(); } },
+    { text: "Refresh", onPress: () => { void load(); } },
+    { text: "Cancel", style: "cancel" },
+  ]);
+
   if (messageOpen) return <NativeDeveloperInboxScreen initialRecipientId={developerId} onBack={() => setMessageOpen(false)} />;
+
+  const socialItems = [
+    { key: "facebook_url" as const, icon: "logo-facebook" as const, label: "Facebook" },
+    { key: "instagram_url" as const, icon: "logo-instagram" as const, label: "Instagram" },
+    { key: "youtube_url" as const, icon: "logo-youtube" as const, label: "YouTube" },
+  ].filter((item) => Boolean(profile?.[item.key]?.trim()));
 
   return (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <View style={styles.coverStage}>
-          {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.cover} resizeMode="cover" /> : <View style={styles.coverFallback} />}
+        <View style={styles.topBar}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.topAction}><Ionicons name="arrow-back" size={24} color="#202124" /></TouchableOpacity>
+          <View style={styles.topRight}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share developer profile" onPress={() => void shareProfile()} style={styles.topAction}><Ionicons name="share-outline" size={22} color="#202124" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={showMore} style={styles.topAction}><Ionicons name="ellipsis-vertical" size={22} color="#202124" /></TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.banner}>
+          {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.coverImage} resizeMode="cover" /> : null}
+          <View style={styles.bannerOverlay}>
+            <Text style={styles.bannerMark}>🌱 🪙</Text>
+            <Text style={styles.bannerTitle}>{displayName}</Text>
+            <Text style={styles.bannerTagline}>GROW • INVEST • THRIVE</Text>
+          </View>
+        </View>
+        <View style={styles.avatarRow}>
           <View style={styles.avatarShell}>
             {avatarUrl ? <Image source={{ uri: avatarUrl }} style={styles.avatar} /> : <Text style={styles.avatarLetter}>{displayName.slice(0, 1).toUpperCase()}</Text>}
           </View>
         </View>
-        <View style={styles.identityCard}>
-          <View style={styles.identityRow}>
-            <View style={styles.identityCopy}>
-              <View style={styles.nameRow}>
-                <Text style={styles.name}>{displayName}</Text>
-                {profile?.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Facebook-style verified badge" name="check-decagram" size={22} color="#0866FF" /> : null}
-              </View>
 
-            </View>
+        <View style={styles.identity}>
+          <View style={styles.nameRow}>
+            <Text style={styles.name}>{displayName}</Text>
+            {profile?.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={22} color="#0866FF" /> : null}
           </View>
-          {profile?.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
-          <View style={styles.profileActions}>
-            {currentUserId !== developerId ? <TouchableOpacity accessibilityRole="button" disabled={followBusy} onPress={() => void toggleFollow()} style={[styles.followButton, following && styles.followingButton]}><Text style={[styles.followButtonText, following && styles.followingButtonText]}>{followBusy ? "Please wait…" : following ? "Following" : "Follow"}</Text></TouchableOpacity> : null}
-            {currentUserId !== developerId ? <TouchableOpacity accessibilityRole="button" onPress={() => setMessageOpen(true)} style={styles.messageButton}><Ionicons name="chatbubble-outline" size={16} color={BLUE} /><Text style={styles.messageButtonText}>Message</Text></TouchableOpacity> : null}
-          </View>
-          <Text style={styles.followerCount}>{followerCount.toLocaleString()} followers</Text>
-          <View style={styles.socialRow}>
-            {socialLinks.map((item) => {
-              const value = profile?.[item.key];
-              return typeof value === "string" && value.trim() ? (
-                <TouchableOpacity key={item.key} accessibilityRole="link" onPress={() => void openExternal(value)} style={styles.socialLink}>
-                  <Text style={styles.socialText}>{item.label}</Text>
-                  <Ionicons name="open-outline" size={12} color={BLUE} />
-                </TouchableOpacity>
-              ) : null;
-            })}
-          </View>
+          {profile?.bio ? <Text style={styles.tagline}>{profile.bio}</Text> : null}
+          <Text style={styles.meta}>Malawi</Text>
         </View>
 
-        {error ? <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><TouchableOpacity onPress={() => void load()} style={styles.retry}><Text style={styles.retryText}>Retry</Text></TouchableOpacity></View> : null}
-        {loading ? <ActivityIndicator color={BLUE} style={styles.loader} /> : null}
+        {currentUserId !== developerId ? <View style={styles.buttons}>
+          <TouchableOpacity accessibilityRole="button" disabled={followBusy} onPress={() => void toggleFollow()} style={[styles.followButton, following && styles.followingButton]}>
+            <Text style={[styles.followText, following && styles.followingText]}>{followBusy ? "Please wait…" : following ? "✓ Following" : "+ Follow"}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => setMessageOpen(true)} style={styles.messageButton}>
+            <Text style={styles.messageText}>Message</Text>
+          </TouchableOpacity>
+        </View> : null}
+
+        <View style={styles.stats}>
+          <View style={styles.stat}><Text style={styles.statValue}>{appListings.length}</Text><Text style={styles.statLabel}>Apps</Text></View>
+          <View style={styles.stat}><Text style={styles.statValue}>{totalDownloads.toLocaleString()}</Text><Text style={styles.statLabel}>Downloads</Text></View>
+          <View style={styles.stat}><Text style={styles.statValue}>{weightedRating.toFixed(1)}</Text><Text style={styles.statLabel}>Rating</Text></View>
+          <View style={styles.stat}><Text style={styles.statValue}>{followerCount.toLocaleString()}</Text><Text style={styles.statLabel}>Followers</Text></View>
+        </View>
+
+        {profile?.bio ? <View style={styles.section}><Text style={styles.sectionTitle}>About</Text><Text style={styles.body}>{profile.bio}</Text></View> : null}
+
+        {(profile?.website_url || profile?.facebook_url || profile?.instagram_url || profile?.youtube_url) ? <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Contact</Text>
+          {profile.website_url ? <TouchableOpacity onPress={() => void openExternal(profile.website_url!)} style={styles.contactRow}><Ionicons name="globe-outline" size={19} color="#5F6368" /><Text style={styles.contactText}>Website</Text></TouchableOpacity> : null}
+          {profile.facebook_url ? <TouchableOpacity onPress={() => void openExternal(profile.facebook_url!)} style={styles.contactRow}><Ionicons name="logo-facebook" size={19} color="#1877F2" /><Text style={styles.contactText}>Facebook</Text></TouchableOpacity> : null}
+          {profile.instagram_url ? <TouchableOpacity onPress={() => void openExternal(profile.instagram_url!)} style={styles.contactRow}><Ionicons name="logo-instagram" size={19} color="#C13584" /><Text style={styles.contactText}>Instagram</Text></TouchableOpacity> : null}
+          {profile.youtube_url ? <TouchableOpacity onPress={() => void openExternal(profile.youtube_url!)} style={styles.contactRow}><Ionicons name="logo-youtube" size={19} color="#EA4335" /><Text style={styles.contactText}>YouTube</Text></TouchableOpacity> : null}
+        </View> : null}
+
+        {socialItems.length ? <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Social links</Text>
+          <View style={styles.socials}>{socialItems.map((item) => <TouchableOpacity key={item.key} accessibilityRole="link" accessibilityLabel={item.label} onPress={() => void openExternal(profile?.[item.key] || "")} style={styles.socialButton}><Ionicons name={item.icon} size={25} color={item.key === "facebook_url" ? "#1877F2" : item.key === "instagram_url" ? "#C13584" : "#EA4335"} /></TouchableOpacity>)}</View>
+        </View> : null}
+
+        {appListings.length ? <View style={styles.section}>
+          <Text style={styles.sectionTitle}>All apps</Text>
+          {appListings.map((item) => <TouchableOpacity key={item.id} accessibilityRole="button" onPress={() => onOpenListing(item)} style={styles.listingRow}>
+            {item.iconDisplayUrl ? <Image source={{ uri: item.iconDisplayUrl }} style={styles.listingIcon} /> : <View style={[styles.listingIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
+            <View style={styles.listingCopy}><Text style={styles.listingName}>{item.name}</Text><Text style={styles.small}>{item.category} · ★ {Number(item.rating_avg ?? 0).toFixed(1)}</Text></View>
+          </TouchableOpacity>)}
+        </View> : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Featured projects</Text>
           <Text style={styles.sectionSubtitle}>Projects published outside Malawian App Store.</Text>
-          {projects.length ? projects.map((project) => (
-            <View key={project.id} style={styles.projectCard}>
-              {projectImages[project.id] ? <Image source={{ uri: projectImages[project.id] }} style={styles.projectImage} resizeMode="cover" /> : null}
-              <View style={styles.projectCopy}>
-                <Text style={styles.projectTitle}>{project.title}</Text>
-                <Text style={styles.projectType}>{project.project_type.replace(/_/g, " ")}</Text>
-                {project.description ? <Text style={styles.projectDescription}>{project.description}</Text> : null}
-                <TouchableOpacity accessibilityRole="link" onPress={() => void openExternal(project.url)} style={styles.projectLink}>
-                  <Text style={styles.projectLinkText}>Open project</Text><Ionicons name="open-outline" size={14} color={BLUE} />
-                </TouchableOpacity>
-              </View>
+          {projects.length ? projects.map((project) => <View key={project.id} style={styles.projectRow}>
+            {projectImages[project.id] ? <Image source={{ uri: projectImages[project.id] }} style={styles.projectImage} resizeMode="cover" /> : null}
+            <View style={styles.projectCopy}><Text style={styles.projectTitle}>{project.title}</Text><Text style={styles.small}>{project.project_type.replace(/_/g, " ")}</Text>
+              {project.description ? <Text style={styles.body}>{project.description}</Text> : null}
+              <TouchableOpacity accessibilityRole="link" onPress={() => void openExternal(project.url)}><Text style={styles.linkText}>Open project</Text></TouchableOpacity>
             </View>
-          )) : !loading ? <Text style={styles.empty}>No featured projects yet.</Text> : null}
+          </View>) : !loading ? <Text style={styles.body}>No featured projects yet.</Text> : null}
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Published listings</Text>
-          {listings.length ? listings.map((item) => (
-            <View key={item.id} style={styles.listingCard}>
-              <TouchableOpacity accessibilityRole="button" onPress={() => onOpenListing(item)} style={styles.listingHeader}>
-                {item.iconDisplayUrl ? <Image source={{ uri: item.iconDisplayUrl }} style={styles.listingIcon} /> : <View style={[styles.listingIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
-                <View style={styles.listingCopy}>
-                  <Text numberOfLines={1} style={styles.listingName}>{item.name}</Text>
-                  <Text numberOfLines={2} style={styles.listingTagline}>{item.tagline || item.category}</Text>
-                  <Text style={styles.listingMeta}>{item.kind === "website" ? "Website" : "App"} · {Number(item.downloads ?? 0).toLocaleString()} {item.kind === "website" ? "visits" : "installs"}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color="#444746" />
-              </TouchableOpacity>
-              <NativeScreenshotGallery
-                screenshots={item.screenshotDisplayUrls ?? []}
-                title={item.name}
-                showTitle={false}
-                frameStyle={styles.previewFrame}
-                imageStyle={styles.previewImage}
-              />
-            </View>
-          )) : !loading ? <Text style={styles.empty}>No published listings yet.</Text> : null}
+          {listings.length ? listings.map((item) => <View key={item.id} style={styles.publishedListing}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => onOpenListing(item)} style={styles.listingRow}>
+              {item.iconDisplayUrl ? <Image source={{ uri: item.iconDisplayUrl }} style={styles.listingIcon} /> : <View style={[styles.listingIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
+              <View style={styles.listingCopy}><Text style={styles.listingName}>{item.name}</Text><Text style={styles.small}>{item.tagline || item.category}</Text><Text style={styles.small}>{item.kind === "website" ? "Website" : "App"} · {Number(item.downloads ?? 0).toLocaleString()} {item.kind === "website" ? "visits" : "downloads"}</Text></View>
+            </TouchableOpacity>
+            <NativeScreenshotGallery screenshots={item.screenshotDisplayUrls ?? []} title={item.name} showTitle={false} frameStyle={styles.previewFrame} imageStyle={styles.previewImage} />
+          </View>) : !loading ? <Text style={styles.body}>No published listings yet.</Text> : null}
         </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Reviews</Text>
+          <Text style={styles.score}>{weightedRating.toFixed(1)}</Text>
+          <Text style={styles.stars}>☆☆☆☆☆</Text>
+          <Text style={styles.small}>{totalReviews.toLocaleString()} reviews</Text>
+        </View>
+
+        {error ? <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><TouchableOpacity onPress={() => void load()}><Text style={styles.linkText}>Retry</Text></TouchableOpacity></View> : null}
+        {loading ? <ActivityIndicator color={BLUE} style={styles.loader} /> : null}
       </ScrollView>
     </View>
   );
@@ -261,56 +303,61 @@ export default function NativeDeveloperProfileScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { paddingBottom: 36 },
-  coverStage: { width: "100%", height: 150, position: "relative", marginBottom: 42 },
-  cover: { width: "100%", height: 150, backgroundColor: "#D3E3FD" },
-  coverFallback: { width: "100%", height: 150, backgroundColor: "#D3E3FD" },
-  identityCard:  { marginHorizontal: 16, marginTop: 0, padding: 0, borderRadius: 0, borderWidth: 0, backgroundColor: "transparent" },
-  identityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  avatarShell: { position: "absolute", left: 32, bottom: -44, width: 88, height: 88, borderRadius: 44, borderWidth: 4, borderColor: "#FFFFFF", backgroundColor: "#F1F6FD", overflow: "hidden", alignItems: "center", justifyContent: "center", elevation: 3, shadowColor: "#000000", shadowOpacity: 0.12, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
-  avatar: { width: 80, height: 80, borderRadius: 40 },
-  avatarLetter: { color: BLUE, fontSize: 24, fontWeight: "800" },
-  identityCopy: { flex: 1, minWidth: 0 },
+  topBar: { height: 52, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
+  topRight: { flexDirection: "row", alignItems: "center" },
+  topAction: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  banner: { height: 180, backgroundColor: "#063D2A", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  coverImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+  bannerOverlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(3,45,30,0.58)" },
+  bannerMark: { fontSize: 34, color: "#FFF5D6" },
+  bannerTitle: { color: "#FFF5D6", fontSize: 34, fontFamily: "Roboto", fontWeight: "700", marginTop: 2 },
+  bannerTagline: { color: "#FFF5D6", fontSize: 12, letterSpacing: 2.5, marginTop: 3 },
+  avatarRow: { height: 47, marginTop: -46, marginBottom: 0, paddingLeft: 16, justifyContent: "flex-start" },
+  avatarShell: { width: 92, height: 92, borderRadius: 46, borderWidth: 4, borderColor: "#FFFFFF", backgroundColor: "#063D2A", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  avatar: { width: 84, height: 84, borderRadius: 42 },
+  avatarLetter: { color: "#FFD54F", fontSize: 34, fontWeight: "700" },
+  identity: { paddingHorizontal: 16, paddingTop: 5 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  name: { flexShrink: 1, color: "#1F1F1F", fontFamily: "Roboto", fontSize: 24, fontWeight: "700" },
-
-  bio: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 13 },
-  profileActions: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16 },
-  followButton: { minHeight: 42, flex: 1, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#D3E3FD" },
-  followButtonText: { fontFamily: "Roboto", color: BLUE, fontSize: 14, fontWeight: "700" },
-  followingButton: { backgroundColor: "#F1F3F4" },
-  followingButtonText: { color: "#3C4043" },
-  messageButton: { minHeight: 42, flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 999, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF" },
-  messageButtonText: { fontFamily: "Roboto", color: BLUE, fontSize: 14, fontWeight: "700" },
-  followerCount: { fontFamily: "Roboto", color: "#5F6368", fontSize: 12, marginTop: 8 },
-  socialRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  socialLink: { minHeight: 34, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, borderRadius: 17, backgroundColor: "#D3E3FD" },
-  socialText: { fontFamily: "Roboto", color: BLUE, fontSize: 11, fontWeight: "700" },
-  section: { marginTop: 22, paddingHorizontal: 16 },
-  sectionTitle: { color: "#1F1F1F", fontFamily: "Roboto", fontSize: 20, fontWeight: "700" },
-  sectionSubtitle: { fontFamily: "Roboto", color: "#444746", fontSize: 12, marginTop: 4, marginBottom: 10 },
-  projectCard:  { borderWidth: 0, borderRadius: 0, overflow: "visible", backgroundColor: "transparent", marginTop: 14, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
-  projectImage: { width: "100%", height: 142, backgroundColor: "#F1F5F9" },
-  projectCopy:  { paddingHorizontal: 0, paddingVertical: 10 },
-  projectTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 16, fontWeight: "700" },
-  projectType: { fontFamily: "Roboto", color: "#444746", fontSize: 11, textTransform: "capitalize", marginTop: 4 },
-  projectDescription: { fontFamily: "Roboto", color: "#444746", fontSize: 13, lineHeight: 19, marginTop: 7 },
-  projectLink: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", marginTop: 10, minHeight: 36 },
-  projectLinkText: { fontFamily: "Roboto", color: BLUE, fontSize: 13, fontWeight: "700" },
-  listingCard: { backgroundColor: "transparent", paddingTop: 0, paddingBottom: 14, paddingHorizontal: 0, marginBottom: 12 },
-  listingHeader: { paddingHorizontal: 2, flexDirection: "row", alignItems: "center", gap: 14, minHeight: 76 },
-  listingIcon: { width: 64, height: 64, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.16, shadowRadius: 5, elevation: 4 },
-  iconFallback: { alignItems: "center", justifyContent: "center" },
-  iconLetter: { color: BLUE, fontSize: 20, fontWeight: "800" },
-  listingCopy: { flex: 1, minWidth: 0, justifyContent: "center" },
-  listingName: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 16, fontWeight: "600" },
-  listingTagline: { fontFamily: "Roboto", color: "#444746", fontSize: 13, marginTop: 3 },
-  listingMeta: { fontFamily: "Roboto", color: "#444746", fontSize: 12, marginTop: 5 },
-  previewFrame: { width: 136, height: 168, borderRadius: 12, overflow: "hidden", borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#F8F9FA", padding: 3 },
-  previewImage: { width: "100%", height: "100%", borderRadius: 9, backgroundColor: "#EFF4FA" },
-  empty:  { fontFamily: "Roboto", color: "#444746", fontSize: 14, paddingVertical: 12 },
-  errorBox: { marginHorizontal: 16, marginTop: 12, padding: 12, borderRadius: 10, backgroundColor: "#E7F3FF" },
-  errorText: { fontFamily: "Roboto", color: "#0866FF", fontSize: 13, lineHeight: 17 },
-  retry: { alignSelf: "flex-start", paddingVertical: 9 },
-  retryText: { fontFamily: "Roboto", color: BLUE, fontSize: 13, fontWeight: "700" },
+  name: { flexShrink: 1, color: "#202124", fontFamily: "Roboto", fontSize: 27, fontWeight: "600" },
+  tagline: { color: "#3C4043", fontSize: 16, lineHeight: 23, marginTop: 5 },
+  meta: { color: "#5F6368", fontSize: 14, marginTop: 4 },
+  buttons: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginVertical: 20 },
+  followButton: { minHeight: 48, minWidth: 138, paddingHorizontal: 28, borderRadius: 999, backgroundColor: BLUE, alignItems: "center", justifyContent: "center" },
+  followText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+  followingButton: { backgroundColor: "#E8F0FE" },
+  followingText: { color: BLUE },
+  messageButton: { minHeight: 48, minWidth: 138, paddingHorizontal: 28, borderRadius: 999, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  messageText: { color: BLUE, fontSize: 16, fontWeight: "700" },
+  stats: { flexDirection: "row", justifyContent: "space-around", paddingHorizontal: 6, marginTop: 2, marginBottom: 6 },
+  stat: { alignItems: "center", minWidth: 64 },
+  statValue: { color: "#202124", fontSize: 18, fontWeight: "600" },
+  statLabel: { color: "#5F6368", fontSize: 12, marginTop: 3 },
+  section: { paddingHorizontal: 16, marginTop: 25 },
+  sectionTitle: { color: "#202124", fontFamily: "Roboto", fontSize: 21, fontWeight: "500", marginBottom: 9 },
+  sectionSubtitle: { color: "#5F6368", fontSize: 13, marginTop: -4, marginBottom: 8 },
+  body: { color: "#3C4043", fontSize: 15, lineHeight: 23 },
+  contactRow: { minHeight: 42, flexDirection: "row", alignItems: "center", gap: 13 },
+  contactText: { color: "#3C4043", fontSize: 15 },
+  socials: { flexDirection: "row", alignItems: "center", gap: 25, paddingVertical: 4 },
+  socialButton: { width: 34, height: 38, alignItems: "center", justifyContent: "center" },
+  listingRow: { minHeight: 78, flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 8 },
+  listingIcon: { width: 60, height: 60, borderRadius: 14, borderWidth: 1, borderColor: "#E8EAED", backgroundColor: "#FFFFFF" },
+  iconFallback: { alignItems: "center", justifyContent: "center", backgroundColor: "#E8F0FE" },
+  iconLetter: { color: BLUE, fontSize: 22, fontWeight: "700" },
+  listingCopy: { flex: 1, minWidth: 0 },
+  listingName: { color: "#202124", fontSize: 16, fontWeight: "600" },
+  small: { color: "#5F6368", fontSize: 13, marginTop: 4 },
+  projectRow: { paddingVertical: 9 },
+  projectImage: { width: "100%", height: 140, backgroundColor: "#F1F3F4" },
+  projectCopy: { paddingTop: 9 },
+  projectTitle: { color: "#202124", fontSize: 16, fontWeight: "600" },
+  linkText: { color: BLUE, fontSize: 14, fontWeight: "600", paddingVertical: 8 },
+  publishedListing: { marginBottom: 14 },
+  previewFrame: { width: 140, height: 210, borderRadius: 12, overflow: "hidden", backgroundColor: "#FFFFFF" },
+  previewImage: { width: "100%", height: "100%", borderRadius: 12, backgroundColor: "#FFFFFF" },
+  score: { color: BLUE, fontSize: 48, fontWeight: "500", marginTop: 2 },
+  stars: { color: "#F9AB00", fontSize: 22, letterSpacing: 2 },
+  errorBox: { marginHorizontal: 16, marginTop: 12, padding: 12, backgroundColor: "#FCE8E6" },
+  errorText: { color: "#B3261E", fontSize: 13, lineHeight: 18 },
   loader: { marginTop: 18 },
 });
