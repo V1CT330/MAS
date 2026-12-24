@@ -120,9 +120,8 @@ export default function NativeRoot() {
       <View style={styles.contentFrame}>{current}</View>
     </View>
     {space === "store" && !listingDetailOpen && !(storeTab === "account" && !hasSession) ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: storeTab === item }} onPress={() => setStoreTab(item)} style={styles.bottomTab}>
-        <View style={styles.bottomIconPill}><BottomTabIcon tab={item} active={storeTab === item} /></View>
+        <View style={[styles.bottomIconPill, storeTab === item && styles.bottomIconPillActive]}><BottomTabIcon tab={item} active={storeTab === item} /></View>
         <Text style={[styles.bottomText, storeTab === item && styles.bottomTextActive]}>{item === "apps" ? "Apps" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text>
-        <View style={[styles.bottomPageIndicator, storeTab === item && styles.bottomPageIndicatorActive]} />
       </TouchableOpacity>)}</View></View> : null}
   </SafeAreaView>;
 }
@@ -145,8 +144,7 @@ const styles = StyleSheet.create({
   bottomTabs: { backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3, borderTopWidth: 1, borderTopColor: "#DADCE0" },
   bottomTab: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
   bottomIconPill: { width: 64, height: 28, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "transparent" },
-  bottomPageIndicator: { width: 24, height: 4, borderRadius: 999, backgroundColor: "transparent" },
-  bottomPageIndicatorActive: { backgroundColor: "#1A73E8" },
+  bottomIconPillActive: { backgroundColor: "#D2E3FC" },
   bottomText: { color: "#5F6368", fontSize: 11, fontWeight: "600" },
   bottomTextActive: { color: "#202124", fontWeight: "700" },
 });
