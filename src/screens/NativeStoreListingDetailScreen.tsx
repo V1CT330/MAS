@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -186,12 +186,6 @@ export default function NativeStoreListingDetailScreen({
     return () => { active = false; };
   }, [listing.id, listing.status]);
 
-  const stats = useMemo(() => [
-    { value: averageRating.toFixed(1), label: `${reviewCount} reviews`, icon: "star" as const },
-    { value: Number(listing.downloads ?? 0).toLocaleString(), label: isWebsite ? "visits" : "installs", icon: "download" as const },
-    { value: latest?.version ?? "N/A", label: formatBytes(latest?.size_bytes), icon: "phone-portrait" as const },
-  ], [averageRating, reviewCount, listing.downloads, isWebsite, latest?.version, latest?.size_bytes]);
-
   const handleGet = async () => {
     setNotice("");
     if (isWebsite) {
@@ -353,7 +347,7 @@ export default function NativeStoreListingDetailScreen({
           <View style={styles.headerCopy}>
             <View style={styles.titleLine}>
               <Text style={styles.appName}>{listing.name}</Text>
-              {["verified", "approved"].includes((developer?.kyc_status ?? listing.developer?.kyc_status ?? "").toLowerCase()) ? <Ionicons name="checkmark-circle" size={21} color="#0B57D0" /> : null}
+              {["verified", "approved"].includes((developer?.kyc_status ?? "").toLowerCase()) ? <Ionicons name="checkmark-circle" size={21} color="#0B57D0" /> : null}
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={`View ${displayDeveloper} developer profile`} onPress={() => onOpenDeveloperProfile(listing.developer_id)} style={styles.developerLink}>
               <Text style={styles.developerName}>{displayDeveloper}</Text>
