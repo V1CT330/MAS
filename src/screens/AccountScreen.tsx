@@ -8,7 +8,7 @@ const BLUE = "#0B57D0";
 type Profile = { id: string; display_name: string | null; developer_name: string | null; bio: string | null; mode: string | null; is_developer: boolean | null; developer_terms_accepted_at?: string | null; developer_terms_version?: string | null };
 const DEVELOPER_TERMS_VERSION = "2026-12-04";
 
-export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpenSocial }: { authErrorMessage?: string | null; onOpenDeveloper: () => void; onOpenSocial: () => void }) {
+export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpenSocial, onOpenInbox }: { authErrorMessage?: string | null; onOpenDeveloper: () => void; onOpenSocial: () => void; onOpenInbox: () => void }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [authEmail, setAuthEmail] = useState("");
@@ -229,6 +229,11 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
         <TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.workspaceRow} accessibilityRole="button">
           <View style={styles.workspaceIcon}><Ionicons name="briefcase-outline" size={23} color={BLUE} /></View>
           <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>Workspaces</Text><Text style={styles.workspaceDescription}>Switch and manage your workspaces</Text></View>
+          <Ionicons name="chevron-forward" size={21} color="#5F6368" />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={onOpenInbox} style={styles.workspaceRow} accessibilityRole="button">
+          <View style={styles.workspaceIcon}><Ionicons name="chatbubble-ellipses-outline" size={23} color={BLUE} /></View>
+          <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>Inbox</Text><Text style={styles.workspaceDescription}>Private messages with MAS developers</Text></View>
           <Ionicons name="chevron-forward" size={21} color="#5F6368" />
         </TouchableOpacity>
         <TouchableOpacity onPress={onOpenSocial} style={styles.workspaceRow} accessibilityRole="button">

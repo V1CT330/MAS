@@ -23,7 +23,7 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
       const me = auth.user?.id;
       if (!me) { setUserId(null); setMessages([]); setPeople({}); setError("Sign in to use your inbox."); return; }
       setUserId(me);
-      const { data, error: messageError } = await supabase.from("social_messages")
+      const { data, error: messageError } = await supabase.from("developer_messages")
         .select("id,sender_id,recipient_id,body,created_at,read_at")
         .or("sender_id.eq." + me + ",recipient_id.eq." + me)
         .order("created_at", { ascending: true }).limit(500);
@@ -47,7 +47,7 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
     const channel = supabase.channel("mas-developer-inbox")
-      .on("postgres_changes", { event: "*", schema: "public", table: "social_messages" }, () => { void load(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "developer_messages" }, () => { void load(); })
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [load]);
@@ -70,7 +70,7 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
     const unread = thread.filter(m => m.sender_id === selectedPerson && m.recipient_id === userId && !m.read_at).map(m => m.id);
     if (!unread.length) return;
     const readAt = new Date().toISOString();
-    void supabase.from("social_messages").update({ read_at: readAt }).in("id", unread).eq("recipient_id", userId).then(({ error: e }) => {
+    void supabase.from("developer_messages").update({ read_at: readAt }).in("id", unread).eq("recipient_id", userId).then(({ error: e }) => {
       if (!e) setMessages(current => current.map(m => unread.includes(m.id) ? { ...m, read_at: readAt } : m));
     });
   }, [thread, selectedPerson, userId]);
@@ -80,7 +80,7 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
     if (draft.trim().length > 4000) { setError("Messages are limited to 4,000 characters."); return; }
     setBusy(true); setError("");
     try {
-      const { error: sendError } = await supabase.from("social_messages").insert({ sender_id: userId, recipient_id: selectedPerson, body: draft.trim() });
+      const { error: sendError } = await supabase.from("developer_messages").insert({ sender_id: userId, recipient_id: selectedPerson, body: draft.trim() });
       if (sendError) throw sendError;
       setDraft("");
       await load();
