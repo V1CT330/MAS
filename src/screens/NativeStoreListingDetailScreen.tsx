@@ -105,6 +105,9 @@ export default function NativeStoreListingDetailScreen({
   }));
   const ratingTotal = ratingDistribution.reduce((total, item) => total + item.count, 0);
   const isWebsite = listing.kind === "website";
+  const appNameWords = listing.name.trim().split(/\\s+/).filter(Boolean);
+  const appNameFirstLine = appNameWords.slice(0, 3).join(" ");
+  const appNameSecondLine = appNameWords.slice(3).join(" ");
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -350,9 +353,12 @@ export default function NativeStoreListingDetailScreen({
             ? <Image source={{ uri: listing.iconDisplayUrl }} style={styles.appIcon} resizeMode="cover" />
             : <View style={[styles.appIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{listing.name.slice(0, 1).toUpperCase()}</Text></View>}
           <View style={styles.headerCopy}>
-            <View style={styles.titleLine}>
-              <Text style={styles.appName}>{listing.name}</Text>
-              {["verified", "approved"].includes((developer?.kyc_status ?? "").toLowerCase()) ? <Ionicons name="checkmark-circle" size={21} color="#0B57D0" /> : null}
+            <View style={styles.titleBlock}>
+              <View style={styles.titleLine}>
+                <Text style={styles.appName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{appNameFirstLine}</Text>
+                {["verified", "approved"].includes((developer?.kyc_status ?? "").toLowerCase()) ? <Ionicons name="checkmark-circle" size={21} color="#0B57D0" /> : null}
+              </View>
+              {appNameSecondLine ? <Text style={styles.appName}>{appNameSecondLine}</Text> : null}
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={`View ${displayDeveloper} developer profile`} onPress={() => onOpenDeveloperProfile(listing.developer_id)} style={styles.developerLink}>
               <Text style={styles.developerName}>{displayDeveloper}</Text>
@@ -543,12 +549,13 @@ const styles = StyleSheet.create({
 
   backButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 999 },
   content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 40 },
-  headerCard: { width: "100%", flexDirection: "row", alignItems: "flex-start", gap: 18, padding: 0, borderRadius: 0, backgroundColor: "#FFFFFF" },
+  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 18, padding: 0, borderRadius: 0, backgroundColor: "#FFFFFF" },
   appIcon: { width: 96, height: 96, borderRadius: 22, backgroundColor: "#EFF4FA" },
   iconFallback: { alignItems: "center", justifyContent: "center" },
   iconLetter: { fontSize: 30, fontWeight: "500", color: BLUE },
   headerCopy: { flex: 1, minWidth: 0, paddingTop: 1 },
-  titleLine: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 5 },
+  titleBlock: { flex: 1, minWidth: 0, flexDirection: "column", alignItems: "flex-start" },
+  titleLine: { width: "100%", flexDirection: "row", alignItems: "center", flexWrap: "nowrap", gap: 5 },
   appName: { flexShrink: 1, fontFamily: "Roboto", fontSize: 26, lineHeight: 32, fontWeight: "500", color: "#1F1F1F" },
   developerLink: { alignSelf: "flex-start", marginTop: 7 },
   developerName: { fontFamily: "Roboto", fontSize: 18, lineHeight: 23, color: "#0B57D0", fontWeight: "400" },
