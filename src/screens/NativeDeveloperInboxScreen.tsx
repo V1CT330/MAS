@@ -6,7 +6,7 @@ import { supabase } from "../lib/supabase";
 type Message = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null };
 type Person = { id: string; display_name: string | null; developer_name: string | null; avatar_url: string | null };
 
-export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId = null }: { onBack: () => void; initialRecipientId?: string | null }) {
+export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId = null, audience = "developer" }: { onBack: () => void; initialRecipientId?: string | null; audience?: "developer" | "customer" }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [people, setPeople] = useState<Record<string, Person>>({});
@@ -97,8 +97,8 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
   return <View style={s.root}>
     <View style={s.header}>
       <TouchableOpacity onPress={() => selectedPerson ? setSelectedPerson(null) : onBack()} style={s.back}><Ionicons name="arrow-back" size={22} color="#202124" /></TouchableOpacity>
-      <Text style={s.title}>{selectedPerson ? personName(selectedPerson) : "Inbox"}</Text>
-      {selectedPerson ? <Text style={s.private}>Private conversation</Text> : null}
+      <Text style={s.title}>{selectedPerson ? personName(selectedPerson) : audience === "customer" ? "Messages" : "Inbox"}</Text>
+      {selectedPerson ? <Text style={s.private}>{audience === "customer" ? "Developer conversation" : "Private conversation"}</Text> : null}
     </View>
     {error ? <Text style={s.error}>{error}</Text> : null}
     {loading ? <ActivityIndicator color="#0B57D0" style={{ marginTop: 20 }} /> : selectedPerson ? <KeyboardAvoidingView style={s.threadHost} behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -107,7 +107,7 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
       </ScrollView>
       <View style={s.composer}><TextInput value={draft} onChangeText={setDraft} placeholder="Write a message…" placeholderTextColor="#6B7280" multiline maxLength={4000} style={s.input}/><TouchableOpacity disabled={!draft.trim() || busy} onPress={() => void send()} style={s.send}><Ionicons name="send" size={18} color="#FFFFFF"/></TouchableOpacity></View>
     </KeyboardAvoidingView> : <ScrollView contentContainerStyle={s.list}>
-      {!conversations.length ? <Text style={s.empty}>Your inbox is empty. Open a developer profile and select Message to start a conversation.</Text> : conversations.map(([id,last]) => <TouchableOpacity key={id} onPress={() => setSelectedPerson(id)} style={s.person}>
+      {!conversations.length ? <Text style={s.empty}>{audience === "customer" ? "Your messages with app and website developers will appear here. Open a developer profile and tap Message to start a conversation." : "Your inbox is empty. Messages from customers and developers will appear here."}</Text> : conversations.map(([id,last]) => <TouchableOpacity key={id} onPress={() => setSelectedPerson(id)} style={s.person}>
         <View style={s.avatar}>{people[id]?.avatar_url ? <Image source={{uri:people[id].avatar_url}} style={s.avatarImage}/> : <Text style={s.avatarLetter}>{personName(id).slice(0,1).toUpperCase()}</Text>}</View>
         <View style={s.personCopy}><Text style={s.personName}>{personName(id)}</Text><Text numberOfLines={1} style={s.preview}>{last.sender_id===userId ? "You: " : ""}{last.body}</Text></View>
         <View style={s.trailing}>{unreadFor(id)>0 ? <View style={s.badge}><Text style={s.badgeText}>{unreadFor(id)}</Text></View> : null}<Text style={s.time}>{new Date(last.created_at).toLocaleDateString()}</Text></View>
