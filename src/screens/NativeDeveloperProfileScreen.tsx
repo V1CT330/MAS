@@ -184,24 +184,17 @@ export default function NativeDeveloperProfileScreen({
 
   if (messageOpen) return <NativeDeveloperInboxScreen initialRecipientId={developerId} onBack={() => setMessageOpen(false)} />;
 
-  const socialItems = [
-    { key: "facebook_url" as const, icon: "logo-facebook" as const, label: "Facebook" },
-    { key: "instagram_url" as const, icon: "logo-instagram" as const, label: "Instagram" },
-    { key: "youtube_url" as const, icon: "logo-youtube" as const, label: "YouTube" },
-  ].filter((item) => Boolean(profile?.[item.key]?.trim()));
-
   return (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <View style={styles.topBar}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.topAction}><Ionicons name="arrow-back" size={24} color="#202124" /></TouchableOpacity>
-          <View style={styles.topRight}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share developer profile" onPress={() => void shareProfile()} style={styles.topAction}><Ionicons name="share-outline" size={22} color="#202124" /></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={showMore} style={styles.topAction}><Ionicons name="ellipsis-vertical" size={22} color="#202124" /></TouchableOpacity>
-          </View>
-        </View>
-
         <View style={styles.banner}>
+          <View style={styles.topBar}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.topAction}><Ionicons name="arrow-back" size={24} color="#FFFFFF" /></TouchableOpacity>
+            <View style={styles.topRight}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share developer profile" onPress={() => void shareProfile()} style={styles.topAction}><Ionicons name="share-outline" size={22} color="#FFFFFF" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={showMore} style={styles.topAction}><Ionicons name="ellipsis-vertical" size={22} color="#FFFFFF" /></TouchableOpacity>
+            </View>
+          </View>
           {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.coverImage} resizeMode="cover" /> : null}
           <View style={styles.bannerOverlay}>
             <Text style={styles.bannerMark}>🌱 🪙</Text>
@@ -242,21 +235,10 @@ export default function NativeDeveloperProfileScreen({
 
         {profile?.bio ? <View style={styles.section}><Text style={styles.sectionTitle}>About</Text><Text style={styles.body}>{profile.bio}</Text></View> : null}
 
-        {(profile?.website_url || profile?.facebook_url || profile?.instagram_url || profile?.youtube_url) ? <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Contact</Text>
-          {profile.website_url ? <TouchableOpacity onPress={() => void openExternal(profile.website_url!)} style={styles.contactRow}><Ionicons name="globe-outline" size={19} color="#5F6368" /><Text style={styles.contactText}>Website</Text></TouchableOpacity> : null}
-          {profile.facebook_url ? <TouchableOpacity onPress={() => void openExternal(profile.facebook_url!)} style={styles.contactRow}><Ionicons name="logo-facebook" size={19} color="#1877F2" /><Text style={styles.contactText}>Facebook</Text></TouchableOpacity> : null}
-          {profile.instagram_url ? <TouchableOpacity onPress={() => void openExternal(profile.instagram_url!)} style={styles.contactRow}><Ionicons name="logo-instagram" size={19} color="#C13584" /><Text style={styles.contactText}>Instagram</Text></TouchableOpacity> : null}
-          {profile.youtube_url ? <TouchableOpacity onPress={() => void openExternal(profile.youtube_url!)} style={styles.contactRow}><Ionicons name="logo-youtube" size={19} color="#EA4335" /><Text style={styles.contactText}>YouTube</Text></TouchableOpacity> : null}
-        </View> : null}
 
-        {socialItems.length ? <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Social links</Text>
-          <View style={styles.socials}>{socialItems.map((item) => <TouchableOpacity key={item.key} accessibilityRole="link" accessibilityLabel={item.label} onPress={() => void openExternal(profile?.[item.key] || "")} style={styles.socialButton}><Ionicons name={item.icon} size={25} color={item.key === "facebook_url" ? "#1877F2" : item.key === "instagram_url" ? "#C13584" : "#EA4335"} /></TouchableOpacity>)}</View>
-        </View> : null}
 
         {appListings.length ? <View style={styles.section}>
-          <Text style={styles.sectionTitle}>All apps</Text>
+          <Text style={styles.sectionTitle}>Published Apps</Text>
           {appListings.map((item) => <TouchableOpacity key={item.id} accessibilityRole="button" onPress={() => onOpenListing(item)} style={styles.listingRow}>
             {item.iconDisplayUrl ? <Image source={{ uri: item.iconDisplayUrl }} style={styles.listingIcon} /> : <View style={[styles.listingIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{item.name.slice(0, 1).toUpperCase()}</Text></View>}
             <View style={styles.listingCopy}><Text style={styles.listingName}>{item.name}</Text><Text style={styles.small}>{item.category} · ★ {Number(item.rating_avg ?? 0).toFixed(1)}</Text></View>
@@ -303,12 +285,12 @@ export default function NativeDeveloperProfileScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { paddingBottom: 36 },
-  topBar: { height: 52, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF" },
+  topBar: { position: "absolute", top: 8, left: 8, right: 8, zIndex: 5, height: 48, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   topRight: { flexDirection: "row", alignItems: "center" },
-  topAction: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  banner: { height: 180, backgroundColor: "#063D2A", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  topAction: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.42)" },
+  banner: { height: 220, backgroundColor: "#063D2A", alignItems: "center", justifyContent: "center", overflow: "hidden" },
   coverImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
-  bannerOverlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(3,45,30,0.58)" },
+  bannerOverlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", paddingTop: 36, backgroundColor: "rgba(3,45,30,0.30)" },
   bannerMark: { fontSize: 34, color: "#FFF5D6" },
   bannerTitle: { color: "#FFF5D6", fontSize: 34, fontFamily: "Roboto", fontWeight: "700", marginTop: 2 },
   bannerTagline: { color: "#FFF5D6", fontSize: 12, letterSpacing: 2.5, marginTop: 3 },
@@ -332,14 +314,12 @@ const styles = StyleSheet.create({
   stat: { alignItems: "center", minWidth: 64 },
   statValue: { color: "#202124", fontSize: 18, fontWeight: "600" },
   statLabel: { color: "#5F6368", fontSize: 12, marginTop: 3 },
-  section: { paddingHorizontal: 16, marginTop: 25 },
+  section: { paddingHorizontal: 16, marginTop: 25, borderTopWidth: 0, borderBottomWidth: 0 },
   sectionTitle: { color: "#202124", fontFamily: "Roboto", fontSize: 21, fontWeight: "500", marginBottom: 9 },
   sectionSubtitle: { color: "#5F6368", fontSize: 13, marginTop: -4, marginBottom: 8 },
   body: { color: "#3C4043", fontSize: 15, lineHeight: 23 },
   contactRow: { minHeight: 42, flexDirection: "row", alignItems: "center", gap: 13 },
   contactText: { color: "#3C4043", fontSize: 15 },
-  socials: { flexDirection: "row", alignItems: "center", gap: 25, paddingVertical: 4 },
-  socialButton: { width: 34, height: 38, alignItems: "center", justifyContent: "center" },
   listingRow: { minHeight: 78, flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 8 },
   listingIcon: { width: 60, height: 60, borderRadius: 14, borderWidth: 1, borderColor: "#E8EAED", backgroundColor: "#FFFFFF" },
   iconFallback: { alignItems: "center", justifyContent: "center", backgroundColor: "#E8F0FE" },
