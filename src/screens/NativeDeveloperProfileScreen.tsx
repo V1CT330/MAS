@@ -133,7 +133,7 @@ export default function NativeDeveloperProfileScreen({
 
   const displayName = profile?.developer_name || profile?.display_name || "Developer";
   const appListings = useMemo(() => listings.filter((item) => item.kind !== "website"), [listings]);
-  const totalDownloads = listings.reduce((sum, item) => sum + Math.max(0, Number(item.downloads ?? 0)), 0);
+  const totalDownloads = appListings.reduce((sum, item) => sum + Math.max(0, Number(item.downloads ?? 0)), 0);
   const totalReviews = listings.reduce((sum, item) => sum + Math.max(0, Number(item.rating_count ?? 0)), 0);
   const weightedRating = totalReviews
     ? listings.reduce((sum, item) => sum + Number(item.rating_avg ?? 0) * Number(item.rating_count ?? 0), 0) / totalReviews
