@@ -99,6 +99,11 @@ export default function NativeStoreListingDetailScreen({
     || listing.developer?.developer_name || listing.developer?.display_name || "MAS developer";
   const averageRating = Number(listing.rating_avg ?? 0);
   const reviewCount = Number(listing.rating_count ?? reviews.length ?? 0);
+  const ratingDistribution = [5, 4, 3, 2, 1].map((stars) => ({
+    stars,
+    count: reviews.filter((review) => Math.round(review.rating) === stars).length,
+  }));
+  const ratingTotal = ratingDistribution.reduce((total, item) => total + item.count, 0);
   const isWebsite = listing.kind === "website";
 
   const loadDetail = useCallback(async () => {
@@ -443,8 +448,21 @@ export default function NativeStoreListingDetailScreen({
 
         <View style={styles.panel}>
           <Text style={styles.sectionTitle}>Reviews</Text>
+          <View style={styles.ratingSummary}>
+            <View style={styles.ratingScoreBlock}>
+              <Text style={styles.ratingScore}>{averageRating.toFixed(1)}</Text>
+              <View style={styles.reviewStars}>{[1, 2, 3, 4, 5].map((value) => <Ionicons key={value} name={value <= Math.round(averageRating) ? "star" : "star-outline"} size={15} color="#F9AB00" />)}</View>
+              <Text style={styles.muted}>{reviewCount} reviews</Text>
+            </View>
+            <View style={styles.ratingBars}>
+              {ratingDistribution.map((item) => <View key={item.stars} style={styles.ratingBarRow}>
+                <Text style={styles.ratingBarLabel}>{item.stars}</Text>
+                <View style={styles.ratingBarTrack}><View style={[styles.ratingBarFill, { width: `${ratingTotal ? (item.count / ratingTotal) * 100 : 0}%` }]} /></View>
+              </View>)}
+            </View>
+          </View>
+          <Text style={styles.yourRatingTitle}>Your rating</Text>
           {userId ? <View style={styles.reviewForm}>
-            <Text style={styles.muted}>Your rating</Text>
             <View style={styles.stars}>
               {[1, 2, 3, 4, 5].map((value) => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Rate ${value} stars`} onPress={() => setRating(value)} style={styles.starButton}>
                 <Ionicons name={value <= rating ? "star" : "star-outline"} size={27} color={value <= rating ? "#3B82F6" : "#94A3B8"} />
@@ -510,7 +528,7 @@ const styles = StyleSheet.create({
   menuItem: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 13 },
   menuText: { color: "#202124", fontSize: 13, fontWeight: "600" },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  linkText: { color: BLUE, fontSize: 12, fontWeight: "700", marginTop: 6 },
+  linkText: { color: BLUE, fontSize: 15, fontWeight: "500", marginTop: 6 },
   detailsLink: { minHeight: 40, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: "#E8EAED", marginTop: 10 },
   detailsLinkText: { color: "#202124", fontSize: 13, fontWeight: "700" },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
@@ -520,8 +538,8 @@ const styles = StyleSheet.create({
   voteText: { color: "#3C4043", fontSize: 10, fontWeight: "600" },
   similarRow: { gap: 12, paddingVertical: 8 },
   similarCard: { width: 112, alignItems: "flex-start" },
-  similarIcon: { width: 72, height: 72, borderRadius: 16, backgroundColor: "#F1F3F4" },
-  similarName: { color: "#202124", fontSize: 12, fontWeight: "700", marginTop: 6 },
+  similarIcon: { width: 72, height: 72, borderRadius: 18, backgroundColor: "#F1F3F4" },
+  similarName: { color: "#202124", fontSize: 14, fontWeight: "500", marginTop: 6 },
 
   backButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 999 },
   content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 40 },
@@ -553,17 +571,26 @@ const styles = StyleSheet.create({
   notice: { marginTop: 10, padding: 11, borderRadius: 9, backgroundColor: "#D3E3FD", color: "#1D4ED8", fontSize: 12, lineHeight: 17 },
   error: { marginBottom: 10, padding: 10, borderRadius: 8, backgroundColor: "#E7F3FF", color: "#0866FF", fontSize: 12 },
   section: { marginTop: 20 },
-  sectionTitle: { fontFamily: "Roboto", fontSize: 25, lineHeight: 31, fontWeight: "500", color: "#202124", marginBottom: 10 },
+  sectionTitle: { fontFamily: "Roboto", fontSize: 21, lineHeight: 27, fontWeight: "500", color: "#202124", marginBottom: 12 },
   screenshots: { gap: 12, paddingVertical: 4, paddingRight: 8 },
   screenshotFrame: { width: 192, height: 240, borderRadius: 14, borderWidth: 1, borderColor: "#DADCE0", padding: 4, backgroundColor: "#F8FAFC", overflow: "hidden" },
   websiteScreenshotFrame: { width: 300, height: 150 },
   screenshot: { width: "100%", height: "100%", borderRadius: 10, backgroundColor: "#EFF4FA" },
-  panel:  { marginTop: 16, padding: 16, borderWidth: 1, borderColor: "#E8EDF4", borderRadius: 16, backgroundColor: "#FFFFFF" },
-  body: { fontFamily: "Roboto", fontSize: 17, lineHeight: 25, fontWeight: "400", color: "#444746" },
+  panel: { marginTop: 26, padding: 0, borderWidth: 0, borderRadius: 0, backgroundColor: "#FFFFFF" },
+  body: { fontFamily: "Roboto", fontSize: 17, lineHeight: 26, fontWeight: "400", color: "#3C4043" },
   muted: { fontFamily: "Roboto", fontSize: 13, lineHeight: 19, color: "#5F6368", marginTop: 4 },
   versionRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   versionTitle: { fontSize: 13, fontWeight: "700", color: "#1F1F1F" },
-  reviewForm:  { padding: 12, marginBottom: 16, borderRadius: 12, backgroundColor: "#F8FAFC" },
+  ratingSummary: { flexDirection: "row", alignItems: "center", gap: 24, marginTop: 4, marginBottom: 24 },
+  ratingScoreBlock: { minWidth: 92, alignItems: "center" },
+  ratingScore: { fontFamily: "Roboto", fontSize: 48, lineHeight: 56, fontWeight: "400", color: "#202124" },
+  ratingBars: { flex: 1, gap: 5 },
+  ratingBarRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  ratingBarLabel: { width: 10, color: "#5F6368", fontSize: 12, textAlign: "right" },
+  ratingBarTrack: { flex: 1, height: 8, overflow: "hidden", borderRadius: 99, backgroundColor: "#E8EAED" },
+  ratingBarFill: { height: 8, borderRadius: 99, backgroundColor: "#F9AB00" },
+  yourRatingTitle: { fontFamily: "Roboto", fontSize: 18, lineHeight: 24, fontWeight: "500", color: "#202124", marginBottom: 10 },
+  reviewForm: { padding: 0, marginBottom: 16, borderRadius: 0, backgroundColor: "#FFFFFF" },
   stars: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
   starButton: { minWidth: 36, minHeight: 40, alignItems: "center", justifyContent: "center" },
   reviewInput: { minHeight: 88, maxHeight: 150, marginTop: 10, padding: 12, borderRadius: 9, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF", color: "#1F1F1F", textAlignVertical: "top", fontSize: 14 },
