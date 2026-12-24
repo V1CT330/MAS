@@ -105,7 +105,7 @@ export default function NativeStoreListingDetailScreen({
   }));
   const ratingTotal = ratingDistribution.reduce((total, item) => total + item.count, 0);
   const isWebsite = listing.kind === "website";
-  const appNameWords = listing.name.trim().split(/\\s+/).filter(Boolean);
+  const appNameWords = listing.name.trim().split(/\s+/).filter(Boolean);
   const appNameFirstLine = appNameWords.slice(0, 3).join(" ");
   const appNameSecondLine = appNameWords.slice(3).join(" ");
 
