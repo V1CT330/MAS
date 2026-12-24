@@ -9,7 +9,7 @@
     "android": {
       "package": "mw.wealthgrid.mas",
       "versionCode": 5,
-      "edgeToEdgeEnabled": true,
+      "edgeToEdgeEnabled": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/mas-adaptive-foreground.png",
         "backgroundColor": "#FFFFFF"
