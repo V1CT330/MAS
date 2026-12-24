@@ -32,7 +32,7 @@
     },
     "icon": "./assets/mas-app-icon.png",
     "splash": {
-      "image": "./assets/mas-logo.png",
+      "image": "./assets/mas-web-favicon.png",
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     }
