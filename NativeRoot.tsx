@@ -119,7 +119,7 @@ export default function NativeRoot() {
     <View style={styles.body}>
       <View style={styles.contentFrame}>{current}</View>
     </View>
-    {space === "store" && !listingDetailOpen && !(storeTab === "account" && !hasSession) ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: storeTab === item }} onPress={() => setStoreTab(item)} style={styles.bottomTab}>
+    {space === "store" && !(storeTab === "account" && !hasSession) ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: storeTab === item }} onPress={() => { setStoreTab(item); setListingDetailOpen(false); }} style={styles.bottomTab}>
         <View style={[styles.bottomIconPill, storeTab === item && styles.bottomIconPillActive]}><BottomTabIcon tab={item} active={storeTab === item} /></View>
         <Text style={[styles.bottomText, storeTab === item && styles.bottomTextActive]}>{item === "apps" ? "Apps" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text>
       </TouchableOpacity>)}</View></View> : null}
