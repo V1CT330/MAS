@@ -337,25 +337,32 @@ export default function NativeStoreListingDetailScreen({
   return (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={21} color="#202124" />
-        </TouchableOpacity>
+        <View style={styles.topBar}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color="#202124" />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setMenuOpen((value) => !value)} accessibilityRole="button" accessibilityLabel="More listing options" style={styles.topMenuButton}>
+            <Ionicons name="ellipsis-vertical" size={22} color="#202124" />
+          </TouchableOpacity>
+        </View>
         {dataError ? <Text accessibilityRole="alert" style={styles.error}>{dataError}</Text> : null}
         <View style={styles.headerCard}>
           {listing.iconDisplayUrl
             ? <Image source={{ uri: listing.iconDisplayUrl }} style={styles.appIcon} resizeMode="cover" />
             : <View style={[styles.appIcon, styles.iconFallback]}><Text style={styles.iconLetter}>{listing.name.slice(0, 1).toUpperCase()}</Text></View>}
           <View style={styles.headerCopy}>
-            <Text style={styles.appName}>{listing.name}</Text>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={`View ${displayDeveloper} developer profile`} onPress={() => onOpenDeveloperProfile(listing.developer_id)} style={styles.developerLink}><Text style={styles.developerName}>{displayDeveloper}</Text><Text style={styles.developerLinkHint}>More from this developer</Text></TouchableOpacity>
+            <View style={styles.titleLine}>
+              <Text style={styles.appName}>{listing.name}</Text>
+              {["verified", "approved"].includes((developer?.kyc_status ?? listing.developer?.kyc_status ?? "").toLowerCase()) ? <Ionicons name="checkmark-circle" size={21} color="#0B57D0" /> : null}
+            </View>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={`View ${displayDeveloper} developer profile`} onPress={() => onOpenDeveloperProfile(listing.developer_id)} style={styles.developerLink}>
+              <Text style={styles.developerName}>{displayDeveloper}</Text>
+            </TouchableOpacity>
             <View style={styles.badges}>
-              <Text style={styles.badge}>{listing.kind.replace("_", " ")}</Text>
+              <Text style={styles.badge}>{listing.kind === "app" ? "Android APK" : listing.kind.replace("_", " ")}</Text>
               <Text style={styles.badgeOutline}>{listing.category}</Text>
             </View>
           </View>
-          <TouchableOpacity onPress={() => setMenuOpen((value) => !value)} accessibilityRole="button" accessibilityLabel="More listing options" style={styles.contentMenuButton}>
-            <Ionicons name="ellipsis-vertical" size={20} color="#1F1F1F" />
-          </TouchableOpacity>
           {menuOpen ? <View style={styles.menu}>
             <TouchableOpacity onPress={() => { setMenuOpen(false); void runAction(shareListing); }} style={styles.menuItem}><Ionicons name="share-outline" size={18} color="#202124" /><Text style={styles.menuText}>Share</Text></TouchableOpacity>
             <TouchableOpacity onPress={() => { setMenuOpen(false); void runAction(toggleSave); }} style={styles.menuItem}><Ionicons name="bookmark-outline" size={18} color="#202124" /><Text style={styles.menuText}>{saved ? "Remove from wishlist" : "Add to wishlist"}</Text></TouchableOpacity>
@@ -364,23 +371,40 @@ export default function NativeStoreListingDetailScreen({
         </View>
 
         <View style={styles.stats}>
-          {stats.map((item) => <View key={item.label} style={styles.stat}>
-            <Text style={styles.statValue}>{item.value}</Text>
-            <Text style={styles.statLabel}>{item.label}</Text>
-          </View>)}
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{averageRating.toFixed(1)}</Text>
+            <Text style={styles.statStars}>★★★★★</Text>
+            <Text style={styles.statLabel}>{reviewCount} reviews</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{Number(listing.downloads ?? 0).toLocaleString()}</Text>
+            <Text style={styles.statLabel}>{isWebsite ? "Visits" : "Installs"}</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{latest?.version ?? "N/A"}</Text>
+            <Text style={styles.statLabel}>Version</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={styles.statValueSmall}>{listing.age_rating || "Everyone"}</Text>
+            <Text style={styles.statLabel}>Age rating</Text>
+          </View>
         </View>
 
-        <TouchableOpacity disabled={actionBusy || loading} accessibilityRole="button" onPress={() => void runAction(handleGet)} style={[styles.primaryButton, (actionBusy || loading) && styles.disabled]}>
-          {actionBusy ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name={isWebsite ? "open-outline" : "download-outline"} size={18} color="#FFFFFF" />}
-          <Text style={styles.primaryText}>{actionBusy ? "Please wait…" : primaryLabel}</Text>
-        </TouchableOpacity>
+        <View style={styles.actions}>
+          <TouchableOpacity disabled={actionBusy || loading} accessibilityRole="button" onPress={() => void runAction(handleGet)} style={[styles.primaryButton, (actionBusy || loading) && styles.disabled]}>
+            {actionBusy ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name={isWebsite ? "open-outline" : "download-outline"} size={18} color="#FFFFFF" />}
+            <Text style={styles.primaryText}>{actionBusy ? "Please wait…" : primaryLabel}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={saved ? "Remove from saved" : "Save listing"} disabled={actionBusy} onPress={() => void runAction(toggleSave)} style={styles.circleAction}>
+            <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={23} color={BLUE} />
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share listing" disabled={actionBusy} onPress={() => void runAction(shareListing)} style={styles.circleAction}>
+            <Ionicons name="share-outline" size={23} color="#0F9D58" />
+          </TouchableOpacity>
+        </View>
         {userId && listing.kind === "app" && pendingInstallVersionId ? <TouchableOpacity disabled={actionBusy} onPress={() => void runAction(confirmInstall)} style={styles.secondaryButton}>
           <Ionicons name="checkmark-circle-outline" size={17} color={BLUE} />
           <Text style={styles.secondaryText}>I installed this app</Text>
-        </TouchableOpacity> : null}
-        {userId ? <TouchableOpacity disabled={actionBusy} onPress={() => void runAction(toggleSave)} style={styles.secondaryButton}>
-          <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={17} color={BLUE} />
-          <Text style={styles.secondaryText}>{saved ? "Remove from saved" : "Save to library"}</Text>
         </TouchableOpacity> : null}
         {notice ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
 
@@ -486,6 +510,8 @@ export default function NativeStoreListingDetailScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, minHeight: 0, backgroundColor: "#FFFFFF" },
   contentMenuButton: { width: 36, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 999 },
+  topBar: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
+  topMenuButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 999 },
   menu: { position: "absolute", top: 48, right: 8, width: 190, paddingVertical: 5, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8EAED", elevation: 8, zIndex: 20 },
   menuItem: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 13 },
   menuText: { color: "#202124", fontSize: 13, fontWeight: "600" },
@@ -503,40 +529,44 @@ const styles = StyleSheet.create({
   similarIcon: { width: 72, height: 72, borderRadius: 16, backgroundColor: "#F1F3F4" },
   similarName: { color: "#202124", fontSize: 12, fontWeight: "700", marginTop: 6 },
 
-  backButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", marginBottom: 12, borderRadius: 12, backgroundColor: "#F1F5F9" },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 },
-  headerCard: { width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 16, borderWidth: 0, borderColor: "transparent", backgroundColor: "#FFFFFF" },
-  appIcon: { width: 80, height: 80, borderRadius: 18, backgroundColor: "#EFF4FA", borderWidth: 1, borderColor: "#E8EDF4", shadowColor: "#0F2742", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 6, elevation: 5 },
+  backButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 999 },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 40 },
+  headerCard: { width: "100%", flexDirection: "row", alignItems: "flex-start", gap: 18, padding: 0, borderRadius: 0, backgroundColor: "#FFFFFF" },
+  appIcon: { width: 96, height: 96, borderRadius: 22, backgroundColor: "#EFF4FA" },
   iconFallback: { alignItems: "center", justifyContent: "center" },
-  iconLetter: { fontSize: 26, fontWeight: "800", color: BLUE },
-  headerCopy: { flex: 1, minWidth: 0 },
-  appName: { fontSize: 21, lineHeight: 27, fontWeight: "800", color: "#1F1F1F" },
-  developerLink: { alignSelf: "flex-start", marginTop: 4 },
-  developerName: { fontSize: 13, color: "#0B57D0", fontWeight: "600" },
-  developerLinkHint: { fontSize: 10, color: "#444746", marginTop: 2 },
-  badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 9 },
-  badge: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: "#D3E3FD", color: BLUE, fontSize: 10, fontWeight: "800", textTransform: "capitalize" },
-  badgeOutline: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: "#DADCE0", color: "#444746", fontSize: 10, fontWeight: "700" },
-  stats: { flexDirection: "row", gap: 9, marginTop: 12 },
-  stat:  { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 13, paddingHorizontal: 4, borderRadius: 13, borderWidth: 1, borderColor: "#E8EDF4", backgroundColor: "#F8FAFC" },
-  statValue: { fontSize: 18, fontWeight: "800", color: "#1F1F1F" },
-  statLabel: { fontSize: 10, color: "#444746", marginTop: 3, textAlign: "center" },
-  primaryButton: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 16, marginTop: 16, borderRadius: 999, backgroundColor: BLUE },
-  primaryText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  iconLetter: { fontSize: 30, fontWeight: "500", color: BLUE },
+  headerCopy: { flex: 1, minWidth: 0, paddingTop: 1 },
+  titleLine: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 5 },
+  appName: { flexShrink: 1, fontFamily: "Roboto", fontSize: 26, lineHeight: 32, fontWeight: "500", color: "#1F1F1F" },
+  developerLink: { alignSelf: "flex-start", marginTop: 7 },
+  developerName: { fontFamily: "Roboto", fontSize: 18, lineHeight: 23, color: "#0B57D0", fontWeight: "400" },
+  badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 10 },
+  badge: { overflow: "hidden", paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: "#E6F4EA", color: "#137333", fontSize: 15, fontFamily: "Roboto", fontWeight: "400", textTransform: "capitalize" },
+  badgeOutline: { overflow: "hidden", paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: "#DADCE0", color: "#444746", fontSize: 15, fontFamily: "Roboto", fontWeight: "400" },
+  stats: { flexDirection: "row", gap: 5, marginTop: 28, marginBottom: 22 },
+  stat: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 2, paddingHorizontal: 2 },
+  statValue: { fontFamily: "Roboto", fontSize: 19, lineHeight: 24, fontWeight: "500", color: "#202124" },
+  statValueSmall: { fontFamily: "Roboto", fontSize: 14, lineHeight: 24, fontWeight: "500", color: "#202124", textAlign: "center" },
+  statStars: { color: "#C4C7C5", fontSize: 12, letterSpacing: 1, marginTop: 1 },
+  statLabel: { fontFamily: "Roboto", fontSize: 12, lineHeight: 16, color: "#444746", marginTop: 3, textAlign: "center" },
+  actions: { flexDirection: "row", alignItems: "center", gap: 10 },
+  primaryButton: { flex: 1, minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 12, marginTop: 0, borderRadius: 999, backgroundColor: BLUE },
+  primaryText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 17, fontWeight: "600" },
+  circleAction: { width: 56, height: 56, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#DADCE0", borderRadius: 999, backgroundColor: "#FFFFFF" },
   secondaryButton: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 9, borderRadius: 999, borderWidth: 1, borderColor: "#D7E3F5", backgroundColor: "#FFFFFF" },
   secondaryText: { color: BLUE, fontSize: 14, fontWeight: "700" },
   disabled: { opacity: 0.55 },
   notice: { marginTop: 10, padding: 11, borderRadius: 9, backgroundColor: "#D3E3FD", color: "#1D4ED8", fontSize: 12, lineHeight: 17 },
   error: { marginBottom: 10, padding: 10, borderRadius: 8, backgroundColor: "#E7F3FF", color: "#0866FF", fontSize: 12 },
   section: { marginTop: 20 },
-  sectionTitle: { fontSize: 18, fontWeight: "800", color: "#1F1F1F", marginBottom: 10 },
+  sectionTitle: { fontFamily: "Roboto", fontSize: 25, lineHeight: 31, fontWeight: "500", color: "#202124", marginBottom: 10 },
   screenshots: { gap: 12, paddingVertical: 4, paddingRight: 8 },
   screenshotFrame: { width: 192, height: 240, borderRadius: 14, borderWidth: 1, borderColor: "#DADCE0", padding: 4, backgroundColor: "#F8FAFC", overflow: "hidden" },
   websiteScreenshotFrame: { width: 300, height: 150 },
   screenshot: { width: "100%", height: "100%", borderRadius: 10, backgroundColor: "#EFF4FA" },
   panel:  { marginTop: 16, padding: 16, borderWidth: 1, borderColor: "#E8EDF4", borderRadius: 16, backgroundColor: "#FFFFFF" },
-  body: { fontSize: 13, lineHeight: 20, color: "#444746" },
-  muted: { fontSize: 11, lineHeight: 17, color: "#444746", marginTop: 4 },
+  body: { fontFamily: "Roboto", fontSize: 17, lineHeight: 25, fontWeight: "400", color: "#444746" },
+  muted: { fontFamily: "Roboto", fontSize: 13, lineHeight: 19, color: "#5F6368", marginTop: 4 },
   versionRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   versionTitle: { fontSize: 13, fontWeight: "700", color: "#1F1F1F" },
   reviewForm:  { padding: 12, marginBottom: 16, borderRadius: 12, backgroundColor: "#F8FAFC" },
