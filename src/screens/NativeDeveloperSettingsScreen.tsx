@@ -33,6 +33,7 @@ type Profile = {
   skills: string[] | null;
   location: string | null;
   contact_email: string | null;
+  contact_phone: string | null;
   website_url: string | null;
   github_url: string | null;
   portfolio_url: string | null;
@@ -59,7 +60,7 @@ const SOCIAL_FIELDS: Array<{ key: keyof SocialLinks; label: string; placeholder:
   { key: "whatsapp_url", label: "WhatsApp", placeholder: "https://wa.me/265…" },
 ];
 
-type KeyboardKind = "default" | "email-address" | "url";
+type KeyboardKind = "default" | "email-address" | "phone-pad" | "url";
 
 export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
   const [userId, setUserId] = useState<string | null>(null);
@@ -70,6 +71,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
   const [skills, setSkills] = useState("");
   const [location, setLocation] = useState("");
   const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
@@ -96,7 +98,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
       }
       setUserId(auth.user.id);
       const { data, error } = await supabase.from("profiles")
-        .select("display_name,developer_name,company_name,bio,skills,location,contact_email,website_url,github_url,portfolio_url,avatar_url,cover_image_url,follower_count,facebook_url,x_url,linkedin_url,instagram_url,youtube_url,whatsapp_url")
+        .select("display_name,developer_name,company_name,bio,skills,location,contact_email,contact_phone,website_url,github_url,portfolio_url,avatar_url,cover_image_url,follower_count,facebook_url,x_url,linkedin_url,instagram_url,youtube_url,whatsapp_url")
         .eq("id", auth.user.id).maybeSingle();
       if (error) throw error;
       const row = data as Profile | null;
@@ -113,6 +115,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
       setSkills(Array.isArray(row?.skills) ? row.skills.join(", ") : "");
       setLocation(row?.location ?? "");
       setContactEmail(row?.contact_email ?? "");
+      setContactPhone(row?.contact_phone ?? "");
       setWebsiteUrl(row?.website_url ?? "");
       setGithubUrl(row?.github_url ?? "");
       setPortfolioUrl(row?.portfolio_url ?? "");
@@ -165,6 +168,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
         skills: skills.split(",").map((item) => item.trim()).filter(Boolean),
         location: location.trim() || null,
         contact_email: contactEmail.trim() || null,
+        contact_phone: contactPhone.trim() || null,
         website_url: websiteUrl.trim() || null,
         github_url: githubUrl.trim() || null,
         portfolio_url: portfolioUrl.trim() || null,
@@ -296,6 +300,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
         <Text style={s.helper}>Separate each skill with a comma.</Text>
         {field("Location", location, setLocation, "Lilongwe, Malawi")}
         {field("Contact email", contactEmail, setContactEmail, "you@example.com", "email-address")}
+        {field("Contact phone", contactPhone, setContactPhone, "+265…", "phone-pad", 32)}
         {field("Website", websiteUrl, setWebsiteUrl, "https://", "url")}
         {field("GitHub", githubUrl, setGithubUrl, "https://github.com/", "url")}
         {field("Portfolio", portfolioUrl, setPortfolioUrl, "https://", "url")}
