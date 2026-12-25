@@ -389,7 +389,7 @@ export default function NativeStoreListingDetailScreen({
             <Text style={styles.statValue}>{latest?.version ?? "N/A"}</Text>
             <Text style={styles.statLabel}>Version</Text>
           </View>
-          <View style={styles.stat}>
+          <View style={[styles.stat, styles.lastStat]}>
             <Text style={styles.statValueSmall}>{listing.age_rating || "Not rated"}</Text>
             <Text style={styles.statLabel}>Age rating</Text>
           </View>
@@ -430,8 +430,8 @@ export default function NativeStoreListingDetailScreen({
           <TouchableOpacity onPress={() => setAboutExpanded((value) => !value)} style={styles.detailsLink}><Text style={styles.detailsLinkText}>App details</Text><Ionicons name="chevron-forward" size={18} color="#5F6368" /></TouchableOpacity>
         </View> : null}
 
-        <View style={styles.panel}>
-          <Text style={styles.sectionTitle}>What's new</Text>
+        <View style={[styles.panel, styles.whatsNewPanel]}>
+          <Text style={[styles.sectionTitle, styles.whatsNewTitle]}>What's new</Text>
           {loading ? <ActivityIndicator color={BLUE} /> : versions.length ? versions.map((version) => <View key={version.id} style={styles.versionRow}>
             <Text style={styles.versionTitle}>Version {version.version}</Text>
             <Text style={styles.muted}>{formatDate(version.created_at)} · {formatBytes(version.size_bytes)}</Text>
@@ -566,6 +566,7 @@ const styles = StyleSheet.create({
   stat: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 3, paddingHorizontal: 3, borderRightWidth: 1, borderRightColor: "#DADCE0" },
   statValue: { fontFamily: "Roboto", fontSize: 18, fontWeight: "500", color: "#202124" },
   statValueSmall: { fontFamily: "Roboto", fontSize: 12, lineHeight: 18, fontWeight: "700", color: "#1F1F1F", textAlign: "center" },
+  lastStat: { borderRightWidth: 0 },
   statStars: { color: "#C4C7C5", fontSize: 10, letterSpacing: 1, marginTop: 1 },
   statLabel: { fontFamily: "Roboto", fontSize: 12, lineHeight: 16, color: "#5F6368", marginTop: 3, textAlign: "center" },
   actions: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 },
@@ -584,10 +585,12 @@ const styles = StyleSheet.create({
   websiteScreenshotFrame: { width: 300, aspectRatio: 2, borderRadius: 18 },
   screenshot: { width: "100%", height: "100%", borderRadius: 10, backgroundColor: "#EFF4FA" },
   panel: { marginTop: 20, padding: 0, borderWidth: 0, borderRadius: 0, backgroundColor: "#FFFFFF" },
+  whatsNewPanel: { marginTop: 18, padding: 18, borderRadius: 20, backgroundColor: "#E8F0FE" },
+  whatsNewTitle: { marginBottom: 8, fontSize: 27, lineHeight: 32, fontWeight: "500" },
   body: { fontFamily: "Roboto", fontSize: 15, lineHeight: 23, fontWeight: "400", color: "#3C4043" },
   muted: { fontFamily: "Roboto", fontSize: 11, lineHeight: 17, color: "#444746", marginTop: 4 },
   versionRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
-  versionTitle: { fontSize: 13, fontWeight: "700", color: "#1F1F1F" },
+  versionTitle: { alignSelf: "flex-start", fontSize: 12, fontWeight: "600", color: "#1A73E8", backgroundColor: "#D3E3FD", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: "hidden" },
   ratingSummary: { flexDirection: "row", alignItems: "center", gap: 24, marginTop: 4, marginBottom: 24 },
   ratingScoreBlock: { minWidth: 92, alignItems: "center" },
   ratingScore: { fontFamily: "Roboto", fontSize: 48, lineHeight: 56, fontWeight: "400", color: "#202124" },
