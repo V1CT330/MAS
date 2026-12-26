@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Linking,
   Share,
@@ -17,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
 import type { StoreListing } from "./StoreScreen";
 import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
+import { Alert } from "../components/MasAlertHost";
 
 const BLUE = "#0B57D0";
 
