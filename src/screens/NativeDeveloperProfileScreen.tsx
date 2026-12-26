@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 import type { StoreListing } from "./StoreScreen";
 import NativeDeveloperInboxScreen from "./NativeDeveloperInboxScreen";
 
-const BLUE = "#0B57D0";
+const BLUE = "#0875DF";
 
 type DeveloperProfile = {
   id: string;
@@ -178,7 +178,7 @@ export default function NativeDeveloperProfileScreen({
         <View style={styles.identity}>
           <View style={styles.nameRow}>
             <Text style={styles.name}>{displayName}</Text>
-            {profile?.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={22} color="#0866FF" /> : null}
+            {profile?.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={22} color="#0875DF" /> : null}
           </View>
         </View>
 
@@ -195,11 +195,11 @@ export default function NativeDeveloperProfileScreen({
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Contact</Text>
           {contactEmail ? <TouchableOpacity accessibilityRole="link" onPress={() => void openContact("email", contactEmail)} style={styles.contactRow}>
-            <Ionicons name="mail-outline" size={19} color="#5F6368" />
+            <Ionicons name="mail-outline" size={19} color="#667085" />
             <Text style={styles.contactText}>{contactEmail}</Text>
           </TouchableOpacity> : null}
           {contactPhone ? <TouchableOpacity accessibilityRole="link" onPress={() => void openContact("phone", contactPhone)} style={styles.contactRow}>
-            <Ionicons name="call-outline" size={19} color="#5F6368" />
+            <Ionicons name="call-outline" size={19} color="#667085" />
             <Text style={styles.contactText}>{contactPhone}</Text>
           </TouchableOpacity> : null}
           {!contactEmail && !contactPhone ? <Text style={styles.body}>No public contact details provided.</Text> : null}
@@ -215,7 +215,7 @@ export default function NativeDeveloperProfileScreen({
               <Text numberOfLines={2} style={styles.listingName}>{item.name}</Text>
               <Text style={styles.small}>{item.kind === "website" ? "Website" : item.kind === "app" ? "Android APK" : item.kind.replace(/_/g, " ")}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#5F6368" />
+            <Ionicons name="chevron-forward" size={18} color="#667085" />
           </TouchableOpacity>) : !loading ? <Text style={styles.body}>No published apps yet.</Text> : null}
         </View>
 
@@ -232,12 +232,12 @@ export default function NativeDeveloperProfileScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, minHeight: 0, backgroundColor: "#FFFFFF" },
   content: { paddingBottom: 36 },
-  banner: { width: "100%", height: 220, position: "relative", backgroundColor: "#D3E3FD", overflow: "hidden" },
+  banner: { width: "100%", height: 220, position: "relative", backgroundColor: "#E8F0FE", overflow: "hidden" },
   coverImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
-  coverFallback: { ...StyleSheet.absoluteFillObject, backgroundColor: "#D3E3FD" },
+  coverFallback: { ...StyleSheet.absoluteFillObject, backgroundColor: "#E8F0FE" },
   backButton: { position: "absolute", top: 8, left: 8, zIndex: 5, width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" },
   coverActions: { position: "absolute", right: 14, bottom: 12, zIndex: 5, flexDirection: "row", alignItems: "center", gap: 8 },
-  followButton: { minHeight: 40, minWidth: 86, paddingHorizontal: 16, borderRadius: 999, backgroundColor: "#D2E3FC", alignItems: "center", justifyContent: "center" },
+  followButton: { minHeight: 40, minWidth: 86, paddingHorizontal: 16, borderRadius: 999, backgroundColor: "#E8F0FE", alignItems: "center", justifyContent: "center" },
   followText: { color: BLUE, fontSize: 13, fontWeight: "700" },
   followingButton: { backgroundColor: "#FFFFFF" },
   followingText: { color: BLUE },
@@ -249,19 +249,19 @@ const styles = StyleSheet.create({
   avatarLetter: { color: BLUE, fontSize: 30, fontWeight: "700" },
   identity: { paddingHorizontal: 16, paddingTop: 5 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  name: { flexShrink: 1, color: "#202124", fontFamily: "Roboto", fontSize: 24, fontWeight: "600" },
+  name: { flexShrink: 1, color: "#263449", fontFamily: "Roboto", fontSize: 24, fontWeight: "600" },
   section: { paddingHorizontal: 16, marginTop: 22, borderTopWidth: 0, borderBottomWidth: 0 },
-  sectionTitle: { color: "#202124", fontFamily: "Roboto", fontSize: 20, fontWeight: "500", marginBottom: 9 },
+  sectionTitle: { color: "#263449", fontFamily: "Roboto", fontSize: 20, fontWeight: "500", marginBottom: 9 },
   body: { color: "#3C4043", fontFamily: "Roboto", fontSize: 14, lineHeight: 21 },
   contactRow: { minHeight: 42, flexDirection: "row", alignItems: "center", gap: 12 },
   contactText: { color: "#3C4043", fontFamily: "Roboto", fontSize: 14 },
   listingRow: { minHeight: 76, flexDirection: "row", alignItems: "center", gap: 13, paddingVertical: 8 },
-  listingIcon: { width: 60, height: 60, borderRadius: 14, borderWidth: 1, borderColor: "#E8EAED", backgroundColor: "#FFFFFF" },
+  listingIcon: { width: 60, height: 60, borderRadius: 14, borderWidth: 1, borderColor: "#D5DFEA", backgroundColor: "#FFFFFF" },
   iconFallback: { alignItems: "center", justifyContent: "center", backgroundColor: "#E8F0FE" },
   iconLetter: { color: BLUE, fontSize: 22, fontWeight: "700" },
   listingCopy: { flex: 1, minWidth: 0 },
-  listingName: { color: "#202124", fontFamily: "Roboto", fontSize: 16, fontWeight: "600" },
-  small: { color: "#5F6368", fontFamily: "Roboto", fontSize: 12, marginTop: 4 },
+  listingName: { color: "#263449", fontFamily: "Roboto", fontSize: 16, fontWeight: "600" },
+  small: { color: "#667085", fontFamily: "Roboto", fontSize: 12, marginTop: 4 },
   errorBox: { marginHorizontal: 16, marginTop: 16, padding: 12, backgroundColor: "#FCE8E6" },
   errorText: { color: "#B3261E", fontFamily: "Roboto", fontSize: 13, lineHeight: 18 },
   linkText: { color: BLUE, fontSize: 12, fontWeight: "700", marginTop: 6 },
