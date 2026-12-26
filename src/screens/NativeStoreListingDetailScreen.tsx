@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Linking,
   Share,
@@ -18,6 +19,21 @@ import type { StoreListing } from "./StoreScreen";
 import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
 
 const BLUE = "#0B57D0";
+
+function isSecureHttpsUrl(value: string | null | undefined): value is string {
+  if (!value) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+async function openSecureUrl(value: string) {
+  if (!isSecureHttpsUrl(value)) throw new Error("Only valid secure HTTPS links can be opened.");
+  await Linking.openURL(value);
+}
 
 type VersionRow = {
   id: string;
@@ -114,8 +130,9 @@ export default function NativeStoreListingDetailScreen({
     setLoading(true);
     setDataError("");
     try {
-      const authResult = await supabase.auth.getUser();
-      const currentUserId = authResult.data.user?.id ?? null;
+      const authResult = await supabase.auth.getSession();
+      if (authResult.error) throw authResult.error;
+      const currentUserId = authResult.data.session?.user?.id ?? null;
       setUserId(currentUserId);
       const [versionResult, reviewResult, developerResult] = await Promise.all([
         supabase.from("listing_versions")
@@ -184,11 +201,12 @@ export default function NativeStoreListingDetailScreen({
     let active = true;
     void (async () => {
       try {
-        const { data } = await supabase.auth.getUser();
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
         if (!active) return;
         const { error } = await supabase.from("view_events").insert({
           listing_id: listing.id,
-          user_id: data.user?.id ?? null,
+          user_id: data.session?.user?.id ?? null,
           device: "Mobile",
           country: null,
         });
@@ -203,10 +221,10 @@ export default function NativeStoreListingDetailScreen({
   const handleGet = async () => {
     setNotice("");
     if (isWebsite) {
-      if (!listing.website_url || !/^https:\/\//i.test(listing.website_url)) {
+      if (!isSecureHttpsUrl(listing.website_url)) {
         throw new Error("This website does not have a valid secure HTTPS address.");
       }
-      await Linking.openURL(listing.website_url);
+      await openSecureUrl(listing.website_url);
       const { error } = await supabase.rpc("register_install", { _listing_id: listing.id, _device: "Mobile" });
       if (error) console.warn("MAS website visit could not be recorded.", error);
       setNotice("Website opened.");
@@ -304,18 +322,26 @@ export default function NativeStoreListingDetailScreen({
   const shareListing = async () => {
     await Share.share({
       title: listing.name,
-      message: listing.name + " on Malawian App Store" + (listing.tagline ? " — " + listing.tagline : "") + "\nhttps://malawian-app-store-j6pm.vercel.app",
+      message: listing.name + " on Malawian App Store" + (listing.tagline ? " — " + listing.tagline : "") + "\nhttps://malawian-app-store-j6pm.vercel.app/apps/" + encodeURIComponent(listing.slug),
     });
   };
 
-  const reportListing = async () => {
+  const submitReport = async () => {
     if (!userId) { onRequireAuth(); return; }
     const { error } = await supabase.from("reports").insert({
       listing_id: listing.id, user_id: userId, kind: "other", details: "Reported from native listing details",
     });
     if (error) throw error;
-    setMenuOpen(false);
     setNotice("Report submitted for review.");
+  };
+
+  const reportListing = async () => {
+    if (!userId) { onRequireAuth(); return; }
+    setMenuOpen(false);
+    Alert.alert("Report this listing?", "Send this listing to the MAS moderation team for review?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Report", style: "destructive", onPress: () => { void runAction(submitReport); } },
+    ]);
   };
 
   const voteReview = async (reviewId: string, helpful: boolean) => {
@@ -466,10 +492,10 @@ export default function NativeStoreListingDetailScreen({
             <Text style={styles.body}>Data collected: {(listing.data_safety_collected ?? []).join(", ") || "None declared"}</Text>
             <Text style={styles.body}>Encrypted in transit: {listing.data_safety_encrypted_in_transit ? "Yes" : "No"}</Text>
             {listing.data_safety_deletion_available != null ? <Text style={styles.body}>Data deletion requests: {listing.data_safety_deletion_available ? "Available" : "Not available"}</Text> : null}
-            {listing.data_safety_deletion_url ? <TouchableOpacity onPress={() => void Linking.openURL(listing.data_safety_deletion_url as string)}><Text style={styles.linkText}>Request data deletion</Text></TouchableOpacity> : null}
+            {isSecureHttpsUrl(listing.data_safety_deletion_url) ? <TouchableOpacity onPress={() => void runAction(() => openSecureUrl(listing.data_safety_deletion_url as string))}><Text style={styles.linkText}>Request data deletion</Text></TouchableOpacity> : null}
             <Text style={styles.muted}>Developer-provided declaration. Last updated {listing.data_safety_updated_at ? formatDate(listing.data_safety_updated_at) : "not recorded"}.</Text>
           </> : <Text style={styles.body}>The developer has not submitted a complete data safety declaration. MAS does not assume that no data is collected or shared.</Text>}
-            {listing.privacy_policy_url ? <TouchableOpacity onPress={() => void Linking.openURL(listing.privacy_policy_url as string)}><Text style={styles.linkText}>Privacy policy</Text></TouchableOpacity> : null}
+            {isSecureHttpsUrl(listing.privacy_policy_url) ? <TouchableOpacity onPress={() => void runAction(() => openSecureUrl(listing.privacy_policy_url as string))}><Text style={styles.linkText}>Privacy policy</Text></TouchableOpacity> : null}
             </View>
           </View>
         </View>
