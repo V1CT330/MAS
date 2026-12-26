@@ -24,6 +24,7 @@ type AlertRequest = {
 
 let nextId = 1;
 const listeners = new Set<(request: AlertRequest) => void>();
+const pendingRequests: AlertRequest[] = [];
 
 export const Alert = {
   alert(title: string, message?: string, buttons?: MasAlertButton[], options?: MasAlertOptions) {
@@ -34,7 +35,8 @@ export const Alert = {
       buttons: buttons?.length ? buttons : [{ text: "OK", style: "default" }],
       options,
     };
-    listeners.forEach((listener) => listener(request));
+    if (listeners.size) listeners.forEach((listener) => listener(request));
+    else pendingRequests.push(request);
   },
 };
 
@@ -45,6 +47,10 @@ export function MasAlertHost() {
   useEffect(() => {
     const listener = (request: AlertRequest) => setQueue((items) => [...items, request]);
     listeners.add(listener);
+    if (pendingRequests.length) {
+      const pending = pendingRequests.splice(0, pendingRequests.length);
+      setQueue((items) => [...items, ...pending]);
+    }
     return () => { listeners.delete(listener); };
   }, []);
 
