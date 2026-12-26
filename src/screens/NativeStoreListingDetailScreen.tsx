@@ -493,10 +493,12 @@ export default function NativeStoreListingDetailScreen({
               {reviewBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.reviewButtonText}>{editingReviewId ? "Save changes" : "Post review"}</Text>}
             </TouchableOpacity>
             {editingReviewId ? <TouchableOpacity disabled={reviewBusy} onPress={() => {
-              setEditingReviewId(null);
-              setRating(5);
-              setReviewBody("");
-            }} style={styles.cancelReviewButton}><Text style={styles.cancelReviewText}>Cancel editing</Text></TouchableOpacity> : null}
+              const ownReview = reviews.find((item) => item.id === editingReviewId);
+              if (ownReview) {
+                setRating(ownReview.rating);
+                setReviewBody(ownReview.body ?? "");
+              }
+            }} style={styles.cancelReviewButton}><Text style={styles.cancelReviewText}>Discard changes</Text></TouchableOpacity> : null}
           </View> : <Text style={styles.body}>Sign in to leave a review.</Text>}
           {loading ? <ActivityIndicator color={BLUE} /> : reviews.length ? reviews.map((review) => <View key={review.id} style={styles.reviewRow}>
             <View style={styles.reviewStars}>{[1, 2, 3, 4, 5].map((value) => <Ionicons key={value} name={value <= Math.round(review.rating) ? "star" : "star-outline"} size={14} color={value <= Math.round(review.rating) ? "#3B82F6" : "#DADCE0"} />)}</View>
