@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image, Linking, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import StoreScreen from "./src/screens/StoreScreen";
@@ -16,6 +17,7 @@ type StoreTab = "apps" | "library" | "alerts" | "account";
 
 export default function NativeRoot() {
   const [space, setSpace] = useState<Space>("store");
+  const [spaceRestored, setSpaceRestored] = useState(false);
   const [storeTab, setStoreTab] = useState<StoreTab>("apps");
   const [storeSearch, setStoreSearch] = useState("");
   const [pendingListingSlug, setPendingListingSlug] = useState<string | null>(null);
@@ -23,6 +25,26 @@ export default function NativeRoot() {
   const [authErrorMessage, setAuthErrorMessage] = useState<string | null>(null);
   const [listingDetailOpen, setListingDetailOpen] = useState(false);
   const [hasSession, setHasSession] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    void AsyncStorage.getItem("mas.native.active-space").then((saved) => {
+      if (!mounted) return;
+      if (saved === "developer" || saved === "social" || saved === "store") setSpace(saved);
+    }).catch((error) => {
+      console.warn("MAS active section could not be restored.", error);
+    }).finally(() => {
+      if (mounted) setSpaceRestored(true);
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!spaceRestored || space === "inbox") return;
+    void AsyncStorage.setItem("mas.native.active-space", space).catch((error) => {
+      console.warn("MAS active section could not be saved.", error);
+    });
+  }, [space, spaceRestored]);
 
   useEffect(() => {
     let mounted = true;
@@ -104,6 +126,8 @@ export default function NativeRoot() {
     void Linking.getInitialURL().then((url) => { if (url) return handleUrl(url); }).catch(() => undefined);
     return () => { mounted = false; authListener.subscription.unsubscribe(); urlSubscription.remove(); };
   }, []);
+
+  if (!spaceRestored) return <View style={{ flex: 1, backgroundColor: "#FFFFFF" }} />;
 
   const current = space === "inbox" ? <NativeCustomerMessagesScreen onBack={() => { setSpace("store"); setStoreTab("account"); }} /> : space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen initialProfileId={pendingSocialProfileId} onProfileOpened={() => setPendingSocialProfileId(null)} onOpenListing={(slug) => { setPendingListingSlug(slug); setStoreSearch(""); setStoreTab("apps"); setSpace("store"); }} onRequireAuth={() => { setStoreTab("account"); setSpace("store"); }} onExit={() => { setStoreTab("apps"); setSpace("store"); }} /> : storeTab === "apps" ? <StoreScreen search={storeSearch} onSearchChange={(value) => setStoreSearch(value.slice(0, 120))} onRequireAuth={() => setStoreTab("account")} initialListingSlug={pendingListingSlug} onListingOpened={() => { setPendingListingSlug(null); setListingDetailOpen(true); }} onListingClosed={() => setListingDetailOpen(false)} onDetailPageChange={setListingDetailOpen} /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} onOpenInbox={() => setSpace("inbox")} />;
 
