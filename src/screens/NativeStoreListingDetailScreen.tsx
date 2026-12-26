@@ -93,6 +93,7 @@ export default function NativeStoreListingDetailScreen({
   const [dataError, setDataError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutExpanded, setAboutExpanded] = useState(false);
+  const [ratingExpanded, setRatingExpanded] = useState(false);
 
   const latest = versions[0] ?? null;
   const displayDeveloper = developer?.developer_name || developer?.display_name
@@ -105,9 +106,7 @@ export default function NativeStoreListingDetailScreen({
   }));
   const ratingTotal = ratingDistribution.reduce((total, item) => total + item.count, 0);
   const isWebsite = listing.kind === "website";
-  const appNameWords = listing.name.trim().split(/\s+/).filter(Boolean);
-  const appNameFirstLine = appNameWords.slice(0, 3).join(" ");
-  const appNameSecondLine = appNameWords.slice(3).join(" ");
+  const displayListingName = listing.name.replace(/\s+website$/i, "").trim();
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -351,15 +350,15 @@ export default function NativeStoreListingDetailScreen({
 
   return (
     <View style={styles.root}>
+      <View style={styles.topBar}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={24} color="#202124" />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setMenuOpen((value) => !value)} accessibilityRole="button" accessibilityLabel="More listing options" style={styles.topMenuButton}>
+          <Ionicons name="ellipsis-vertical" size={22} color="#202124" />
+        </TouchableOpacity>
+      </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <View style={styles.topBar}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#202124" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => setMenuOpen((value) => !value)} accessibilityRole="button" accessibilityLabel="More listing options" style={styles.topMenuButton}>
-            <Ionicons name="ellipsis-vertical" size={22} color="#202124" />
-          </TouchableOpacity>
-        </View>
         {dataError ? <Text accessibilityRole="alert" style={styles.error}>{dataError}</Text> : null}
         <View style={styles.headerCard}>
           {listing.iconDisplayUrl
@@ -368,10 +367,9 @@ export default function NativeStoreListingDetailScreen({
           <View style={styles.headerCopy}>
             <View style={styles.titleBlock}>
               <View style={styles.titleLine}>
-                <Text style={styles.appName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{appNameFirstLine}</Text>
-                {["verified", "approved"].includes((developer?.kyc_status ?? "").toLowerCase()) ? <Ionicons name="checkmark-circle" size={21} color="#0B57D0" /> : null}
+                <Text style={styles.appName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{displayListingName}</Text>
+                {["verified", "approved"].includes((developer?.kyc_status ?? "").toLowerCase()) ? <Ionicons name="checkmark-circle" size={18} color={BLUE} /> : null}
               </View>
-              {appNameSecondLine ? <Text style={styles.appName}>{appNameSecondLine}</Text> : null}
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={`View ${displayDeveloper} developer profile`} onPress={() => onOpenDeveloperProfile(listing.developer_id)} style={styles.developerLink}>
               <Text style={styles.developerName}>{displayDeveloper}</Text>
@@ -403,6 +401,7 @@ export default function NativeStoreListingDetailScreen({
             <Text style={styles.statLabel}>Version</Text>
           </View>
           <View style={[styles.stat, styles.lastStat]}>
+            <View style={styles.ageRatingIcon}><Ionicons name="people-outline" size={19} color="#5F6368" /></View>
             <Text style={styles.statValueSmall}>{listing.age_rating || "Not rated"}</Text>
             <Text style={styles.statLabel}>Age rating</Text>
           </View>
@@ -437,7 +436,6 @@ export default function NativeStoreListingDetailScreen({
         {listing.description ? <View style={styles.panel}>
           <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>About this app</Text><TouchableOpacity onPress={() => setAboutExpanded((value) => !value)}><Text style={styles.linkText}>{aboutExpanded ? "Show less" : "See more"}</Text></TouchableOpacity></View>
           <Text numberOfLines={aboutExpanded ? undefined : 5} style={styles.body}>{listing.description}</Text>
-          <Text style={styles.muted}>Age rating: {listing.age_rating || "Not provided"}</Text>
           {listing.permissions?.length ? <Text style={styles.muted}>Permissions: {listing.permissions.join(", ")}</Text> : <Text style={styles.muted}>Permissions not provided.</Text>}
           <View style={styles.tagRow}>{(listing.tags ?? []).map((tag) => <Text key={tag} style={styles.tag}>{tag}</Text>)}</View>
           <TouchableOpacity onPress={() => setAboutExpanded((value) => !value)} style={styles.detailsLink}><Text style={styles.detailsLinkText}>App details</Text><Ionicons name="chevron-forward" size={18} color="#5F6368" /></TouchableOpacity>
@@ -453,7 +451,13 @@ export default function NativeStoreListingDetailScreen({
         </View>
 
         <View style={styles.panel}>
-          <Text style={styles.sectionTitle}>Data safety</Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Data safety</Text>
+            <Ionicons name="arrow-forward" size={20} color="#202124" />
+          </View>
+          <View style={styles.dataSafetyContent}>
+            <View style={styles.dataSafetyIcon}><Ionicons name="shield-checkmark-outline" size={19} color={BLUE} /></View>
+            <View style={styles.dataSafetyCopy}>
           {listing.data_safety_shared != null && listing.data_safety_collected != null && listing.data_safety_encrypted_in_transit != null ? <>
             <Text style={styles.body}>Data shared: {(listing.data_safety_shared ?? []).join(", ") || "None declared"}</Text>
             <Text style={styles.body}>Data collected: {(listing.data_safety_collected ?? []).join(", ") || "None declared"}</Text>
@@ -462,7 +466,9 @@ export default function NativeStoreListingDetailScreen({
             {listing.data_safety_deletion_url ? <TouchableOpacity onPress={() => void Linking.openURL(listing.data_safety_deletion_url as string)}><Text style={styles.linkText}>Request data deletion</Text></TouchableOpacity> : null}
             <Text style={styles.muted}>Developer-provided declaration. Last updated {listing.data_safety_updated_at ? formatDate(listing.data_safety_updated_at) : "not recorded"}.</Text>
           </> : <Text style={styles.body}>The developer has not submitted a complete data safety declaration. MAS does not assume that no data is collected or shared.</Text>}
-          {listing.privacy_policy_url ? <TouchableOpacity onPress={() => void Linking.openURL(listing.privacy_policy_url as string)}><Text style={styles.linkText}>Privacy policy</Text></TouchableOpacity> : null}
+            {listing.privacy_policy_url ? <TouchableOpacity onPress={() => void Linking.openURL(listing.privacy_policy_url as string)}><Text style={styles.linkText}>Privacy policy</Text></TouchableOpacity> : null}
+            </View>
+          </View>
         </View>
 
         <View style={styles.panel}>
