@@ -473,7 +473,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       <View style={styles.dashboardCard}>
         <View style={styles.welcome}>
           <View style={styles.welcomeCopy}>
-            <Text style={styles.kicker}>OVERVIEW</Text>
+            <Text style={styles.kicker}>DEVELOPER WORKSPACE</Text>
             <Text style={styles.heading}>Your publishing overview</Text>
             <Text style={styles.body}>Track your products, understand store performance and keep every publication moving.</Text>
           </View>
@@ -717,10 +717,10 @@ const styles = StyleSheet.create({
   headerAvatarImage: { width: 36, height: 36, borderRadius: 18 },
   headerAvatarText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 16, fontWeight: "700" },
   dashboardCard: { backgroundColor: "#FFFFFF", borderRadius: 30, paddingHorizontal: 18, paddingTop: 22, paddingBottom: 24, gap: 22, borderWidth: 1, borderColor: "#E3EAF3" },
-  heroActions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
-  heroPrimaryButton: { minHeight: 40, flexGrow: 1, flexBasis: 140, borderRadius: 999, backgroundColor: "#0875DF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 14 },
+  heroActions: { flexDirection: "column", alignItems: "stretch", gap: 10 },
+  heroPrimaryButton: { minHeight: 40, width: "100%", flexGrow: 0, flexBasis: "auto", borderRadius: 999, backgroundColor: "#0875DF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 14 },
   heroPrimaryText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
-  heroSecondaryButton: { minHeight: 40, flexGrow: 1, flexBasis: 120, borderRadius: 999, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#D5DFEA", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 14 },
+  heroSecondaryButton: { minHeight: 40, width: "100%", flexGrow: 0, flexBasis: "auto", borderRadius: 999, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#D5DFEA", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 14 },
   heroSecondaryText: { fontFamily: "Roboto", color: "#667085", fontSize: 14, fontWeight: "600" },
   shellHeader: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: "#FFFFFF", borderBottomWidth: 1, borderBottomColor: "#D5DFEA" },
   shellHeaderCopy: { flex: 1, minWidth: 0 },
