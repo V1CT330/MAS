@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
   menuGlyphLine: { width: 32, height: 3, borderRadius: 2, backgroundColor: "#263449" },
   drawerOverlay: { flex: 1, flexDirection: "row", backgroundColor: "rgba(32,33,36,0.72)" },
   drawerScrim: { flex: 1 },
-  drawerPanel: { width: 304, maxWidth: 304, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 16, paddingHorizontal: 0, paddingBottom: 12, elevation: 8 },
+  drawerPanel: { width: "72%", maxWidth: 320, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 16, paddingHorizontal: 0, paddingBottom: 12, elevation: 8 },
   drawerHeader: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 8 },
   drawerBrand: { flexDirection: "row", alignItems: "center", gap: 8, flex: 1 },
   drawerBrandImage: { width: 24, height: 24 },
