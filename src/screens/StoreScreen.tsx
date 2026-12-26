@@ -151,6 +151,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   const goBack = useCallback((): boolean => {
     const previous = navigationHistory.current.pop();
     if (previous) {
+      lastRootBackPress.current = 0;
       setSelected(previous.selected);
       setActiveShelf(previous.activeShelf);
       setDeveloperProfileId(previous.developerProfileId);
@@ -158,28 +159,34 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
       return true;
     }
     if (developerProfileId) {
+      lastRootBackPress.current = 0;
       setDeveloperProfileId(null);
       if (!selected) onListingClosed?.();
       return true;
     }
     if (selected) {
+      lastRootBackPress.current = 0;
       setSelected(null);
       onListingClosed?.();
       return true;
     }
     if (activeShelf) {
+      lastRootBackPress.current = 0;
       setActiveShelf(null);
       return true;
     }
     if (search.trim()) {
+      lastRootBackPress.current = 0;
       onSearchChange("");
       return true;
     }
     if (category !== "All") {
+      lastRootBackPress.current = 0;
       setCategory("All");
       return true;
     }
     if (kind !== "all") {
+      lastRootBackPress.current = 0;
       setKind("all");
       return true;
     }
