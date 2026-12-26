@@ -220,7 +220,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 style={styles.accordionTrigger}
               >
                 <Text style={styles.accordionTitle}>{guide.title}</Text>
-                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#0B57D0" />
+                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#0875DF" />
               </TouchableOpacity>
               {open ? <Text style={styles.guideBody}>{guide.body}</Text> : null}
             </View>
@@ -241,7 +241,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 style={styles.accordionTrigger}
               >
                 <Text style={styles.accordionTitle}>{faq.question}</Text>
-                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#0B57D0" />
+                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#0875DF" />
               </TouchableOpacity>
               {open ? <Text style={styles.guideBody}>{faq.answer}</Text> : null}
             </View>
@@ -283,7 +283,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
           <Text style={styles.primaryButtonText}>{submitting ? "Posting…" : "Post request"}</Text>
         </TouchableOpacity>
 
-        {loading ? <ActivityIndicator color="#0B57D0" style={styles.loader} /> : requests.length ? requests.map((request) => {
+        {loading ? <ActivityIndicator color="#0875DF" style={styles.loader} /> : requests.length ? requests.map((request) => {
           const voted = votedRequestIds.includes(request.id);
           const voting = votingId === request.id;
           return (
@@ -296,7 +296,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
                 onPress={() => void castVote(request.id)}
                 style={[styles.voteButton, (voted || Boolean(votingId) || Boolean(voteError)) && styles.voteButtonDisabled]}
               >
-                <View style={styles.voteContent}>{voting ? <ActivityIndicator size="small" color="#0B57D0" /> : voted ? <Ionicons name="checkmark-circle" size={15} color="#0B57D0" /> : <Ionicons name="thumbs-up-outline" size={15} color="#444746" />}<Text style={[styles.voteText, voted && styles.voteTextActive]}>{voted ? "Voted" : request.vote_count}</Text></View>
+                <View style={styles.voteContent}>{voting ? <ActivityIndicator size="small" color="#0875DF" /> : voted ? <Ionicons name="checkmark-circle" size={15} color="#0875DF" /> : <Ionicons name="thumbs-up-outline" size={15} color="#667085" />}<Text style={[styles.voteText, voted && styles.voteTextActive]}>{voted ? "Voted" : request.vote_count}</Text></View>
               </TouchableOpacity>
               <View style={styles.requestCopy}>
                 <Text style={styles.requestTitle}>{request.title}</Text>
@@ -332,36 +332,36 @@ export default function NativeResourcesScreen({ onBack }: Props) {
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40, gap: 16, backgroundColor: "#FFFFFF" },
   back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingRight: 12 },
-  backText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "600" },
+  backText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 14, fontWeight: "600" },
   header: { gap: 3, marginBottom: 4 },
   eyebrow: { fontFamily: "Roboto", color: "#5F78A0", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
-  title: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "600", marginTop: 4 },
-  copy: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 4 },
-  section: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#DADCE0", gap: 10 },
-  sectionTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 18, fontWeight: "700" },
-  accordionItem: { borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  title: { fontFamily: "Roboto", color: "#263449", fontSize: 24, fontWeight: "600", marginTop: 4 },
+  copy: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 20, marginTop: 4 },
+  section: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#D5DFEA", gap: 10 },
+  sectionTitle: { fontFamily: "Roboto", color: "#263449", fontSize: 18, fontWeight: "700" },
+  accordionItem: { borderBottomWidth: 1, borderBottomColor: "#D5DFEA" },
   accordionTrigger: { minHeight: 46, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingVertical: 9 },
-  accordionTitle: { fontFamily: "Roboto", flex: 1, color: "#1F1F1F", fontSize: 14, fontWeight: "600" },
+  accordionTitle: { fontFamily: "Roboto", flex: 1, color: "#263449", fontSize: 14, fontWeight: "600" },
 
-  guideBody: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, paddingBottom: 13 },
-  input: { fontFamily: "Roboto", width: "100%", minHeight: 46, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 8, backgroundColor: "#FBFCFE", paddingHorizontal: 12, color: "#1F1F1F", fontSize: 14, marginTop: 3 },
+  guideBody: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 20, paddingBottom: 13 },
+  input: { fontFamily: "Roboto", width: "100%", minHeight: 46, borderWidth: 1, borderColor: "#D5DFEA", borderRadius: 8, backgroundColor: "#FBFCFE", paddingHorizontal: 12, color: "#263449", fontSize: 14, marginTop: 3 },
   textarea: { minHeight: 96, paddingTop: 12 },
-  primaryButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 999, backgroundColor: "#0B57D0", marginTop: 2 },
+  primaryButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 999, backgroundColor: "#0875DF", marginTop: 2 },
   primaryButtonText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   buttonDisabled: { opacity: 0.55 },
   loader: { marginVertical: 18 },
-  requestRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
-  voteButton: { minWidth: 76, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 9, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 999, backgroundColor: "#FFFFFF" },
+  requestRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#D5DFEA" },
+  voteButton: { minWidth: 76, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 9, borderWidth: 1, borderColor: "#D5DFEA", borderRadius: 999, backgroundColor: "#FFFFFF" },
   voteButtonDisabled: { backgroundColor: "#F1F5F9" },
   voteContent: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
-  voteText: { fontFamily: "Roboto", color: "#444746", fontSize: 12, fontWeight: "700" },
-  voteTextActive: { color: "#0B57D0" },
+  voteText: { fontFamily: "Roboto", color: "#667085", fontSize: 12, fontWeight: "700" },
+  voteTextActive: { color: "#0875DF" },
   requestCopy: { flex: 1, minWidth: 0 },
-  requestTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 16, fontWeight: "700" },
-  requestMeta: { fontFamily: "Roboto", color: "#444746", fontSize: 12, marginTop: 5, textTransform: "capitalize" },
-  empty: { paddingVertical: 16, gap: 4 , backgroundColor: "#F8F9FA", borderColor: "#DADCE0", borderWidth: 1, borderRadius: 12},
-  errorBlock: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: "#AECBFA" },
-  errorText: { fontFamily: "Roboto", color: "#0866FF", fontSize: 13, lineHeight: 19 },
+  requestTitle: { fontFamily: "Roboto", color: "#263449", fontSize: 16, fontWeight: "700" },
+  requestMeta: { fontFamily: "Roboto", color: "#667085", fontSize: 12, marginTop: 5, textTransform: "capitalize" },
+  empty: { padding: 16, gap: 4 , backgroundColor: "#FFFFFF", borderColor: "#D5DFEA", borderWidth: 1, borderRadius: 18},
+  errorBlock: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: "#C7D8F0" },
+  errorText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 13, lineHeight: 19 },
   retry: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
   refresh: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
 });
