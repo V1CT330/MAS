@@ -107,7 +107,7 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
         <Text style={styles.copy}>How complete and discoverable each listing is right now.</Text>
       </View>
 
-      {loading ? <ActivityIndicator color="#0B57D0" style={styles.loader} /> : error ? (
+      {loading ? <ActivityIndicator color="#0875DF" style={styles.loader} /> : error ? (
         <View style={styles.messageBlock}>
           <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.retry}>
@@ -135,7 +135,7 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
                 <Text style={styles.copy}>{listing.kind.replace("_", " ")} · {statusLabel(listing.status)}</Text>
               </View>
               <TouchableOpacity accessibilityRole="button" onPress={() => onSelectListing(listing.id)} style={styles.open}>
-                <View style={styles.openContent}><Text style={styles.openText}>Open</Text><Ionicons name="chevron-forward" size={16} color="#0B57D0" /></View>
+                <View style={styles.openContent}><Text style={styles.openText}>Open</Text><Ionicons name="chevron-forward" size={16} color="#0875DF" /></View>
               </TouchableOpacity>
             </View>
 
@@ -162,31 +162,31 @@ export default function NativeQualityScreen({ onBack, onStartListing, onSelectLi
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 36, gap: 14 },
   back: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, paddingRight: 12 },
-  backText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "600" },
+  backText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 14, fontWeight: "600" },
   header: { gap: 3, marginBottom: 4 },
   eyebrow: { fontFamily: "Roboto", color: "#5F78A0", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
-  title: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "700", marginTop: 4 },
-  copy: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 4 },
+  title: { fontFamily: "Roboto", color: "#263449", fontSize: 24, fontWeight: "700", marginTop: 4 },
+  copy: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 20, marginTop: 4 },
   loader: { marginVertical: 24 },
-  listing: { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "#DADCE0", gap: 13 },
+  listing: { padding: 15, marginBottom: 10, borderWidth: 1, borderColor: "#D5DFEA", borderRadius: 18, backgroundColor: "#FFFFFF", gap: 13 },
   listingHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
   listingCopy: { flex: 1, minWidth: 0 },
-  listingTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 15, fontWeight: "700" },
+  listingTitle: { fontFamily: "Roboto", color: "#263449", fontSize: 15, fontWeight: "700" },
   open: { minHeight: 44, justifyContent: "center", paddingVertical: 7, paddingHorizontal: 12 },
   openContent: { flexDirection: "row", alignItems: "center", gap: 4 },
-  openText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "700" },
+  openText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 14, fontWeight: "700" },
   scoreBlock: { gap: 6 },
   scoreHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  scoreLabel: { fontFamily: "Roboto", color: "#444746", fontSize: 14, fontWeight: "600" },
-  scoreValue: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 16, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  scoreLabel: { fontFamily: "Roboto", color: "#667085", fontSize: 14, fontWeight: "600" },
+  scoreValue: { fontFamily: "Roboto", color: "#263449", fontSize: 16, fontWeight: "700", fontVariant: ["tabular-nums"] },
   track: { height: 7, backgroundColor: "#E8EEF7", overflow: "hidden", borderRadius: 4 },
-  progress: { height: 7, backgroundColor: "#0B57D0", borderRadius: 4 },
+  progress: { height: 7, backgroundColor: "#0875DF", borderRadius: 4 },
   optimisationProgress: { backgroundColor: "#26966D" },
   missingList: { gap: 5, paddingTop: 2 },
-  missingItem: { fontFamily: "Roboto", color: "#444746", fontSize: 13, lineHeight: 19 },
+  missingItem: { fontFamily: "Roboto", color: "#667085", fontSize: 13, lineHeight: 19 },
   complete: { fontFamily: "Roboto", color: "#217653", fontSize: 13, fontWeight: "600" },
   empty: { paddingVertical: 20, gap: 8, backgroundColor: "transparent", borderWidth: 0, borderRadius: 0 },
   messageBlock: { paddingVertical: 12, gap: 8 },
-  error: { fontFamily: "Roboto", color: "#0866FF", fontSize: 14, lineHeight: 20 },
+  error: { fontFamily: "Roboto", color: "#0875DF", fontSize: 14, lineHeight: 20 },
   retry: { alignSelf: "flex-start", paddingVertical: 8 },
 });
