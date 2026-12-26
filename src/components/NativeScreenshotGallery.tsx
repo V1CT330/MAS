@@ -47,12 +47,9 @@ export default function NativeScreenshotGallery({
   }, [images.join("|")]);
 
   const previewFrameSize = (uri: string) => {
+    if (!compact) return { width: 104, height: 185 };
     const dimensions = imageSizes[uri] ?? { width: 3, height: 4 };
-    // Compact catalogue previews keep their existing sizing. Full listing pages
-    // use the tighter Google Play-style gallery footprint from the reference.
-    const maxWidth = compact ? 240 : Math.min(128, Math.round(width * 0.29));
-    const maxHeight = compact ? 240 : 226;
-    const scale = Math.min(maxWidth / dimensions.width, maxHeight / dimensions.height);
+    const scale = Math.min(240 / dimensions.width, 240 / dimensions.height);
     return {
       width: Math.max(1, Math.round(dimensions.width * scale)),
       height: Math.max(1, Math.round(dimensions.height * scale)),
