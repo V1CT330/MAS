@@ -85,6 +85,7 @@ export default function NativeStoreListingDetailScreen({
   const [saved, setSaved] = useState(false);
   const [rating, setRating] = useState(5);
   const [reviewBody, setReviewBody] = useState("");
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [reviewBusy, setReviewBusy] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
@@ -136,7 +137,12 @@ export default function NativeStoreListingDetailScreen({
       if (developerResult.error) throw developerResult.error;
       const versionRows = (versionResult.data ?? []) as VersionRow[];
       setVersions(versionRows);
-      setReviews((reviewResult.data ?? []) as ReviewRow[]);
+      const loadedReviews = (reviewResult.data ?? []) as ReviewRow[];
+      setReviews(loadedReviews);
+      const ownReview = currentUserId ? loadedReviews.find((review) => review.user_id === currentUserId) : null;
+      setEditingReviewId(ownReview?.id ?? null);
+      setRating(ownReview?.rating ?? 5);
+      setReviewBody(ownReview?.body ?? "");
       setDeveloper((developerResult.data ?? null) as DeveloperRow | null);
       if (currentUserId) {
         const [installedResult, savedResult] = await Promise.all([
@@ -271,13 +277,21 @@ export default function NativeStoreListingDetailScreen({
     setReviewBusy(true);
     setNotice("");
     try {
-      const { error } = await supabase.from("reviews").upsert(
-        { listing_id: listing.id, user_id: userId, rating, body: reviewBody.trim() || null },
-        { onConflict: "listing_id,user_id" },
-      );
-      if (error) throw error;
-      setReviewBody("");
-      setNotice("Review posted.");
+      if (editingReviewId) {
+        const { error } = await supabase.from("reviews")
+          .update({ rating, body: reviewBody.trim() || null })
+          .eq("id", editingReviewId)
+          .eq("listing_id", listing.id)
+          .eq("user_id", userId);
+        if (error) throw error;
+        setNotice("Review updated.");
+      } else {
+        const { error } = await supabase.from("reviews").insert({
+          listing_id: listing.id, user_id: userId, rating, body: reviewBody.trim() || null,
+        });
+        if (error) throw error;
+        setNotice("Review posted.");
+      }
       await loadDetail();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not post your review.");
@@ -467,7 +481,7 @@ export default function NativeStoreListingDetailScreen({
               </View>)}
             </View>
           </View>
-          <Text style={styles.yourRatingTitle}>Your rating</Text>
+          <Text style={styles.yourRatingTitle}>{editingReviewId ? "Edit your review" : "Your rating"}</Text>
           {userId ? <View style={styles.reviewForm}>
             <View style={styles.stars}>
               {[1, 2, 3, 4, 5].map((value) => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Rate ${value} stars`} onPress={() => setRating(value)} style={styles.starButton}>
@@ -476,13 +490,26 @@ export default function NativeStoreListingDetailScreen({
             </View>
             <TextInput value={reviewBody} onChangeText={setReviewBody} maxLength={600} multiline placeholder="Share how this app works for you" placeholderTextColor="#94A3B8" style={styles.reviewInput} />
             <TouchableOpacity disabled={reviewBusy} onPress={() => void submitReview()} style={[styles.reviewButton, reviewBusy && styles.disabled]}>
-              {reviewBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.reviewButtonText}>Post review</Text>}
+              {reviewBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.reviewButtonText}>{editingReviewId ? "Save changes" : "Post review"}</Text>}
             </TouchableOpacity>
+            {editingReviewId ? <TouchableOpacity disabled={reviewBusy} onPress={() => {
+              setEditingReviewId(null);
+              setRating(5);
+              setReviewBody("");
+            }} style={styles.cancelReviewButton}><Text style={styles.cancelReviewText}>Cancel editing</Text></TouchableOpacity> : null}
           </View> : <Text style={styles.body}>Sign in to leave a review.</Text>}
           {loading ? <ActivityIndicator color={BLUE} /> : reviews.length ? reviews.map((review) => <View key={review.id} style={styles.reviewRow}>
             <View style={styles.reviewStars}>{[1, 2, 3, 4, 5].map((value) => <Ionicons key={value} name={value <= Math.round(review.rating) ? "star" : "star-outline"} size={14} color={value <= Math.round(review.rating) ? "#3B82F6" : "#DADCE0"} />)}</View>
             {review.body ? <Text style={styles.body}>{review.body}</Text> : null}
-            <Text style={styles.muted}>{formatDate(review.created_at)}</Text>
+            <View style={styles.reviewMetaRow}>
+              <Text style={styles.muted}>{formatDate(review.created_at)}</Text>
+              {userId === review.user_id ? <TouchableOpacity accessibilityRole="button" onPress={() => {
+                setEditingReviewId(review.id);
+                setRating(review.rating);
+                setReviewBody(review.body ?? "");
+                setNotice("You are editing your review.");
+              }} style={styles.editReviewButton}><Ionicons name="create-outline" size={15} color={BLUE} /><Text style={styles.editReviewText}>Edit</Text></TouchableOpacity> : null}
+            </View>
             <View style={styles.voteRow}>
               <Text style={styles.muted}>Was this helpful?</Text>
               <TouchableOpacity onPress={() => void runAction(() => voteReview(review.id, true))} style={styles.voteButton}><Text style={styles.voteText}>Yes · {(review as any).helpful_count ?? 0}</Text></TouchableOpacity>
@@ -606,6 +633,11 @@ const styles = StyleSheet.create({
   reviewInput: { minHeight: 88, maxHeight: 150, marginTop: 10, padding: 12, borderRadius: 9, borderWidth: 1, borderColor: "#DADCE0", backgroundColor: "#FFFFFF", color: "#1F1F1F", textAlignVertical: "top", fontSize: 14 },
   reviewButton: { minHeight: 40, alignSelf: "flex-start", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 9, borderRadius: 999, backgroundColor: BLUE },
   reviewButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
+  cancelReviewButton: { minHeight: 40, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 12, marginTop: 7 },
+  cancelReviewText: { color: "#5F6368", fontSize: 13, fontWeight: "600" },
+  reviewMetaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  editReviewButton: { minHeight: 32, flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8 },
+  editReviewText: { color: BLUE, fontSize: 12, fontWeight: "700" },
   reviewRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
   reviewStars: { flexDirection: "row", alignItems: "center", gap: 2 },
   trust: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 18, paddingHorizontal: 2 },
