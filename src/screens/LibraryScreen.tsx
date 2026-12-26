@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, Alert, Image, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import type { Listing } from "../shared/mas-core";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { Alert } from "../components/MasAlertHost";
 
 const BLUE = "#0B57D0";
 type Version = { id: string; version: string; file_url: string | null; created_at: string; status: string };
