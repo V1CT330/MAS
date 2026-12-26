@@ -179,7 +179,7 @@ export default function LibraryScreen() {
         <View style={styles.signedIn}><View style={styles.statusDot} /><Text style={styles.statusText}>{userId ? "Account connected" : "Your library"}</Text></View>
       </View>
       <View style={styles.mascotBackdrop}>
-        <Image source={require("../../assets/IMG-20261226-WA5729.jpg")} style={styles.mascot} resizeMode="contain" />
+        <Image source={require("../../assets/Dofoto_20261226_181147804.png")} style={styles.mascot} resizeMode="contain" />
       </View>
     </View>
 
