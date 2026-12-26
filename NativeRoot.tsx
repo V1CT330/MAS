@@ -9,6 +9,7 @@ import DeveloperScreen from "./src/screens/DeveloperScreen";
 import SocialScreen from "./src/screens/SocialScreen";
 import NativeCustomerMessagesScreen from "./src/screens/NativeCustomerMessagesScreen";
 import { supabase } from "./src/lib/supabase";
+import { MasAlertHost } from "./src/components/MasAlertHost";
 
 type Space = "store" | "developer" | "social" | "inbox";
 type StoreTab = "apps" | "library" | "alerts" | "account";
@@ -106,7 +107,8 @@ export default function NativeRoot() {
 
   const current = space === "inbox" ? <NativeCustomerMessagesScreen onBack={() => { setSpace("store"); setStoreTab("account"); }} /> : space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen initialProfileId={pendingSocialProfileId} onProfileOpened={() => setPendingSocialProfileId(null)} onOpenListing={(slug) => { setPendingListingSlug(slug); setStoreSearch(""); setStoreTab("apps"); setSpace("store"); }} onRequireAuth={() => { setStoreTab("account"); setSpace("store"); }} onExit={() => { setStoreTab("apps"); setSpace("store"); }} /> : storeTab === "apps" ? <StoreScreen search={storeSearch} onSearchChange={(value) => setStoreSearch(value.slice(0, 120))} onRequireAuth={() => setStoreTab("account")} initialListingSlug={pendingListingSlug} onListingOpened={() => { setPendingListingSlug(null); setListingDetailOpen(true); }} onListingClosed={() => setListingDetailOpen(false)} onDetailPageChange={setListingDetailOpen} /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} onOpenInbox={() => setSpace("inbox")} />;
 
-  return <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
+  return <>
+    <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
     <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
     {space === "store" && storeTab === "apps" && !listingDetailOpen ? <View style={styles.header}>
       <View style={styles.headerFrame}>
@@ -140,7 +142,9 @@ export default function NativeRoot() {
         <Text pointerEvents="none" style={[styles.bottomText, selected && styles.bottomTextActive]}>{item === "apps" ? "Apps" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text>
       </Pressable>;
     })}</View></View> : null}
-  </SafeAreaView>;
+    </SafeAreaView>
+    <MasAlertHost />
+  </>;
 }
 
 const styles = StyleSheet.create({

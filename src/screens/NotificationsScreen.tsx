@@ -46,7 +46,7 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
     } finally {
       setLoading(false);
     }
-
+  }, []);
 
   useEffect(() => { void load(); }, [load]);
 
