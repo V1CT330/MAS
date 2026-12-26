@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { ActivityIndicator, Animated, AppState, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Animated, AppState, BackHandler, ToastAndroid, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder } from "expo-audio";
@@ -188,6 +188,35 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const previousAppState = useRef(AppState.currentState);
   const isProfilePage = !!profilePage || section === "My profile";
   const isStandalonePage = isProfilePage || !!focusedPostId || composerOpen;
+  const lastRootBackPress = useRef(0);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (menuOpen) { setMenuOpen(false); return true; }
+      if (storyCreateOpen) { setStoryCreateOpen(false); setStoryPicked(null); return true; }
+      if (profileEditorOpen) { setProfileEditorOpen(false); return true; }
+      if (composerOpen) { setComposerOpen(false); setPicked(null); setDraft(""); return true; }
+      if (focusedPostId) {
+        if (focusedCommentId) setFocusedCommentId(null);
+        else setFocusedPostId(null);
+        return true;
+      }
+      if (profilePage) { setProfilePage(null); setSection("Feed"); return true; }
+      if (section !== "Feed") { setSection("Feed"); setFocusedCommentId(null); return true; }
+      // In Developer Mode this Social view is a nested workspace page, not a
+      // top-level section switch. Return to the Developer dashboard.
+      if (exitLabel === "Developer Mode") { onExit(); return true; }
+      const now = Date.now();
+      if (now - lastRootBackPress.current < 2000) {
+        BackHandler.exitApp();
+      } else {
+        lastRootBackPress.current = now;
+        ToastAndroid.show("Press back again to exit", ToastAndroid.SHORT);
+      }
+      return true;
+    });
+    return () => subscription.remove();
+  }, [composerOpen, exitLabel, focusedCommentId, focusedPostId, menuOpen, onExit, profileEditorOpen, profilePage, section, storyCreateOpen]);
 
   useEffect(() => { onProfilePageChange?.(isStandalonePage); }, [isStandalonePage, onProfilePageChange]);
 
