@@ -55,7 +55,7 @@ export default function NativeSubscriptionScreen({ onBack }: Props) {
     ? new Date(subscription.current_period_end).toLocaleDateString()
     : null;
 
-  if (loading) return <View style={s.center}><ActivityIndicator color="#0B57D0" /></View>;
+  if (loading) return <View style={s.center}><ActivityIndicator color="#0875DF" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content}>
     
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
@@ -100,27 +100,27 @@ const s = StyleSheet.create({
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
-  backText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "600" },
-  eyebrow: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
-  title: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, lineHeight: 36, fontWeight: "700", marginTop: 4 },
-  copy: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 6 },
-  panel: { backgroundColor: "#F8F9FA", borderRadius: 12, padding: 18, marginTop: 16, borderWidth: 0, borderColor: "transparent" },
-  price: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 29, fontWeight: "700" },
+  backText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 14, fontWeight: "600" },
+  eyebrow: { fontFamily: "Roboto", color: "#0875DF", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
+  title: { fontFamily: "Roboto", color: "#263449", fontSize: 24, lineHeight: 36, fontWeight: "700", marginTop: 4 },
+  copy: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 20, marginTop: 6 },
+  panel: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 18, marginTop: 16, borderWidth: 1, borderColor: "#D5DFEA" },
+  price: { fontFamily: "Roboto", color: "#263449", fontSize: 29, fontWeight: "700" },
   statusPill: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: 12 },
-  active: { backgroundColor: "#E7F3FF" },
-  inactive: { backgroundColor: "#E7F3FF" },
-  statusText: { fontFamily: "Roboto", color: "#0866FF", fontSize: 12, fontWeight: "700" },
-  body: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 12 },
-  button: { minHeight: 44, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#0B57D0", marginTop: 16, paddingHorizontal: 12 },
+  active: { backgroundColor: "#E8F0FE" },
+  inactive: { backgroundColor: "#E8F0FE" },
+  statusText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 12, fontWeight: "700" },
+  body: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 20, marginTop: 12 },
+  button: { minHeight: 44, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#0875DF", marginTop: 16, paddingHorizontal: 12 },
   buttonText: { fontFamily: "Roboto", color: "#FFF", fontSize: 14, fontWeight: "700" },
   disabled: { opacity: 0.5 },
-  note: { fontFamily: "Roboto", color: "#444746", fontSize: 12, lineHeight: 15, marginTop: 12 },
+  note: { fontFamily: "Roboto", color: "#667085", fontSize: 12, lineHeight: 15, marginTop: 12 },
   section: { marginTop: 22 },
-  heading: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "700" },
+  heading: { fontFamily: "Roboto", color: "#263449", fontSize: 24, fontWeight: "700" },
   benefit: { flexDirection: "row", alignItems: "flex-start", gap: 9, marginTop: 12 },
-  check: { fontFamily: "Roboto", color: "#0B57D0", fontWeight: "700" },
-  benefitText: { fontFamily: "Roboto", color: "#444746", fontSize: 14, flex: 1 },
+  check: { fontFamily: "Roboto", color: "#0875DF", fontWeight: "700" },
+  benefitText: { fontFamily: "Roboto", color: "#667085", fontSize: 14, flex: 1 },
   refresh: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
-  refreshText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 13, fontWeight: "700" },
-  message: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 18, marginTop: 8 },
+  refreshText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 13, fontWeight: "700" },
+  message: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 18, marginTop: 8 },
 });
