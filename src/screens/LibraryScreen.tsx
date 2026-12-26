@@ -21,7 +21,8 @@ type Tab = "installed" | "saved" | "history";
 
 export default function LibraryScreen() {
   const [tab, setTab] = useState<Tab>("installed");
-  const [userId, setUserId] = useState<string | null>(null);\n  const [userEmail, setUserEmail] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState("");
   const [installed, setInstalled] = useState<InstalledRow[]>([]);
   const [saved, setSaved] = useState<SavedRow[]>([]);
   const [history, setHistory] = useState<HistoryRow[]>([]);
@@ -37,6 +38,7 @@ export default function LibraryScreen() {
     try {
       if (!isSupabaseConfigured) {
         setUserId(null);
+        setUserEmail("");
         setInstalled([]);
         setSaved([]);
         setHistory([]);
@@ -48,12 +50,14 @@ export default function LibraryScreen() {
       const id = auth.session?.user?.id ?? null;
       if (!id) {
         setUserId(null);
+        setUserEmail("");
         setInstalled([]);
         setSaved([]);
         setHistory([]);
         return;
       }
-      setUserId(id);\n      setUserEmail(auth.session?.user?.email ?? "");
+      setUserId(id);
+      setUserEmail(auth.session?.user?.email ?? "");
       const [installedResult, savedResult, historyResult] = await Promise.all([
         supabase.from("installed_apps").select("id,listing_id,installed_version_id,installed_at,updated_at,listings(*,listing_versions(*))").eq("user_id", id).order("updated_at", { ascending: false }),
         supabase.from("wishlist").select("listing_id,created_at,listings(*)").eq("user_id", id).order("created_at", { ascending: false }),
