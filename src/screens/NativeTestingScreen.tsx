@@ -66,7 +66,7 @@ export default function NativeTestingScreen({ onBack, onUpgrade, onSelectListing
       
       <Text style={styles.heading}>Beta testing</Text>
       <Text style={styles.body}>Invite testers per product, then track who is on each testing channel.</Text>
-      {loading ? <ActivityIndicator color="#0B57D0" style={{ marginTop: 24 }} /> : null}
+      {loading ? <ActivityIndicator color="#0875DF" style={{ marginTop: 24 }} /> : null}
       {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.retry}><Text style={styles.link}>Retry</Text></TouchableOpacity></View> : null}
       {!loading && !error && !hasPro ? <View style={styles.card}>
         <Text style={styles.cardTitle}>Beta testing tools are postponed</Text>
@@ -97,19 +97,19 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 18, paddingBottom: 36 },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 10, marginBottom: 8 },
-  link: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 13, fontWeight: "700" },
-  heading: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "600" },
-  body: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 20, marginTop: 7 },
-  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8EAED", borderRadius: 12, padding: 15, marginTop: 16 },
-  cardTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 18, fontWeight: "700" },
-  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
+  link: { fontFamily: "Roboto", color: "#0875DF", fontSize: 13, fontWeight: "700" },
+  heading: { fontFamily: "Roboto", color: "#263449", fontSize: 24, fontWeight: "600" },
+  body: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 20, marginTop: 7 },
+  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D5DFEA", borderRadius: 18, padding: 15, marginTop: 16 },
+  cardTitle: { fontFamily: "Roboto", color: "#263449", fontSize: 18, fontWeight: "700" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#D5DFEA" },
   flex: { flex: 1, minWidth: 0 },
-  name: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 13, fontWeight: "700" },
-  meta: { fontFamily: "Roboto", color: "#444746", fontSize: 12, marginTop: 4 },
-  status: { fontFamily: "Roboto", color: "#0866FF", backgroundColor: "#E7F3FF", borderRadius: 6, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 12, fontWeight: "700" },
-  primary: { marginTop: 14, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  name: { fontFamily: "Roboto", color: "#263449", fontSize: 13, fontWeight: "700" },
+  meta: { fontFamily: "Roboto", color: "#667085", fontSize: 12, marginTop: 4 },
+  status: { fontFamily: "Roboto", color: "#0875DF", backgroundColor: "#E8F0FE", borderRadius: 6, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 12, fontWeight: "700" },
+  primary: { marginTop: 14, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0875DF", backgroundColor: "#0875DF", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   primaryText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 14, fontWeight: "700", letterSpacing: 0.2, textAlign: "center" },
-  error: { backgroundColor: "#E7F3FF", borderRadius: 10, padding: 12, marginTop: 14 },
-  errorText: { fontFamily: "Roboto", color: "#0866FF", fontSize: 13, marginBottom: 8 },
+  error: { backgroundColor: "#E8F0FE", borderRadius: 10, padding: 12, marginTop: 14 },
+  errorText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 13, marginBottom: 8 },
   retry: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
 });
