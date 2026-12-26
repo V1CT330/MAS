@@ -96,12 +96,12 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
 
   return <View style={s.root}>
     <View style={s.header}>
-      <TouchableOpacity onPress={() => selectedPerson ? setSelectedPerson(null) : onBack()} style={s.back}><Ionicons name="arrow-back" size={22} color="#202124" /></TouchableOpacity>
+      <TouchableOpacity onPress={() => selectedPerson ? setSelectedPerson(null) : onBack()} style={s.back}><Ionicons name="arrow-back" size={22} color="#263449" /></TouchableOpacity>
       <Text style={s.title}>{selectedPerson ? personName(selectedPerson) : audience === "customer" ? "Messages" : "Inbox"}</Text>
       {selectedPerson ? <Text style={s.private}>{audience === "customer" ? "Developer conversation" : "Private conversation"}</Text> : null}
     </View>
     {error ? <Text style={s.error}>{error}</Text> : null}
-    {loading ? <ActivityIndicator color="#0B57D0" style={{ marginTop: 20 }} /> : selectedPerson ? <KeyboardAvoidingView style={s.threadHost} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    {loading ? <ActivityIndicator color="#0875DF" style={{ marginTop: 20 }} /> : selectedPerson ? <KeyboardAvoidingView style={s.threadHost} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView style={s.thread} contentContainerStyle={s.threadContent} keyboardShouldPersistTaps="handled">
         {thread.length ? thread.map(m => <View key={m.id} style={[s.bubble, m.sender_id===userId ? s.mine : s.theirs]}><Text style={m.sender_id===userId ? s.mineText : s.theirText}>{m.body}</Text><Text style={s.time}>{new Date(m.created_at).toLocaleString()}</Text></View>) : <Text style={s.empty}>Start a private conversation with {personName(selectedPerson)}.</Text>}
       </ScrollView>
@@ -118,33 +118,33 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
 
 const s = StyleSheet.create({
   root:{flex:1,minHeight:0,backgroundColor:"#FFFFFF"},
-  header:{minHeight:58,flexDirection:"row",alignItems:"center",paddingHorizontal:14,borderBottomWidth:1,borderBottomColor:"#E8EAED",gap:12},
+  header:{minHeight:58,flexDirection:"row",alignItems:"center",paddingHorizontal:14,borderBottomWidth:1,borderBottomColor:"#D5DFEA",gap:12},
   back:{width:38,height:42,alignItems:"center",justifyContent:"center"},
-  title:{fontFamily:"Roboto",fontSize:20,fontWeight:"700",color:"#202124",flexShrink:1},
-  private:{fontFamily:"Roboto",fontSize:11,color:"#5F6368",marginLeft:"auto"},
+  title:{fontFamily:"Roboto",fontSize:20,fontWeight:"700",color:"#263449",flexShrink:1},
+  private:{fontFamily:"Roboto",fontSize:11,color:"#667085",marginLeft:"auto"},
   error:{fontFamily:"Roboto",fontSize:12,color:"#B3261E",padding:12},
   threadHost:{flex:1,minHeight:0},
   thread:{flex:1},
   threadContent:{padding:16,gap:10,flexGrow:1,justifyContent:"flex-end"},
   bubble:{maxWidth:"84%",padding:11,borderRadius: 12},
-  mine:{alignSelf:"flex-end",backgroundColor:"#D3E3FD",borderBottomRightRadius:4},
-  theirs:{alignSelf:"flex-start",backgroundColor:"#F1F3F4",borderBottomLeftRadius:4},
-  mineText:{fontFamily:"Roboto",fontSize:14,color:"#202124"},
-  theirText:{fontFamily:"Roboto",fontSize:14,color:"#202124"},
-  time:{fontFamily:"Roboto",fontSize:10,color:"#5F6368",marginTop:5},
-  empty:{fontFamily:"Roboto",fontSize:14,color:"#5F6368",padding:20,lineHeight:21},
-  composer:{flexDirection:"row",alignItems:"flex-end",gap:8,padding:12,borderTopWidth:1,borderTopColor:"#E8EAED"},
-  input:{flex:1,maxHeight:110,minHeight:44,padding:11,borderRadius:20,backgroundColor:"#F1F3F4",color:"#202124",fontFamily:"Roboto",fontSize:14},
-  send:{width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",backgroundColor:"#0B57D0"},
+  mine:{alignSelf:"flex-end",backgroundColor:"#E8F0FE",borderBottomRightRadius:4},
+  theirs:{alignSelf:"flex-start",backgroundColor:"#F1F5FA",borderBottomLeftRadius:4},
+  mineText:{fontFamily:"Roboto",fontSize:14,color:"#263449"},
+  theirText:{fontFamily:"Roboto",fontSize:14,color:"#263449"},
+  time:{fontFamily:"Roboto",fontSize:10,color:"#667085",marginTop:5},
+  empty:{fontFamily:"Roboto",fontSize:14,color:"#667085",padding:20,lineHeight:21},
+  composer:{flexDirection:"row",alignItems:"flex-end",gap:8,padding:12,borderTopWidth:1,borderTopColor:"#D5DFEA"},
+  input:{flex:1,maxHeight:110,minHeight:44,padding:11,borderRadius:20,backgroundColor:"#F1F5FA",color:"#263449",fontFamily:"Roboto",fontSize:14},
+  send:{width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",backgroundColor:"#0875DF"},
   list:{paddingHorizontal:16},
-  person:{minHeight:76,flexDirection:"row",alignItems:"center",gap:12,borderBottomWidth:1,borderBottomColor:"#E8EAED"},
+  person:{minHeight:76,flexDirection:"row",alignItems:"center",gap:12,borderBottomWidth:1,borderBottomColor:"#D5DFEA"},
   avatar:{width:46,height:46,borderRadius:23,backgroundColor:"#E8F0FE",alignItems:"center",justifyContent:"center",overflow:"hidden"},
   avatarImage:{width:46,height:46,borderRadius:23},
-  avatarLetter:{fontFamily:"Roboto",fontSize:17,fontWeight:"700",color:"#0B57D0"},
+  avatarLetter:{fontFamily:"Roboto",fontSize:17,fontWeight:"700",color:"#0875DF"},
   personCopy:{flex:1,minWidth:0},
-  personName:{fontFamily:"Roboto",fontSize:14,fontWeight:"700",color:"#202124"},
-  preview:{fontFamily:"Roboto",fontSize:12,color:"#5F6368",marginTop:4},
+  personName:{fontFamily:"Roboto",fontSize:14,fontWeight:"700",color:"#263449"},
+  preview:{fontFamily:"Roboto",fontSize:12,color:"#667085",marginTop:4},
   trailing:{alignItems:"flex-end",gap:5},
-  badge:{minWidth:20,height:20,borderRadius:10,backgroundColor:"#0B57D0",alignItems:"center",justifyContent:"center",paddingHorizontal:5},
+  badge:{minWidth:20,height:20,borderRadius:10,backgroundColor:"#0875DF",alignItems:"center",justifyContent:"center",paddingHorizontal:5},
   badgeText:{fontFamily:"Roboto",fontSize:10,fontWeight:"700",color:"#FFFFFF"}
 });
