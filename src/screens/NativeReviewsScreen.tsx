@@ -91,7 +91,7 @@ export default function NativeReviewsScreen({ onBack, onSelectListing }: Props) 
       </View>
 
       {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><Action title="Try again" onPress={() => void load()} /></View> : null}
-      {loading ? <ActivityIndicator color="#0B57D0" style={styles.loader} /> : reviews.length === 0 && !error ? (
+      {loading ? <ActivityIndicator color="#0875DF" style={styles.loader} /> : reviews.length === 0 && !error ? (
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>{listings.length ? "No reviews yet" : "No products published yet"}</Text>
           <Text style={styles.description}>{listings.length ? "Reviews will appear here when people rate your products." : "Publish your first product to start receiving feedback."}</Text>
@@ -111,7 +111,7 @@ export default function NativeReviewsScreen({ onBack, onSelectListing }: Props) 
                   {review.developer_reply?.trim() ? "Replied" : "Awaiting reply"}
                 </Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => onSelectListing(review.listing_id)} style={styles.openButton}>
-                  <View style={styles.openContent}><Text style={styles.openText}>Open product to reply</Text><Ionicons name="chevron-forward" size={16} color="#0B57D0" /></View>
+                  <View style={styles.openContent}><Text style={styles.openText}>Open product to reply</Text><Ionicons name="chevron-forward" size={16} color="#0875DF" /></View>
                 </TouchableOpacity>
               </View>
             </View>
@@ -133,34 +133,34 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { padding: 16, paddingBottom: 36 },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
-  backText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "700" },
-  eyebrow: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
-  title: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "700", marginTop: 4 },
-  description: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 19, marginTop: 5 },
+  backText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 14, fontWeight: "700" },
+  eyebrow: { fontFamily: "Roboto", color: "#0875DF", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
+  title: { fontFamily: "Roboto", color: "#263449", fontSize: 24, fontWeight: "700", marginTop: 4 },
+  description: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 19, marginTop: 5 },
   metrics: { flexDirection: "row", gap: 9, marginTop: 18, marginBottom: 18 },
-  metric: { flex: 1, minHeight: 70, justifyContent: "center", paddingVertical: 10, paddingHorizontal: 4, borderRadius: 0, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 1, borderColor: "#E8EAED" },
-  metricValue: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 22, fontWeight: "700" },
-  metricLabel: { fontFamily: "Roboto", color: "#444746", fontSize: 12, fontWeight: "600", marginTop: 4 },
+  metric: { flex: 1, minHeight: 70, justifyContent: "center", paddingVertical: 10, paddingHorizontal: 10, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D5DFEA" },
+  metricValue: { fontFamily: "Roboto", color: "#263449", fontSize: 22, fontWeight: "700" },
+  metricLabel: { fontFamily: "Roboto", color: "#667085", fontSize: 12, fontWeight: "600", marginTop: 4 },
   loader: { marginTop: 28 },
-  empty: { paddingVertical: 18, backgroundColor: "transparent", borderRadius: 0, borderWidth: 0, borderBottomWidth: 1, borderColor: "#E8EAED" },
-  emptyTitle: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 17, fontWeight: "700" },
+  empty: { paddingVertical: 18, backgroundColor: "transparent", borderRadius: 0, borderWidth: 0, borderBottomWidth: 1, borderColor: "#D5DFEA" },
+  emptyTitle: { fontFamily: "Roboto", color: "#263449", fontSize: 17, fontWeight: "700" },
   list: { gap: 10 },
-  review: { paddingVertical: 14, borderRadius: 0, borderWidth: 0, borderBottomWidth: 1, borderColor: "#E8EAED", backgroundColor: "#FFFFFF" },
+  review: { padding: 14, borderRadius: 16, borderWidth: 1, borderColor: "#D5DFEA", backgroundColor: "#FFFFFF" },
   reviewTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   stars: { fontFamily: "Roboto", color: "#D69B20", fontSize: 15, letterSpacing: 1 },
   date: { fontFamily: "Roboto", color: "#8290A4", fontSize: 12 },
-  product: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 13, fontWeight: "700", marginTop: 9 },
-  body: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 19, marginTop: 5 },
+  product: { fontFamily: "Roboto", color: "#263449", fontSize: 13, fontWeight: "700", marginTop: 9 },
+  body: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 19, marginTop: 5 },
   muted: { fontFamily: "Roboto", color: "#8290A4", fontSize: 13, marginTop: 5 },
-  replyRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#DADCE0" },
+  replyRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#D5DFEA" },
   replyStatus: { fontFamily: "Roboto", fontSize: 11, fontWeight: "700" },
-  replied: { color: "#0B57D0" },
-  pending: { color: "#0866FF" },
+  replied: { color: "#0875DF" },
+  pending: { color: "#0875DF" },
   openButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
-  openText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "700" },
+  openText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 14, fontWeight: "700" },
   openContent: { flexDirection: "row", alignItems: "center", gap: 4 },
-  error: { backgroundColor: "#E7F3FF", borderColor: "#AECBFA", borderWidth: 1, borderRadius: 10, padding: 12 },
-  errorText: { fontFamily: "Roboto", color: "#0866FF", fontSize: 13, lineHeight: 18 },
-  action: { marginTop: 10, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  error: { backgroundColor: "#E8F0FE", borderColor: "#C7D8F0", borderWidth: 1, borderRadius: 10, padding: 12 },
+  errorText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 13, lineHeight: 18 },
+  action: { marginTop: 10, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0875DF", backgroundColor: "#0875DF", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   actionText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 14, fontWeight: "700", letterSpacing: 0.2, textAlign: "center" },
 });
