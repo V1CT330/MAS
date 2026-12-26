@@ -12,6 +12,8 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const unreadCount = items.filter((item) => !item.read).length;
+  const developerTheme = scope === "developer";
+  const accentColor = developerTheme ? "#0875DF" : "#0B57D0";
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -86,8 +88,8 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
-      style={styles.root}
-      contentContainerStyle={styles.content}
+      style={[styles.root, developerTheme && styles.developerRoot]}
+      contentContainerStyle={[styles.content, developerTheme && styles.developerContent]}
     >
       <View style={styles.headingRow}>
         <View style={styles.headingCopy}>
@@ -101,37 +103,37 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
           accessibilityRole="button"
           disabled={busy || unreadCount === 0}
           onPress={() => void markAllRead()}
-          style={[styles.markButton, (busy || unreadCount === 0) && styles.disabled]}
+          style={[styles.markButton, developerTheme && styles.developerMarkButton, (busy || unreadCount === 0) && styles.disabled]}
         >
-          <Ionicons name="checkmark-done-outline" size={15} color="#0B57D0" /><Text style={styles.markText}>{busy ? "Please wait…" : "Mark all read"}</Text>
+          <Ionicons name="checkmark-done-outline" size={15} color={accentColor} /><Text style={[styles.markText, developerTheme && styles.developerMarkText]}>{busy ? "Please wait…" : "Mark all read"}</Text>
         </TouchableOpacity>
       </View>
 
       {loading ? (
-        <View style={styles.loading}><ActivityIndicator color="#0B57D0" /><Text style={styles.stateText}>Loading notifications…</Text></View>
+        <View style={styles.loading}><ActivityIndicator color={accentColor} /><Text style={[styles.stateText, developerTheme && styles.developerMuted]}>Loading notifications…</Text></View>
       ) : null}
 
       {error ? (
-        <View style={styles.errorCard}>
-          <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
-          <TouchableOpacity accessibilityRole="button" disabled={loading} onPress={() => void load()} style={styles.retryButton}>
+        <View style={[styles.errorCard, developerTheme && styles.developerErrorCard]}>
+          <Text accessibilityRole="alert" style={[styles.error, developerTheme && styles.developerErrorText]}>{error}</Text>
+          <TouchableOpacity accessibilityRole="button" disabled={loading} onPress={() => void load()} style={[styles.retryButton, developerTheme && styles.developerPrimaryButton]}>
             <Text style={styles.retryText}>Try again</Text>
           </TouchableOpacity>
         </View>
       ) : null}
 
-      {!loading && !error && !userId ? <Empty text="Sign in to view notifications for your account." /> : null}
-      {!loading && !error && userId && !items.length ? <Empty text="Nothing here yet." /> : null}
+      {!loading && !error && !userId ? <Empty text="Sign in to view notifications for your account." developerTheme={developerTheme} /> : null}
+      {!loading && !error && userId && !items.length ? <Empty text="Nothing here yet." developerTheme={developerTheme} /> : null}
 
       {!loading && items.map((item) => (
-        <View key={item.id} style={[styles.card, !item.read && styles.unreadCard]}>
+        <View key={item.id} style={[styles.card, developerTheme && styles.developerCard, !item.read && styles.unreadCard]}>
           <View style={styles.cardBody}>
             <View style={styles.titleRow}>
-              <Text style={styles.title}>{item.title}</Text>
-              {!item.read ? <View style={styles.newBadge}><Text style={styles.newBadgeText}>NEW</Text></View> : null}
+              <Text style={[styles.title, developerTheme && styles.developerTitle]}>{item.title}</Text>
+              {!item.read ? <View style={[styles.newBadge, developerTheme && styles.developerBadge]}><Text style={[styles.newBadgeText, developerTheme && styles.developerBadgeText]}>NEW</Text></View> : null}
             </View>
-            {item.body ? <Text style={styles.body}>{item.body}</Text> : null}
-            <Text style={styles.date}>{new Date(item.created_at).toLocaleString()}</Text>
+            {item.body ? <Text style={[styles.body, developerTheme && styles.developerMuted]}>{item.body}</Text> : null}
+            <Text style={[styles.date, developerTheme && styles.developerMuted]}>{new Date(item.created_at).toLocaleString()}</Text>
           </View>
           <TouchableOpacity
             accessibilityRole="button"
@@ -140,23 +142,23 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
             onPress={() => void dismiss(item.id)}
             style={styles.dismiss}
           >
-            <Ionicons name="close" size={18} color="#0B57D0" />
+            <Ionicons name="close" size={18} color={accentColor} />
           </TouchableOpacity>
         </View>
       ))}
       <TouchableOpacity accessibilityRole="button" disabled={loading || busy} onPress={() => void load()} style={styles.refresh}>
-        <Ionicons name="refresh-outline" size={16} color="#0B57D0" /><Text style={styles.refreshText}>Refresh notifications</Text>
+        <Ionicons name="refresh-outline" size={16} color={accentColor} /><Text style={[styles.refreshText, developerTheme && styles.developerMarkText]}>Refresh notifications</Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
 
-function Empty({ text }: { text: string }) {
+function Empty({ text, developerTheme = false }: { text: string; developerTheme?: boolean }) {
   return (
     <View style={styles.empty}>
-      <Ionicons name="notifications-off-outline" size={22} color="#444746" />
-      <Text style={styles.emptyTitle}>You're all caught up</Text>
-      <Text style={styles.emptyText}>{text}</Text>
+      <Ionicons name="notifications-off-outline" size={22} color={developerTheme ? "#667085" : "#444746"} />
+      <Text style={[styles.emptyTitle, developerTheme && styles.developerTitle]}>You're all caught up</Text>
+      <Text style={[styles.emptyText, developerTheme && styles.developerMuted]}>{text}</Text>
     </View>
   );
 }
@@ -191,6 +193,18 @@ const styles = StyleSheet.create({
   error: { color: "#0866FF", fontSize: 12, lineHeight: 18 },
   retryButton: { alignSelf: "flex-start", marginTop: 10, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   retryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", letterSpacing: 0.2, textAlign: "center" },
+  developerRoot: { backgroundColor: "#EEF5FD" },
+  developerContent: { backgroundColor: "#FFFFFF", padding: 18 },
+  developerTitle: { color: "#263449" },
+  developerMuted: { color: "#667085" },
+  developerMarkButton: { borderColor: "#D5DFEA", backgroundColor: "#EFF6FF" },
+  developerMarkText: { color: "#0875DF" },
+  developerCard: { backgroundColor: "#FFFFFF", borderColor: "#D5DFEA", borderRadius: 18 },
+  developerBadge: { backgroundColor: "#E8F0FE" },
+  developerBadgeText: { color: "#0875DF" },
+  developerErrorCard: { backgroundColor: "#FFF7E8", borderColor: "#F1D39A" },
+  developerErrorText: { color: "#9A5B00" },
+  developerPrimaryButton: { backgroundColor: "#0875DF", borderColor: "#0875DF", borderRadius: 999 },
   disabled: { opacity: 0.45 },
   refresh: { minHeight: 44, flexDirection: "row", gap: 6, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
   refreshText: { color: "#0B57D0", fontSize: 11, fontWeight: "700" },
