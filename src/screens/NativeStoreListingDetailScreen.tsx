@@ -93,7 +93,6 @@ export default function NativeStoreListingDetailScreen({
   const [dataError, setDataError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutExpanded, setAboutExpanded] = useState(false);
-  const [contactExpanded, setContactExpanded] = useState(false);
 
   const latest = versions[0] ?? null;
   const displayDeveloper = developer?.developer_name || developer?.display_name
@@ -518,20 +517,6 @@ export default function NativeStoreListingDetailScreen({
               <TouchableOpacity onPress={() => void runAction(() => voteReview(review.id, false))} style={styles.voteButton}><Text style={styles.voteText}>No · {(review as any).not_helpful_count ?? 0}</Text></TouchableOpacity>
             </View>
           </View>) : <Text style={styles.muted}>No reviews yet.</Text>}
-        </View>
-
-        <View style={styles.panel}>
-          <TouchableOpacity onPress={() => setContactExpanded((value) => !value)} style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Developer contact</Text>
-            <Ionicons name={contactExpanded ? "chevron-up" : "chevron-down"} size={19} color="#5F6368" />
-          </TouchableOpacity>
-          {contactExpanded ? <>
-            {listing.support_email ? <TouchableOpacity onPress={() => void Linking.openURL("mailto:" + listing.support_email)}><Text style={styles.linkText}>{listing.support_email}</Text></TouchableOpacity> : null}
-            {listing.support_address ? <Text style={styles.body}>{listing.support_address}</Text> : null}
-            {developer?.website_url ? <TouchableOpacity onPress={() => void Linking.openURL(developer.website_url as string)}><Text style={styles.linkText}>Developer website</Text></TouchableOpacity> : null}
-            {developer?.location ? <Text style={styles.body}>{developer.location}</Text> : null}
-            {!listing.support_email && !listing.support_address && !developer?.website_url && !developer?.location ? <Text style={styles.muted}>No public contact details provided.</Text> : null}
-          </> : null}
         </View>
 
         {similarListings.filter((item) => item.id !== listing.id && item.status === "published" && item.category === listing.category).slice(0, 8).length ? <View style={styles.panel}>
