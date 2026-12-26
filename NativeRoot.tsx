@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Image, Linking, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { BackHandler, Image, Linking, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import StoreScreen from "./src/screens/StoreScreen";
 import LibraryScreen from "./src/screens/LibraryScreen";
@@ -38,6 +38,15 @@ export default function NativeRoot() {
     });
     return () => { mounted = false; };
   }, []);
+
+  useEffect(() => {
+    if (space !== "store" || storeTab === "apps") return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      setStoreTab("apps");
+      return true;
+    });
+    return () => subscription.remove();
+  }, [space, storeTab]);
 
   useEffect(() => {
     if (!spaceRestored || space === "inbox") return;
