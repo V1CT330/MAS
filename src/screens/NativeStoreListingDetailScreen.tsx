@@ -98,8 +98,10 @@ export default function NativeStoreListingDetailScreen({
   const latest = versions[0] ?? null;
   const displayDeveloper = developer?.developer_name || developer?.display_name
     || listing.developer?.developer_name || listing.developer?.display_name || "MAS developer";
-  const averageRating = Number(listing.rating_avg ?? 0);
-  const reviewCount = Number(listing.rating_count ?? reviews.length ?? 0);
+  const averageRating = reviews.length
+    ? reviews.reduce((total, review) => total + Number(review.rating || 0), 0) / reviews.length
+    : Number(listing.rating_avg ?? 0);
+  const reviewCount = reviews.length || Number(listing.rating_count ?? 0);
   const ratingDistribution = [5, 4, 3, 2, 1].map((stars) => ({
     stars,
     count: reviews.filter((review) => Math.round(review.rating) === stars).length,
@@ -523,6 +525,7 @@ export default function NativeStoreListingDetailScreen({
                 setEditingReviewId(review.id);
                 setRating(review.rating);
                 setReviewBody(review.body ?? "");
+                setRatingExpanded(true);
                 setNotice("You are editing your review.");
               }} style={styles.editReviewButton}><Ionicons name="create-outline" size={15} color={BLUE} /><Text style={styles.editReviewText}>Edit</Text></TouchableOpacity> : null}
             </View>
@@ -589,8 +592,8 @@ const styles = StyleSheet.create({
   developerLink: { alignSelf: "flex-start", marginTop: 4 },
   developerName: { fontFamily: "Roboto", fontSize: 15, color: "#1A73E8", fontWeight: "600" },
   badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7, marginTop: 8 },
-  badge: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: "#D3E3FD", color: BLUE, fontSize: 10, fontWeight: "800", textTransform: "capitalize" },
-  badgeOutline: { overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: "#DADCE0", color: "#444746", fontSize: 10, fontWeight: "700" },
+  badge: { overflow: "hidden", height: 28, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: "#E8F0FE", color: BLUE, fontSize: 12, lineHeight: 16, fontWeight: "500", textTransform: "capitalize" },
+  badgeOutline: { overflow: "hidden", height: 28, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 0, borderColor: "transparent", backgroundColor: "#F1F3F4", color: "#444746", fontSize: 12, lineHeight: 16, fontWeight: "500" },
   stats: { flexDirection: "row", gap: 0, marginTop: 24, marginBottom: 18 },
   stat: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", paddingVertical: 3, paddingHorizontal: 3, borderRightWidth: 1, borderRightColor: "#DADCE0" },
   statValue: { fontFamily: "Roboto", fontSize: 18, fontWeight: "500", color: "#202124" },
@@ -620,7 +623,7 @@ const styles = StyleSheet.create({
   body: { fontFamily: "Roboto", fontSize: 14, lineHeight: 20, fontWeight: "400", color: "#4B5563" },
   muted: { fontFamily: "Roboto", fontSize: 11, lineHeight: 17, color: "#444746", marginTop: 4 },
   versionRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#DADCE0" },
-  versionTitle: { alignSelf: "flex-start", fontSize: 12, fontWeight: "600", color: "#1A73E8", backgroundColor: "#D3E3FD", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: "hidden" },
+  versionTitle: { alignSelf: "flex-start", fontSize: 12, fontWeight: "600", color: BLUE, backgroundColor: "#DCE8FA", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: "hidden" },
   ratingSummary: { flexDirection: "row", alignItems: "center", gap: 24, marginTop: 4, marginBottom: 24 },
   ratingScoreBlock: { minWidth: 92, alignItems: "center" },
   ratingScore: { fontFamily: "Roboto", fontSize: 44, lineHeight: 52, fontWeight: "700", color: BLUE },
