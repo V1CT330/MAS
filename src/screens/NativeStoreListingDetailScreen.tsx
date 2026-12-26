@@ -291,6 +291,7 @@ export default function NativeStoreListingDetailScreen({
         setNotice("Review posted.");
       }
       await loadDetail();
+      setRatingExpanded(false);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not post your review.");
     } finally {
@@ -486,13 +487,19 @@ export default function NativeStoreListingDetailScreen({
               </View>)}
             </View>
           </View>
-          <Text style={styles.yourRatingTitle}>{editingReviewId ? "Edit your review" : "Your rating"}</Text>
           {userId ? <View style={styles.reviewForm}>
-            <View style={styles.stars}>
-              {[1, 2, 3, 4, 5].map((value) => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Rate ${value} stars`} onPress={() => setRating(value)} style={styles.starButton}>
-                <Ionicons name={value <= rating ? "star" : "star-outline"} size={27} color={value <= rating ? "#3B82F6" : "#94A3B8"} />
-              </TouchableOpacity>)}
+            <View style={styles.ratingCompactRow}>
+              <View style={styles.ratingAvatar}><Ionicons name="person" size={19} color="#FFFFFF" /></View>
+              <TouchableOpacity style={styles.ratingPrompt} onPress={() => setRatingExpanded(true)}>
+                <Text style={styles.ratingPromptText}>{editingReviewId ? "Edit your review" : "Tap a star to rate this app"}</Text>
+              </TouchableOpacity>
+              <View style={styles.stars}>
+                {[1, 2, 3, 4, 5].map((value) => <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`Rate ${value} stars`} onPress={() => { setRating(value); setRatingExpanded(true); }} style={styles.starButton}>
+                  <Ionicons name={ratingExpanded && value <= rating ? "star" : "star-outline"} size={22} color={ratingExpanded && value <= rating ? BLUE : "#9CA3AF"} />
+                </TouchableOpacity>)}
+              </View>
             </View>
+            {ratingExpanded ? <>
             <TextInput value={reviewBody} onChangeText={setReviewBody} maxLength={600} multiline placeholder="Share how this app works for you" placeholderTextColor="#94A3B8" style={styles.reviewInput} />
             <TouchableOpacity disabled={reviewBusy} onPress={() => void submitReview()} style={[styles.reviewButton, reviewBusy && styles.disabled]}>
               {reviewBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.reviewButtonText}>{editingReviewId ? "Save changes" : "Post review"}</Text>}
@@ -503,7 +510,9 @@ export default function NativeStoreListingDetailScreen({
                 setRating(ownReview.rating);
                 setReviewBody(ownReview.body ?? "");
               }
+              setRatingExpanded(false);
             }} style={styles.cancelReviewButton}><Text style={styles.cancelReviewText}>Discard changes</Text></TouchableOpacity> : null}
+            </> : null}
           </View> : <Text style={styles.body}>Sign in to leave a review.</Text>}
           {loading ? <ActivityIndicator color={BLUE} /> : reviews.length ? reviews.map((review) => <View key={review.id} style={styles.reviewRow}>
             <View style={styles.reviewStars}>{[1, 2, 3, 4, 5].map((value) => <Ionicons key={value} name={value <= Math.round(review.rating) ? "star" : "star-outline"} size={14} color={value <= Math.round(review.rating) ? "#3B82F6" : "#DADCE0"} />)}</View>
