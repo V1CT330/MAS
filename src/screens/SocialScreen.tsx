@@ -1389,8 +1389,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     {section === "Feed" && !profilePage && !focusedPostId && !composerOpen ? <View style={s.header}>
       <Text style={s.headerTitle}>Social</Text>
       <View style={s.headerActions}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Create post" onPress={()=>setComposerOpen(true)} style={s.headerActionButton}><MaterialCommunityIcons name="plus" size={23} color="#1F1F1F" /></TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="menu" size={27} color="#1F1F1F" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="dots-horizontal" size={27} color="#1F1F1F" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={exitLabel === "Developer Mode" ? "Close Social and return to Developer Mode" : "Close Social and return to App Store"} onPress={onExit} style={s.menuButton}><MaterialCommunityIcons name="close" size={25} color="#1F1F1F" /></TouchableOpacity>
       </View>
     </View> : null}
     {!isStandalonePage && !focusedPostId ? <View style={s.iconNav}>
