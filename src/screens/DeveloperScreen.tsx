@@ -247,17 +247,20 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       if (menuOpen) {
+        lastRootBackPress.current = 0;
         setMenuOpen(false);
         return true;
       }
-      if (activeWorkflow === "social") return false;
+      if (activeWorkflow === "social") { lastRootBackPress.current = 0; return false; }
       if (activeWorkflow === "listing") {
+        lastRootBackPress.current = 0;
         setActiveListingId(null);
         setActiveWorkflow(listingReturnWorkflow);
         if (listingReturnWorkflow === "dashboard") void load();
         return true;
       }
       if (activeWorkflow !== "dashboard") {
+        lastRootBackPress.current = 0;
         setActiveWorkflow("dashboard");
         void load();
         return true;
