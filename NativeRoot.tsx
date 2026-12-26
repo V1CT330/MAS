@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Image, Linking, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Image, Linking, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import StoreScreen from "./src/screens/StoreScreen";
 import LibraryScreen from "./src/screens/LibraryScreen";
@@ -120,10 +120,26 @@ export default function NativeRoot() {
     <View style={styles.body}>
       <View style={styles.contentFrame}>{current}</View>
     </View>
-    {space === "store" && !(storeTab === "account" && !hasSession) ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: storeTab === item }} onPress={() => { setStoreTab(item); setListingDetailOpen(false); }} style={styles.bottomTab}>
-        <View style={[styles.bottomIconPill, storeTab === item && styles.bottomIconPillActive]}><BottomTabIcon tab={item} active={storeTab === item} /></View>
-        <Text style={[styles.bottomText, storeTab === item && styles.bottomTextActive]}>{item === "apps" ? "Apps" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text>
-      </TouchableOpacity>)}</View></View> : null}
+    {space === "store" && !(storeTab === "account" && !hasSession) ? <View style={styles.bottomTabs}><View style={styles.tabsFrame}>{(["apps", "library", "alerts", "account"] as StoreTab[]).map((item) => {
+      const selected = storeTab === item;
+      return <Pressable
+        key={item}
+        accessibilityRole="tab"
+        accessibilityState={{ selected }}
+        android_ripple={{ color: "transparent", borderless: false }}
+        onPress={() => {
+          setSpace("store");
+          setStoreTab(item);
+          setListingDetailOpen(false);
+        }}
+        style={styles.bottomTab}
+      >
+        <View pointerEvents="none" style={[styles.bottomIconPill, selected ? styles.bottomIconPillActive : styles.bottomIconPillInactive]}>
+          <BottomTabIcon tab={item} active={selected} />
+        </View>
+        <Text pointerEvents="none" style={[styles.bottomText, selected && styles.bottomTextActive]}>{item === "apps" ? "Apps" : item === "library" ? "Library" : item === "alerts" ? "Alerts" : "Account"}</Text>
+      </Pressable>;
+    })}</View></View> : null}
   </SafeAreaView>;
 }
 
@@ -144,7 +160,8 @@ const styles = StyleSheet.create({
   contentFrame: { flex: 1, minHeight: 0, width: "100%", maxWidth: 1024, alignSelf: "center" },
   bottomTabs: { flexShrink: 0, zIndex: 30, elevation: 12, backgroundColor: "#FFFFFF", paddingTop: 4, paddingBottom: 3, borderTopWidth: 1, borderTopColor: "#DADCE0" },
   bottomTab: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", paddingVertical: 3, gap: 2 },
-  bottomIconPill: { width: 64, height: 28, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "transparent" },
+  bottomIconPill: { width: 64, height: 28, borderRadius: 999, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  bottomIconPillInactive: { backgroundColor: "transparent" },
   bottomIconPillActive: { backgroundColor: "#D2E3FC" },
   bottomText: { color: "#5F6368", fontSize: 11, fontWeight: "600" },
   bottomTextActive: { color: "#202124", fontWeight: "700" },
