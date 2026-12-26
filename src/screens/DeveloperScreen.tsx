@@ -200,17 +200,22 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       else {
         const listingRows = (listingResult.data ?? []) as Product[];
         setProducts(listingRows);
-        const iconPairs = await Promise.all(listingRows.slice(0, 5).map(async (product) => {
-          if (!product.icon_url) return [product.id, ""] as const;
-          if (product.icon_url.startsWith("http://") || product.icon_url.startsWith("https://")) return [product.id, product.icon_url] as const;
-          try {
-            const { data } = await supabase.storage.from("app-assets").createSignedUrl(product.icon_url, 60 * 60);
-            return [product.id, data?.signedUrl ?? ""] as const;
-          } catch {
-            return [product.id, ""] as const;
-          }
-        }));
-        if (requestId !== loadGeneration.current) return;
+        const iconPairs: Array<readonly [string, string]> = [];
+        for (let offset = 0; offset < listingRows.length; offset += 8) {
+          const batch = await Promise.all(listingRows.slice(offset, offset + 8).map(async (product) => {
+            if (!product.icon_url) return [product.id, ""] as const;
+            if (product.icon_url.startsWith("https://")) return [product.id, product.icon_url] as const;
+            if (product.icon_url.startsWith("http://")) return [product.id, ""] as const;
+            try {
+              const { data, error } = await supabase.storage.from("app-assets").createSignedUrl(product.icon_url, 60 * 60);
+              return [product.id, error ? "" : data?.signedUrl ?? ""] as const;
+            } catch {
+              return [product.id, ""] as const;
+            }
+          }));
+          iconPairs.push(...batch);
+          if (requestId !== loadGeneration.current) return;
+        }
         setProductIconUrls(Object.fromEntries(iconPairs.filter((entry) => Boolean(entry[1]))));
       }
       if (statsResult.error) { dashboardErrors.push("Analytics: " + statsResult.error.message); }
@@ -434,7 +439,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
 
   if (userId && authorizedUserId === userId && activeWorkflow === "publishing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativePublishingScreen onSaved={(listing) => { openListingFrom(listing.id, "dashboard"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "analytics") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAnalyticsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "social") return <View style={styles.socialFullScreen}><SocialScreen exitLabel="Developer Mode" onOpenListing={(slug) => { const match = products.find((product) => product.id === slug || product.name === slug); if (match) openListingFrom(match.id, "dashboard"); }} onRequireAuth={() => setError("Sign in again to continue using Social.")} onExit={() => { setMenuOpen(false); setActiveWorkflow("dashboard"); }} /></View>;
+  if (activeWorkflow === "social" && userId && authorizedUserId === userId) return <View style={styles.socialFullScreen}><SocialScreen exitLabel="Developer Mode" onOpenListing={(slug) => { const match = products.find((product) => product.id === slug || product.slug === slug || product.name === slug); if (match) openListingFrom(match.id, "dashboard"); }} onRequireAuth={() => setError("Sign in again to continue using Social.")} onExit={() => { setMenuOpen(false); setActiveWorkflow("dashboard"); }} /></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "profile") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperProfileScreen developerId={userId} onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onOpenListing={(listing) => openListingFrom(listing.id, "profile")} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "inbox") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperInboxScreen onBack={() => setActiveWorkflow("dashboard")} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "quality") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeQualityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onStartListing={() => setActiveWorkflow("publishing")} onSelectListing={(listingId) => openListingFrom(listingId, "quality")} /></View></View>;
