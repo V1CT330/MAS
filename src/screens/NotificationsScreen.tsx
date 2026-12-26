@@ -18,66 +18,76 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
-    if (!isSupabaseConfigured) {
+    try {
+      if (!isSupabaseConfigured) {
+        setError("MAS account services are not configured in this build.");
+        return;
+      }
+      const { data: auth, error: authError } = await supabase.auth.getSession();
+      if (authError) throw authError;
+      const id = auth.session?.user?.id ?? null;
+      if (!id) {
+        setUserId(null);
+        setItems([]);
+        return;
+      }
+      setUserId(id);
+      const { data, error: requestError } = await supabase
+        .from("notifications")
+        .select("id,title,body,read,created_at")
+        .eq("user_id", id)
+        .eq("scope", scope)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (requestError) throw requestError;
+      setItems((data ?? []) as Notification[]);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load notifications. Check your connection and retry.");
+    } finally {
       setLoading(false);
-      setError("MAS account services are not configured in this build.");
-      return;
     }
-    const { data: auth, error: authError } = await supabase.auth.getUser();
-    if (authError) {
-      setError(authError.message);
-      setLoading(false);
-      return;
-    }
-    if (!auth.user) {
-      setUserId(null);
-      setItems([]);
-      setLoading(false);
-      return;
-    }
-    setUserId(auth.user.id);
-    const { data, error: requestError } = await supabase
-      .from("notifications")
-      .select("id,title,body,read,created_at")
-      .eq("user_id", auth.user.id)
-      .eq("scope", scope)
-      .order("created_at", { ascending: false })
-      .limit(50);
-    if (requestError) setError(requestError.message);
-    else setItems((data ?? []) as Notification[]);
-    setLoading(false);
-  }, [scope]);
+
 
   useEffect(() => { void load(); }, [load]);
 
   const markAllRead = async () => {
-    if (!userId || !unreadCount) return;
+    if (!userId || !unreadCount || busy) return;
     setBusy(true);
     setError("");
-    const { error: requestError } = await supabase
-      .from("notifications")
-      .update({ read: true })
-      .eq("user_id", userId)
-      .eq("scope", scope)
-      .eq("read", false);
-    if (requestError) setError(requestError.message);
-    else setItems((current) => current.map((item) => ({ ...item, read: true })));
-    setBusy(false);
+    try {
+      const { error: requestError } = await supabase
+        .from("notifications")
+        .update({ read: true })
+        .eq("user_id", userId)
+        .eq("scope", scope)
+        .eq("read", false);
+      if (requestError) throw requestError;
+      setItems((current) => current.map((item) => ({ ...item, read: true })));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Could not update notifications.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const dismiss = async (id: string) => {
-    if (!userId) return;
+    if (!userId || busy) return;
     setBusy(true);
     setError("");
-    const { error: requestError } = await supabase
-      .from("notifications")
-      .delete()
-      .eq("id", id)
-      .eq("user_id", userId)
-      .eq("scope", scope);
-    if (requestError) setError(requestError.message);
-    else setItems((current) => current.filter((item) => item.id !== id));
-    setBusy(false);
+    try {
+      const { error: requestError } = await supabase
+        .from("notifications")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", userId)
+        .eq("scope", scope);
+      if (requestError) throw requestError;
+      setItems((current) => current.filter((item) => item.id !== id));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Could not dismiss this notification.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const heading = scope === "developer" ? "Developer notifications" : "Notifications";

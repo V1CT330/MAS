@@ -192,6 +192,30 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
     setTermsOpen(true);
   };
 
+  const deactivateDeveloperWorkspace = async () => {
+    if (!userId || acceptingTerms) return;
+    setAcceptingTerms(true);
+    setNotice("");
+    try {
+      const { error } = await supabase.from("profiles").update({ mode: "user" }).eq("id", userId);
+      if (error) throw error;
+      setProfile((current) => current ? { ...current, mode: "user" } : current);
+      setNotice("Switched to User Mode.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not switch to User Mode. Please try again.");
+    } finally {
+      setAcceptingTerms(false);
+    }
+  };
+
+  const toggleDeveloperMode = () => {
+    if (profile?.mode === "developer") {
+      void deactivateDeveloperWorkspace();
+      return;
+    }
+    openDeveloperWorkspace();
+  };
+
   const signOut = async () => {
     setBusy(true); setNotice("");
     try {
@@ -246,9 +270,9 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
           <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>Administration dashboard</Text><Text style={styles.workspaceDescription}>View insights and manage MAS</Text></View>
           <Ionicons name="chevron-forward" size={21} color="#5F6368" />
         </TouchableOpacity> : null}
-        <TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.developerModeRow} accessibilityRole="switch" accessibilityState={{ checked: profile?.mode === "developer", disabled: acceptingTerms }}>
+        <TouchableOpacity onPress={toggleDeveloperMode} disabled={acceptingTerms} style={styles.developerModeRow} accessibilityRole="switch" accessibilityLabel={profile?.mode === "developer" ? "Switch to User Mode" : "Activate Developer Mode"} accessibilityState={{ checked: profile?.mode === "developer", disabled: acceptingTerms }}>
           <View style={styles.workspaceIcon}><Ionicons name="code-slash" size={23} color={BLUE} /></View>
-          <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>{acceptingTerms ? "Activating Developer Mode…" : "Activate Developer Mode"}</Text><Text style={styles.workspaceDescription}>Enable advanced tools and options</Text></View>
+          <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>{acceptingTerms ? "Switching workspace…" : profile?.mode === "developer" ? "Switch to User Mode" : "Activate Developer Mode"}</Text><Text style={styles.workspaceDescription}>{profile?.mode === "developer" ? "Return to your regular MAS experience" : "Enable advanced tools and options"}</Text></View>
           <View style={[styles.switchTrack, profile?.mode === "developer" && styles.switchTrackActive]}><View style={[styles.switchThumb, profile?.mode === "developer" && styles.switchThumbActive]} /></View>
         </TouchableOpacity>
       </View>

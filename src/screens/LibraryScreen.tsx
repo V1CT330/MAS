@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import type { Listing } from "../shared/mas-core";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
@@ -23,22 +23,46 @@ export default function LibraryScreen() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [downloadedUpdates, setDownloadedUpdates] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
-    setLoading(true); setError("");
-    if (!isSupabaseConfigured) { setUserId(null); setLoading(false); setError("MAS account services are not configured in this build."); return; }
-    const { data: auth, error: authError } = await supabase.auth.getUser();
-    if (authError || !auth.user) { setUserId(null); setInstalled([]); setSaved([]); setHistory([]); setLoading(false); return; }
-    const id = auth.user.id; setUserId(id);
-    const [installedResult, savedResult, historyResult] = await Promise.all([
-      supabase.from("installed_apps").select("id,listing_id,installed_version_id,installed_at,updated_at,listings(*,listing_versions(*))").eq("user_id", id).order("updated_at", { ascending: false }),
-      supabase.from("wishlist").select("listing_id,created_at,listings(*)").eq("user_id", id).order("created_at", { ascending: false }),
-      supabase.from("install_events").select("id,created_at,listings(*)").eq("user_id", id).order("created_at", { ascending: false }).limit(100),
-    ]);
-    const firstError = installedResult.error || savedResult.error || historyResult.error;
-    if (firstError) setError(firstError.message);
-    else { setInstalled((installedResult.data ?? []) as unknown as InstalledRow[]); setSaved((savedResult.data ?? []) as unknown as SavedRow[]); setHistory((historyResult.data ?? []) as unknown as HistoryRow[]); }
-    setLoading(false);
+    setLoading(true);
+    setError("");
+    try {
+      if (!isSupabaseConfigured) {
+        setUserId(null);
+        setInstalled([]);
+        setSaved([]);
+        setHistory([]);
+        setError("MAS account services are not configured in this build.");
+        return;
+      }
+      const { data: auth, error: authError } = await supabase.auth.getSession();
+      if (authError) throw authError;
+      const id = auth.session?.user?.id ?? null;
+      if (!id) {
+        setUserId(null);
+        setInstalled([]);
+        setSaved([]);
+        setHistory([]);
+        return;
+      }
+      setUserId(id);
+      const [installedResult, savedResult, historyResult] = await Promise.all([
+        supabase.from("installed_apps").select("id,listing_id,installed_version_id,installed_at,updated_at,listings(*,listing_versions(*))").eq("user_id", id).order("updated_at", { ascending: false }),
+        supabase.from("wishlist").select("listing_id,created_at,listings(*)").eq("user_id", id).order("created_at", { ascending: false }),
+        supabase.from("install_events").select("id,created_at,listings(*)").eq("user_id", id).order("created_at", { ascending: false }).limit(100),
+      ]);
+      const firstError = installedResult.error || savedResult.error || historyResult.error;
+      if (firstError) throw firstError;
+      setInstalled((installedResult.data ?? []) as unknown as InstalledRow[]);
+      setSaved((savedResult.data ?? []) as unknown as SavedRow[]);
+      setHistory((historyResult.data ?? []) as unknown as HistoryRow[]);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load your library. Check your connection and retry.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => { void load(); }, [load]);
@@ -53,25 +77,54 @@ export default function LibraryScreen() {
     return () => { void supabase.removeChannel(channel); };
   }, [userId, load]);
 
-  const removeSaved = async (listingId: string) => {
+  const performRemoveSaved = async (listingId: string) => {
     if (!userId) return;
-    setBusyId(listingId); setError("");
-    const { error: requestError } = await supabase.from("wishlist").delete().eq("user_id", userId).eq("listing_id", listingId);
-    if (requestError) setError(requestError.message); else await load();
-    setBusyId(null);
+    setBusyId(listingId); setError(""); setNotice("");
+    try {
+      const { error: requestError } = await supabase.from("wishlist").delete().eq("user_id", userId).eq("listing_id", listingId);
+      if (requestError) throw requestError;
+      setNotice("Listing removed from your saved items.");
+      await load();
+    } catch (removeError) {
+      setError(removeError instanceof Error ? removeError.message : "Could not remove this saved listing.");
+    } finally {
+      setBusyId(null);
+    }
   };
 
-  const removeInstalled = async (rowId: string) => {
-    if (!userId) return;
-    setBusyId(rowId); setError("");
-    const { error: requestError } = await supabase.from("installed_apps").delete().eq("id", rowId).eq("user_id", userId);
-    if (requestError) setError(requestError.message); else await load();
-    setBusyId(null);
+  const removeSaved = (listingId: string) => {
+    Alert.alert("Remove saved listing?", "This listing will be removed from your saved items.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Remove", style: "destructive", onPress: () => { void performRemoveSaved(listingId); } },
+    ]);
   };
 
-  const download = async (path: string | null, slug: string, version?: string) => {
+  const performRemoveInstalled = async (rowId: string) => {
+    if (!userId) return;
+    setBusyId(rowId); setError(""); setNotice("");
+    try {
+      const { error: requestError } = await supabase.from("installed_apps").delete().eq("id", rowId).eq("user_id", userId);
+      if (requestError) throw requestError;
+      setNotice("Listing removed from your Installed library.");
+      await load();
+    } catch (removeError) {
+      setError(removeError instanceof Error ? removeError.message : "Could not remove this installed listing.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const removeInstalled = (rowId: string) => {
+    Alert.alert("Remove from library?", "This only removes the listing from your MAS library. It does not uninstall the app from your device.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Remove", style: "destructive", onPress: () => { void performRemoveInstalled(rowId); } },
+    ]);
+  };
+
+  const download = async (path: string | null, slug: string, version?: string, kind?: string) => {
     if (!path) throw new Error("This product does not have an approved downloadable package yet.");
-    const { data, error: signError } = await supabase.storage.from("app-assets").createSignedUrl(path, 3600, { download: `${slug}${version ? `-${version}` : ""}.apk` });
+    const extension = kind === "app" ? "apk" : "zip";
+    const { data, error: signError } = await supabase.storage.from("app-assets").createSignedUrl(path, 3600, { download: `${slug}${version ? `-${version}` : ""}.${extension}` });
     if (signError || !data?.signedUrl) throw new Error("Could not create a secure download link. Try again.");
     await Linking.openURL(data.signedUrl);
   };
@@ -79,11 +132,11 @@ export default function LibraryScreen() {
   const downloadUpdate = async (row: InstalledRow, version: Version) => {
     setBusyId(row.id); setError("");
     try {
-      await download(version.file_url, row.listings?.slug ?? "mas-app", version.version);
+      await download(version.file_url, row.listings?.slug ?? "mas-app", version.version, row.listings?.kind);
       const { error: eventError } = await supabase.rpc("register_install", { _listing_id: row.listing_id, _device: "Android" });
       setDownloadedUpdates((current) => ({ ...current, [row.id]: version.id }));
       await load();
-      setError(eventError
+      setNotice(eventError
         ? "Update download opened, but MAS could not record the download activity. Install it from Downloads, then confirm the version below."
         : "Update download opened. Install it from Downloads, then confirm the version below.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not open the update download."); }
@@ -97,6 +150,7 @@ export default function LibraryScreen() {
     if (updateError) setError(updateError.message);
     else {
       setDownloadedUpdates((current) => { const next = { ...current }; delete next[row.id]; return next; });
+      setNotice("Installed version updated in your MAS library.");
       await load();
     }
     setBusyId(null);
@@ -109,6 +163,7 @@ export default function LibraryScreen() {
     {loading ? <ActivityIndicator color={BLUE} style={{ marginTop: 28 }} /> : null}
     {!loading && !userId ? <View style={styles.empty}><Text style={styles.title}>Sign in to view your library</Text><Text style={styles.subtitle}>Your saved products and download history are linked to your MAS account.</Text></View> : null}
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+    {notice ? <Text accessibilityRole="status" style={styles.notice}>{notice}</Text> : null}
     {!loading && userId && tab === "installed" && installed.length === 0 ? <Empty text="Apps you install will appear here." /> : null}
     {!loading && userId && tab === "installed" ? installed.map((row) => {
       const product = row.listings;
@@ -116,7 +171,7 @@ export default function LibraryScreen() {
       const latest = [...(product.listing_versions ?? [])].filter((v) => ["released", "published"].includes(v.status)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
       const updateAvailable = Boolean(latest && latest.id !== row.installed_version_id);
       return <View style={styles.card} key={row.id}><Text style={styles.title}>{product.name}</Text><Text style={styles.subtitle}>{product.kind} · Installed {new Date(row.installed_at).toLocaleDateString()}</Text><Text style={styles.subtitle}>{updateAvailable ? `Update available · version ${latest?.version}` : "Up to date"}</Text>
-        <View style={styles.actions}>{updateAvailable && latest ? <><Button label={busyId === row.id ? "Opening…" : "Download update"} disabled={Boolean(busyId)} onPress={() => void downloadUpdate(row, latest)} />{downloadedUpdates[row.id] === latest.id ? <Button label="I installed it" disabled={Boolean(busyId)} secondary onPress={() => void confirmUpdate(row, latest)} /> : null}</> : <Button label="Download again" secondary disabled={Boolean(busyId)} onPress={() => { setBusyId(row.id); void download(latest?.file_url ?? null, product.slug, latest?.version).catch((e) => setError(e instanceof Error ? e.message : "Download failed.")).finally(() => setBusyId(null)); }} />}
+        <View style={styles.actions}>{updateAvailable && latest ? <><Button label={busyId === row.id ? "Opening…" : "Download update"} disabled={Boolean(busyId)} onPress={() => void downloadUpdate(row, latest)} />{downloadedUpdates[row.id] === latest.id ? <Button label="I installed it" disabled={Boolean(busyId)} secondary onPress={() => void confirmUpdate(row, latest)} /> : null}</> : <Button label="Download again" secondary disabled={Boolean(busyId)} onPress={() => { setBusyId(row.id); void download(latest?.file_url ?? null, product.slug, latest?.version, product.kind).catch((e) => setError(e instanceof Error ? e.message : "Download failed.")).finally(() => setBusyId(null)); }} />}
         <Button label="Remove from library" secondary disabled={Boolean(busyId)} onPress={() => void removeInstalled(row.id)} /></View></View>;
     }) : null}
     {!loading && userId && tab === "saved" && saved.length === 0 ? <Empty text="Save any listing to find it here later." /> : null}
