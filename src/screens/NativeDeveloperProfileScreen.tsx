@@ -154,7 +154,6 @@ export default function NativeDeveloperProfileScreen({
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.banner}>
           {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.coverImage} resizeMode="cover" /> : <View style={styles.coverFallback} />}
-          <View style={styles.coverShade} />
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backButton}>
             <Ionicons name="arrow-back" size={23} color="#FFFFFF" />
           </TouchableOpacity>
@@ -236,7 +235,6 @@ const styles = StyleSheet.create({
   banner: { width: "100%", height: 220, position: "relative", backgroundColor: "#D3E3FD", overflow: "hidden" },
   coverImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
   coverFallback: { ...StyleSheet.absoluteFillObject, backgroundColor: "#D3E3FD" },
-  coverShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.16)" },
   backButton: { position: "absolute", top: 8, left: 8, zIndex: 5, width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" },
   coverActions: { position: "absolute", right: 14, bottom: 12, zIndex: 5, flexDirection: "row", alignItems: "center", gap: 8 },
   followButton: { minHeight: 40, minWidth: 86, paddingHorizontal: 16, borderRadius: 999, backgroundColor: "#D2E3FC", alignItems: "center", justifyContent: "center" },
@@ -245,7 +243,7 @@ const styles = StyleSheet.create({
   followingText: { color: BLUE },
   messageButton: { minHeight: 40, minWidth: 86, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: "#FFFFFF", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   messageText: { color: BLUE, fontSize: 13, fontWeight: "700" },
-  avatarRow: { height: 47, marginTop: -46, paddingLeft: 16, justifyContent: "flex-start" },
+  avatarRow: { height: 92, marginTop: -46, paddingLeft: 16, justifyContent: "flex-start" },
   avatarShell: { width: 92, height: 92, borderRadius: 46, borderWidth: 4, borderColor: "#FFFFFF", backgroundColor: "#F1F6FD", alignItems: "center", justifyContent: "center", overflow: "hidden", elevation: 3 },
   avatar: { width: 84, height: 84, borderRadius: 42 },
   avatarLetter: { color: BLUE, fontSize: 30, fontWeight: "700" },
