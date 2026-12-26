@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, BackHandler, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, AppState, BackHandler, ToastAndroid, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import NativePublishingScreen from "./NativePublishingScreen";
@@ -117,6 +117,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [switchingMode, setSwitchingMode] = useState(false);
   const previousAppState = useRef(AppState.currentState);
   const loadGeneration = useRef(0);
+  const lastRootBackPress = useRef(0);
 
   const load = useCallback(async () => {
     const requestId = ++loadGeneration.current;
@@ -261,7 +262,13 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
         void load();
         return true;
       }
-      onExit();
+      const now = Date.now();
+      if (now - lastRootBackPress.current < 2000) {
+        BackHandler.exitApp();
+      } else {
+        lastRootBackPress.current = now;
+        ToastAndroid.show("Press back again to exit", ToastAndroid.SHORT);
+      }
       return true;
     });
     return () => subscription.remove();
