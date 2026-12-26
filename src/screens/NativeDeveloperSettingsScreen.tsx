@@ -280,7 +280,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
     </View>
   );
 
-  if (loading) return <View style={s.center}><ActivityIndicator color="#0B57D0" /></View>;
+  if (loading) return <View style={s.center}><ActivityIndicator color="#0875DF" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
     
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
@@ -361,31 +361,31 @@ const s = StyleSheet.create({
   content: { padding: 16, paddingBottom: 36 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, marginBottom: 12 },
-  backText: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 14, fontWeight: "600" },
-  eyebrow: { fontFamily: "Roboto", color: "#0B57D0", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
-  title: { fontFamily: "Roboto", color: "#202124", fontSize: 24, fontWeight: "600", marginTop: 4 },
-  copy: { fontFamily: "Roboto", color: "#444746", fontSize: 14, lineHeight: 18, marginTop: 6 },
-  panel: { backgroundColor: "#FFFFFF", borderWidth: 0, borderColor: "transparent", borderRadius: 0, paddingHorizontal: 0, paddingVertical: 16, marginTop: 12, borderBottomWidth: 1, borderBottomColor: "#E8EAED" },
-  actionSection: { paddingVertical: 14, marginTop: 10, borderTopWidth: 1, borderTopColor: "#DADCE0" },
-  heading: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 24, fontWeight: "700", marginBottom: 8 },
+  backText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 14, fontWeight: "600" },
+  eyebrow: { fontFamily: "Roboto", color: "#0875DF", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
+  title: { fontFamily: "Roboto", color: "#263449", fontSize: 24, fontWeight: "600", marginTop: 4 },
+  copy: { fontFamily: "Roboto", color: "#667085", fontSize: 14, lineHeight: 18, marginTop: 6 },
+  panel: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D5DFEA", borderRadius: 18, paddingHorizontal: 16, paddingVertical: 16, marginTop: 12 },
+  actionSection: { paddingVertical: 14, marginTop: 10, borderTopWidth: 1, borderTopColor: "#D5DFEA" },
+  heading: { fontFamily: "Roboto", color: "#263449", fontSize: 24, fontWeight: "700", marginBottom: 8 },
   field: { marginTop: 9 },
-  label: { fontFamily: "Roboto", color: "#444746", fontSize: 13, fontWeight: "600" },
-  input: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 8, paddingHorizontal: 11, marginTop: 6, color: "#1F1F1F", backgroundColor: "#FFF" },
+  label: { fontFamily: "Roboto", color: "#667085", fontSize: 13, fontWeight: "600" },
+  input: { width: "100%", minHeight: 44, borderWidth: 1, borderColor: "#D5DFEA", borderRadius: 8, paddingHorizontal: 11, marginTop: 6, color: "#263449", backgroundColor: "#FFF" },
   bio: { minHeight: 96, paddingTop: 10 },
-  helper: { fontFamily: "Roboto", color: "#444746", fontSize: 12, marginTop: 5 },
-  button: { alignSelf: "flex-start", marginTop: 12, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0B57D0", backgroundColor: "#0B57D0", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
+  helper: { fontFamily: "Roboto", color: "#667085", fontSize: 12, marginTop: 5 },
+  button: { alignSelf: "flex-start", marginTop: 12, minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: "#0875DF", backgroundColor: "#0875DF", alignItems: "center", justifyContent: "center", paddingHorizontal: 16, elevation: 2 },
   buttonText: { fontFamily: "Roboto", color: "#FFFFFF", fontSize: 14, fontWeight: "700", letterSpacing: 0.2, textAlign: "center" },
-  secondary: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#0B57D0" , borderRadius: 999},
-  secondaryText: { color: "#0B57D0" },
+  secondary: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#0875DF" , borderRadius: 999},
+  secondaryText: { color: "#0875DF" },
   message: { fontFamily: "Roboto", color: "#334155", fontSize: 13, lineHeight: 18, marginTop: 12 },
-  coverFrame: { width: "100%", height: 136, overflow: "hidden", borderRadius: 8, backgroundColor: "#DADCE0", marginTop: 12 },
+  coverFrame: { width: "100%", height: 136, overflow: "hidden", borderRadius: 8, backgroundColor: "#D5DFEA", marginTop: 12 },
   coverImage: { width: "100%", height: "100%", resizeMode: "cover" },
   coverPlaceholder: { flex: 1, alignItems: "center", justifyContent: "center" },
-  placeholderText: { fontFamily: "Roboto", color: "#444746", fontSize: 12 },
+  placeholderText: { fontFamily: "Roboto", color: "#667085", fontSize: 12 },
   avatarRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16 },
-  avatarImage: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#DADCE0" },
-  avatarPlaceholder: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#DADCE0" },
+  avatarImage: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#D5DFEA" },
+  avatarPlaceholder: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#D5DFEA" },
   avatarInfo: { flex: 1, minWidth: 0 },
-  avatarName: { fontFamily: "Roboto", color: "#1F1F1F", fontSize: 13, fontWeight: "700" },
+  avatarName: { fontFamily: "Roboto", color: "#263449", fontSize: 13, fontWeight: "700" },
   refresh: { minHeight: 44, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
 });
