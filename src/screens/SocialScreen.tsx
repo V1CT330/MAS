@@ -192,17 +192,24 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (menuOpen) { setMenuOpen(false); return true; }
-      if (storyCreateOpen) { setStoryCreateOpen(false); setStoryPicked(null); return true; }
-      if (profileEditorOpen) { setProfileEditorOpen(false); return true; }
-      if (composerOpen) { setComposerOpen(false); setPicked(null); setDraft(""); return true; }
+      if (menuOpen) {
+        lastRootBackPress.current = 0; setMenuOpen(false); return true; }
+      if (storyCreateOpen) {
+        lastRootBackPress.current = 0; setStoryCreateOpen(false); setStoryPicked(null); return true; }
+      if (profileEditorOpen) {
+        lastRootBackPress.current = 0; setProfileEditorOpen(false); return true; }
+      if (composerOpen) {
+        lastRootBackPress.current = 0; setComposerOpen(false); setPicked(null); setDraft(""); return true; }
       if (focusedPostId) {
+        lastRootBackPress.current = 0;
         if (focusedCommentId) setFocusedCommentId(null);
         else setFocusedPostId(null);
         return true;
       }
-      if (profilePage) { setProfilePage(null); setSection("Feed"); return true; }
-      if (section !== "Feed") { setSection("Feed"); setFocusedCommentId(null); return true; }
+      if (profilePage) {
+        lastRootBackPress.current = 0; setProfilePage(null); setSection("Feed"); return true; }
+      if (section !== "Feed") {
+        lastRootBackPress.current = 0; setSection("Feed"); setFocusedCommentId(null); return true; }
       // In Developer Mode this Social view is a nested workspace page, not a
       // top-level section switch. Return to the Developer dashboard.
       if (exitLabel === "Developer Mode") { onExit(); return true; }
