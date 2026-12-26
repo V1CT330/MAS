@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import {
   ActivityIndicator,
   BackHandler,
+  ToastAndroid,
   Image,
   Linking,
   type ImageStyle,
@@ -125,6 +126,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   const loadGeneration = useRef(0);
   const trackedSponsoredImpressions = useRef(new Set<string>());
   const navigationHistory = useRef<StoreNavigationState[]>([]);
+  const lastRootBackPress = useRef(0);
 
   const navigateTo = useCallback((next: StoreNavigationState) => {
     navigationHistory.current.push({ selected, activeShelf, developerProfileId });
@@ -181,7 +183,14 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
       setKind("all");
       return true;
     }
-    return false;
+    const now = Date.now();
+    if (now - lastRootBackPress.current < 2000) {
+      BackHandler.exitApp();
+    } else {
+      lastRootBackPress.current = now;
+      ToastAndroid.show("Press back again to exit", ToastAndroid.SHORT);
+    }
+    return true;
   }, [activeShelf, category, developerProfileId, kind, onListingClosed, onSearchChange, search, selected]);
   const loadListings = useCallback(async () => {
     const requestId = ++loadGeneration.current;
