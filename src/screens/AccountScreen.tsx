@@ -226,11 +226,6 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
       <View style={styles.workspaceSection}>
         <Text style={styles.sectionHeading}>Workspaces</Text>
         <Text style={styles.sectionSubtitle}>Open your MAS workspaces.</Text>
-        <TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.workspaceRow} accessibilityRole="button">
-          <View style={styles.workspaceIcon}><Ionicons name="briefcase-outline" size={23} color={BLUE} /></View>
-          <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>Workspaces</Text><Text style={styles.workspaceDescription}>Switch and manage your workspaces</Text></View>
-          <Ionicons name="chevron-forward" size={21} color="#5F6368" />
-        </TouchableOpacity>
         <TouchableOpacity onPress={onOpenInbox} style={styles.workspaceRow} accessibilityRole="button">
           <View style={styles.workspaceIcon}><Ionicons name="chatbubble-ellipses-outline" size={23} color={BLUE} /></View>
           <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>Inbox</Text><Text style={styles.workspaceDescription}>Private messages with MAS developers</Text></View>
@@ -246,10 +241,10 @@ export default function AccountScreen({ authErrorMessage, onOpenDeveloper, onOpe
           <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>Administration dashboard</Text><Text style={styles.workspaceDescription}>View insights and manage MAS</Text></View>
           <Ionicons name="chevron-forward" size={21} color="#5F6368" />
         </TouchableOpacity> : null}
-        <TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.developerModeRow} accessibilityRole="switch" accessibilityState={{ checked: profile?.mode === "developer", disabled: acceptingTerms }}>
+        <TouchableOpacity onPress={openDeveloperWorkspace} disabled={acceptingTerms} style={styles.developerModeRow} accessibilityRole="button" accessibilityLabel="Developer Mode" accessibilityState={{ disabled: acceptingTerms }}>
           <View style={styles.workspaceIcon}><Ionicons name="code-slash" size={23} color={BLUE} /></View>
-          <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>{acceptingTerms ? "Activating Developer Mode…" : "Activate Developer Mode"}</Text><Text style={styles.workspaceDescription}>Enable advanced tools and options</Text></View>
-          <View style={[styles.switchTrack, profile?.mode === "developer" && styles.switchTrackActive]}><View style={[styles.switchThumb, profile?.mode === "developer" && styles.switchThumbActive]} /></View>
+          <View style={styles.workspaceCopy}><Text style={styles.workspaceTitle}>{acceptingTerms ? "Opening Developer Mode…" : "Developer Mode"}</Text><Text style={styles.workspaceDescription}>Open your developer workspace and tools</Text></View>
+          <Ionicons name="chevron-forward" size={21} color="#5F6368" />
         </TouchableOpacity>
       </View>
       <TouchableOpacity disabled={busy} onPress={() => void signOut()} style={styles.signOut}><Text style={styles.signOutText}>{busy ? "Please wait…" : "Sign out"}</Text></TouchableOpacity>
