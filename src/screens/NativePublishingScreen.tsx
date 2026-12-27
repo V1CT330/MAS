@@ -9,7 +9,7 @@ type Props = { onSaved: (listing: { id: string; name: string; kind: ListingKind 
 type PickedImage = ImagePicker.ImagePickerAsset;
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const MAX_PACKAGE_BYTES = 50 * 1024 * 1024;
+const MAX_PACKAGE_BYTES = 100 * 1024 * 1024;
 const ALLOWED_IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif"]);
 const IMAGE_EXTENSION_BY_MIME: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -86,7 +86,7 @@ export default function NativePublishingScreen({ onSaved }: Props) {
         return;
       }
       if (!asset.size || asset.size > MAX_PACKAGE_BYTES) {
-        setMessage("Package must be larger than 0 bytes and no larger than 50 MB.");
+        setMessage("Package must be larger than 0 bytes and no larger than 100 MB.");
         return;
       }
       setPackageFile(asset);
@@ -181,7 +181,7 @@ export default function NativePublishingScreen({ onSaved }: Props) {
 
       let packagePath: string | null = null;
       if (packageFile && kind !== "website") {
-        packagePath = await uploadLocalAsset(userId, packageFile.uri, packageFile.name, "builds", packageFile.mimeType || "application/octet-stream", MAX_PACKAGE_BYTES, "Package must be larger than 0 bytes and no larger than 50 MB.");
+        packagePath = await uploadLocalAsset(userId, packageFile.uri, packageFile.name, "builds", packageFile.mimeType || "application/octet-stream", MAX_PACKAGE_BYTES, "Package must be larger than 0 bytes and no larger than 100 MB.");
         uploaded.push(packagePath);
       }
       const { error: versionError } = await supabase.from("listing_versions").insert({
@@ -251,7 +251,7 @@ export default function NativePublishingScreen({ onSaved }: Props) {
         <Text style={styles.label}>{kind === "app" ? "Android APK package" : "ZIP package"}</Text>
         <TouchableOpacity style={styles.fileButton} onPress={() => void choosePackage()}>
           <Text style={styles.fileTitle}>{packageFile?.name || "Choose package"}</Text>
-          <Text style={styles.helper}>{packageFile ? ((packageFile.size ?? 0) / 1048576).toFixed(1) + " MB selected" : "Maximum size 50 MB"}</Text>
+          <Text style={styles.helper}>{packageFile ? ((packageFile.size ?? 0) / 1048576).toFixed(1) + " MB selected" : "Maximum size 100 MB"}</Text>
         </TouchableOpacity>
       </>}
       <Text style={styles.label}>Icon</Text>

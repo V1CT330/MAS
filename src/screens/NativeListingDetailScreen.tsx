@@ -58,18 +58,28 @@ export default function NativeListingDetailScreen({listingId,onBack}:Props){
  const [replyingTo,setReplyingTo]=useState<string|null>(null);
  const refresh=useCallback(async()=>{
   setLoading(true);
-  const {data,error}=await supabase.from("listings").select("id,name,kind,category,status,tagline,description,icon_url,screenshots,website_url,rejection_reason").eq("id",listingId).single();
-  if(error||!data){setListing(null);setMessage(error?.message??"Listing unavailable.");setLoading(false);return;}
-  const row=data as ListingRow;setListing(row);setTagline(row.tagline??"");setDescription(row.description??"");
+  setMessage("");
   setReviewsLoading(true);
-  const [versionResult,reviewsResult]=await Promise.all([
-   supabase.from("listing_versions").select("version,changelog,file_url,size_bytes,status").eq("listing_id",listingId),
-   supabase.from("reviews").select("id,rating,body,created_at,developer_reply").eq("listing_id",listingId).order("created_at",{ascending:false})
-  ]);
-  setReleases((versionResult.data??[]) as ReleaseRow[]);
-  setReviews((reviewsResult.data??[]) as ReviewRow[]);
-  if(reviewsResult.error)setMessage("Reviews could not be loaded: "+reviewsResult.error.message);
-  setReviewsLoading(false);setLoading(false);
+  try{
+   const {data,error}=await supabase.from("listings").select("id,name,kind,category,status,tagline,description,icon_url,screenshots,website_url,rejection_reason").eq("id",listingId).single();
+   if(error)throw error;
+   if(!data)throw new Error("Listing unavailable.");
+   const row=data as ListingRow;
+   setListing(row);setTagline(row.tagline??"");setDescription(row.description??"");
+   const [versionResult,reviewsResult]=await Promise.all([
+    supabase.from("listing_versions").select("version,changelog,file_url,size_bytes,status").eq("listing_id",listingId).order("created_at",{ascending:false}),
+    supabase.from("reviews").select("id,rating,body,created_at,developer_reply").eq("listing_id",listingId).order("created_at",{ascending:false})
+   ]);
+   if(versionResult.error)throw versionResult.error;
+   if(reviewsResult.error)throw reviewsResult.error;
+   setReleases((versionResult.data??[]) as ReleaseRow[]);
+   setReviews((reviewsResult.data??[]) as ReviewRow[]);
+  }catch(error){
+   setMessage(error instanceof Error?error.message:"Could not refresh this listing. Check your connection and retry.");
+  }finally{
+   setReviewsLoading(false);
+   setLoading(false);
+  }
  },[listingId]);
  useEffect(()=>{void refresh();},[refresh]);
  const checks=useMemo(()=>listing?checksFor(listing):[],[listing]);
@@ -91,13 +101,13 @@ export default function NativeListingDetailScreen({listingId,onBack}:Props){
   setBusy(true);setMessage("");
   const uploaded:string[]=[];
   try{
-   const {data:auth,error:authError}=await supabase.auth.getUser();
-   if(authError||!auth.user)throw new Error("Sign in to edit listing images.");
+   const {data:auth,error:authError}=await supabase.auth.getSession();
+   if(authError||!auth.session?.user)throw new Error("Sign in to edit listing images.");
    let iconPath=listing.icon_url;
    let screenshotPaths=listing.screenshots??[];
-   if(newIcon){iconPath=await uploadImage(auth.user.id,newIcon,"icons");uploaded.push(iconPath);}
+   if(newIcon){iconPath=await uploadImage(auth.session.user.id,newIcon,"icons");uploaded.push(iconPath);}
    if(clearIcon)iconPath=null;
-   if(replaceScreenshots){screenshotPaths=[];for(const item of newScreenshots){const path=await uploadImage(auth.user.id,item,"screenshots");screenshotPaths.push(path);uploaded.push(path);}}
+   if(replaceScreenshots){screenshotPaths=[];for(const item of newScreenshots){const path=await uploadImage(auth.session.user.id,item,"screenshots");screenshotPaths.push(path);uploaded.push(path);}}
    const {error}=await supabase.from("listings").update({icon_url:iconPath,screenshots:screenshotPaths}).eq("id",listingId);
    if(error)throw error;
    setNewIcon(null);setNewScreenshots([]);setClearIcon(false);setReplaceScreenshots(false);
@@ -127,29 +137,35 @@ export default function NativeListingDetailScreen({listingId,onBack}:Props){
  };
  const chooseReleaseFile=async()=>{
   try{
-   const result=await DocumentPicker.getDocumentAsync({type:["application/vnd.android.package-archive","application/octet-stream"],copyToCacheDirectory:true,multiple:false});
+   const isApp=listing?.kind==="app";
+   const result=await DocumentPicker.getDocumentAsync({type:isApp?["application/vnd.android.package-archive","application/octet-stream"]:["application/zip","application/x-zip-compressed","application/octet-stream"],copyToCacheDirectory:true,multiple:false});
    if(result.canceled)return;
    const asset=result.assets[0];
-   if(!asset.name.toLowerCase().endsWith(".apk")||!asset.size||asset.size>50*1024*1024){setMessage("Choose a valid APK file up to 50 MB.");return;}
-   setReleaseFile(asset);setMessage("APK selected.");
+   const expectedExtension=listing?.kind==="app"?".apk":".zip";
+   if(!asset.name.toLowerCase().endsWith(expectedExtension)||!asset.size||asset.size>100*1024*1024){setMessage("Choose a valid "+expectedExtension.toUpperCase().slice(1)+" package up to 100 MB.");return;}
+   setReleaseFile(asset);setMessage(expectedExtension.toUpperCase().slice(1)+" package selected.");
   }catch(e){setMessage(e instanceof Error?e.message:"Could not open the package picker.");}
  };
  const publishRelease=async()=>{
   if(!listing||listing.kind==="website")return;
   const cleanVersion=releaseVersion.trim();
   if(!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(cleanVersion)){setMessage("Use a version such as 1.2.0.");return;}
-  if(!releaseFile){setMessage("Choose the APK package first.");return;}
+  const expectedExtension=listing.kind==="app"?".apk":".zip";
+  if(!releaseFile){setMessage("Choose the "+expectedExtension.toUpperCase().slice(1)+" package first.");return;}
+  if(!releaseFile.name.toLowerCase().endsWith(expectedExtension)){setMessage("This listing requires a "+expectedExtension.toUpperCase().slice(1)+" package.");return;}
   if(releases.some(x=>x.version===cleanVersion)){setMessage("That version already exists.");return;}
   setBusy(true);setMessage("");let uploadedPath:string|null=null;
   try{
-   const {data:auth,error:authError}=await supabase.auth.getUser();
-   if(authError||!auth.user)throw new Error("Sign in to upload a release.");
+   const {data:auth,error:authError}=await supabase.auth.getSession();
+   if(authError||!auth.session?.user)throw new Error("Sign in to upload a release.");
    const response=await fetch(releaseFile.uri);
-   if(!response.ok)throw new Error("Could not read the selected APK.");
+   if(!response.ok)throw new Error("Could not read the selected package.");
    const body=await response.arrayBuffer();
-   if(!body.byteLength||body.byteLength>50*1024*1024)throw new Error("APK must be larger than 0 bytes and no larger than 50 MB.");
-   const path=auth.user.id+"/builds/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+".apk";
-   const {error:uploadError}=await supabase.storage.from("app-assets").upload(path,body,{upsert:false,contentType:"application/vnd.android.package-archive"});
+   if(!body.byteLength||body.byteLength>100*1024*1024)throw new Error("Package must be larger than 0 bytes and no larger than 100 MB.");
+   const extension=listing.kind==="app"?"apk":"zip";
+   const contentType=extension==="apk"?"application/vnd.android.package-archive":"application/zip";
+   const path=auth.session.user.id+"/builds/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+extension;
+   const {error:uploadError}=await supabase.storage.from("app-assets").upload(path,body,{upsert:false,contentType});
    if(uploadError)throw uploadError;
    uploadedPath=path;
    const {error}=await supabase.from("listing_versions").insert({listing_id:listingId,version:cleanVersion,changelog:releaseNotes.trim()||"Release "+cleanVersion,file_url:uploadedPath,size_bytes:releaseFile.size,status:"pending"});
@@ -188,7 +204,7 @@ export default function NativeListingDetailScreen({listingId,onBack}:Props){
   <View style={s.header}><Text style={s.eyebrow}>LISTING OVERVIEW</Text><Text style={s.title}>{listing.name}</Text><Text style={s.copy}>{listing.kind.replace("_"," ")} · {listing.category}</Text><View style={s.status}><Text style={s.statusText}>{listing.status==="published"?"Live":listing.status==="pending"?"In review":listing.status}</Text></View></View>
   {listing.rejection_reason?<View style={s.panel}><Text style={s.panelTitle}>Review feedback</Text><Text style={s.copy}>{listing.rejection_reason}</Text></View>:null}
   <View style={s.panel}><View style={s.row}><Text style={s.panelTitle}>Reviews</Text><Text style={s.score}>{reviews.length}</Text></View>{reviewsLoading?<ActivityIndicator color="#0875DF"/>:reviews.length===0?<Text style={s.copy}>No reviews yet. Reviews will appear here when people rate this product.</Text>:reviews.map(review=><View key={review.id} style={s.reviewItem}><View style={s.row}><Text style={s.stars}>{"★".repeat(Math.max(0,Math.min(5,review.rating)))+"☆".repeat(5-Math.max(0,Math.min(5,review.rating)))}</Text><Text style={s.hint}>{Number.isNaN(Date.parse(review.created_at))?"":new Date(review.created_at).toLocaleDateString()}</Text></View>{review.body?<Text style={s.copy}>{review.body}</Text>:<Text style={s.hint}>No written feedback.</Text>}{review.developer_reply?<View style={s.replyBubble}><Text style={s.replyLabel}>Your reply</Text><Text style={s.copy}>{review.developer_reply}</Text></View>:<><TextInput value={replyDrafts[review.id]??""} onChangeText={value=>setReplyDrafts(current=>({...current,[review.id]:value}))} maxLength={2000} multiline placeholder="Reply to this review" style={[s.input,s.multiline]}/><TouchableOpacity disabled={replyingTo!==null} onPress={()=>void submitReviewReply(review.id)} style={[s.button,replyingTo!==null&&s.disabled]}>{replyingTo===review.id?<ActivityIndicator color="#FFF"/>:<Text style={s.buttonText}>Publish reply</Text>}</TouchableOpacity></>}</View>)}</View>
-  <View style={s.panel}><Text style={s.panelTitle}>Releases</Text>{releases.length?releases.map((item,index)=><View key={item.version+"-"+index} style={s.releaseRow}><View style={s.flex}><Text style={s.checkTitle}>Version {item.version}</Text><Text style={s.hint}>{item.changelog||"No release notes"} · {item.size_bytes?Math.round(item.size_bytes/1024/1024*10)/10+" MB":"No package"} </Text></View><Text style={s.statusText}>{item.status}</Text></View>):<Text style={s.copy}>No releases recorded yet.</Text>}{listing.kind==="website"?<Text style={s.copy}>Website releases are managed through the website address and are not APK uploads.</Text>:<><Text style={s.fieldLabel}>New version</Text><TextInput value={releaseVersion} onChangeText={setReleaseVersion} autoCapitalize="none" placeholder="1.2.0" style={s.input}/><Text style={s.fieldLabel}>Release notes</Text><TextInput value={releaseNotes} onChangeText={setReleaseNotes} multiline maxLength={1000} placeholder="What changed in this release?" style={[s.input,s.multiline]}/><TouchableOpacity style={s.secondaryButton} onPress={()=>void chooseReleaseFile()}><Text style={s.secondaryText}>{releaseFile?releaseFile.name:"Choose APK package (50 MB max)"}</Text></TouchableOpacity><TouchableOpacity disabled={busy} onPress={()=>void publishRelease()} style={[s.button,busy&&s.disabled]}>{busy?<ActivityIndicator color="#FFF"/>:<Text style={s.buttonText}>Upload release for review</Text>}</TouchableOpacity></>}</View>
+  <View style={s.panel}><Text style={s.panelTitle}>Releases</Text>{releases.length?releases.map((item,index)=><View key={item.version+"-"+index} style={s.releaseRow}><View style={s.flex}><Text style={s.checkTitle}>Version {item.version}</Text><Text style={s.hint}>{item.changelog||"No release notes"} · {item.size_bytes?Math.round(item.size_bytes/1024/1024*10)/10+" MB":"No package"} </Text></View><Text style={s.statusText}>{item.status}</Text></View>):<Text style={s.copy}>No releases recorded yet.</Text>}{listing.kind==="website"?<Text style={s.copy}>Website releases are managed through the website address and are not APK uploads.</Text>:<><Text style={s.fieldLabel}>New version</Text><TextInput value={releaseVersion} onChangeText={setReleaseVersion} autoCapitalize="none" placeholder="1.2.0" style={s.input}/><Text style={s.fieldLabel}>Release notes</Text><TextInput value={releaseNotes} onChangeText={setReleaseNotes} multiline maxLength={1000} placeholder="What changed in this release?" style={[s.input,s.multiline]}/><TouchableOpacity style={s.secondaryButton} onPress={()=>void chooseReleaseFile()}><Text style={s.secondaryText}>{releaseFile?releaseFile.name:listing.kind==="app"?"Choose APK package (100 MB max)":"Choose ZIP package (100 MB max)"}</Text></TouchableOpacity><TouchableOpacity disabled={busy} onPress={()=>void publishRelease()} style={[s.button,busy&&s.disabled]}>{busy?<ActivityIndicator color="#FFF"/>:<Text style={s.buttonText}>Upload release for review</Text>}</TouchableOpacity></>}</View>
   {listing.status==="draft"||listing.status==="rejected"?<View style={s.panel}><Text style={s.panelTitle}>Listing images</Text><Text style={s.mediaInfo}>Current icon: {listing.icon_url?"Added":"Not added"} · Screenshots: {listing.screenshots?.length??0}</Text><TouchableOpacity style={s.secondaryButton} onPress={()=>void pickMedia("icon")}><Text style={s.secondaryText}>{newIcon?"Choose a different icon": "Replace icon"}</Text></TouchableOpacity>{listing.icon_url?<TouchableOpacity onPress={()=>{setClearIcon(true);setNewIcon(null);}}><Text style={s.removeText}>Remove current icon</Text></TouchableOpacity>:null}<TouchableOpacity style={s.secondaryButton} onPress={()=>void pickMedia("screenshots")}><Text style={s.secondaryText}>{replaceScreenshots?"Choose different screenshots":"Replace screenshots"}</Text></TouchableOpacity>{replaceScreenshots?<Text style={s.mediaInfo}>{newScreenshots.length} new screenshot(s) selected. This replaces the current set.</Text>:null}<TouchableOpacity disabled={busy||(!newIcon&&!replaceScreenshots&&!clearIcon)} onPress={()=>void saveMedia()} style={[s.button,(busy||(!newIcon&&!replaceScreenshots&&!clearIcon))&&s.disabled]}>{busy?<ActivityIndicator color="#FFF"/>:<Text style={s.buttonText}>Save images</Text>}</TouchableOpacity></View>:null}
   {listing.status==="draft"||listing.status==="rejected"?<View style={s.panel}><Text style={s.panelTitle}>Edit listing details</Text><Text style={s.fieldLabel}>Tagline · {tagline.trim().length}/20 characters minimum</Text><TextInput value={tagline} onChangeText={setTagline} maxLength={90} placeholder="One line about your product" style={s.input}/><Text style={s.fieldLabel}>Description · {description.trim().length}/200 characters minimum</Text><TextInput value={description} onChangeText={setDescription} multiline maxLength={2000} textAlignVertical="top" placeholder="Describe what it does and who it helps" style={[s.input,s.multiline]}/><TouchableOpacity disabled={busy} onPress={()=>void saveDetails()} style={[s.button,busy&&s.disabled]}>{busy?<ActivityIndicator color="#FFF"/>:<Text style={s.buttonText}>Save details</Text>}</TouchableOpacity></View>:null}
   <View style={s.panel}><View style={s.row}><Text style={s.panelTitle}>Submission checklist</Text><Text style={s.score}>{score}%</Text></View><View style={s.track}><View style={[s.progress,{width:(score+"%") as `${number}%`}]}/></View>

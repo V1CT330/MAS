@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
@@ -15,12 +15,13 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const threadScrollRef = useRef<ScrollView | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const { data: auth, error: authError } = await supabase.auth.getUser();
+      const { data: auth, error: authError } = await supabase.auth.getSession();
       if (authError) throw authError;
-      const me = auth.user?.id;
+      const me = auth.session?.user?.id;
       if (!me) { setUserId(null); setMessages([]); setPeople({}); setError("Sign in to use your inbox."); return; }
       setUserId(me);
       const { data, error: messageError } = await supabase.from("developer_messages")
@@ -36,7 +37,18 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
         const { data: profiles, error: profileError } = await supabase.from("public_profiles")
           .select("id,display_name,developer_name,avatar_url").in("id", ids);
         if (profileError) throw profileError;
-        setPeople(Object.fromEntries(((profiles ?? []) as Person[]).map(person => [person.id, person])));
+        const profileRows = (profiles ?? []) as Person[];
+        const signedPeople = await Promise.all(profileRows.map(async (person) => {
+          const avatarPath = person.avatar_url;
+          if (!avatarPath || /^https:\/\//i.test(avatarPath)) return person;
+          try {
+            const { data: signed, error: signError } = await supabase.storage.from("app-assets").createSignedUrl(avatarPath, 60 * 60);
+            return { ...person, avatar_url: signError ? null : signed?.signedUrl ?? null };
+          } catch {
+            return { ...person, avatar_url: null };
+          }
+        }));
+        setPeople(Object.fromEntries(signedPeople.map(person => [person.id, person])));
       } else setPeople({});
       setError("");
     } catch (e) {
@@ -71,7 +83,11 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
     if (!unread.length) return;
     const readAt = new Date().toISOString();
     void supabase.from("developer_messages").update({ read_at: readAt }).in("id", unread).eq("recipient_id", userId).then(({ error: e }) => {
-      if (!e) setMessages(current => current.map(m => unread.includes(m.id) ? { ...m, read_at: readAt } : m));
+      if (e) {
+        setError("Messages were loaded, but read receipts could not be updated. " + e.message);
+        return;
+      }
+      setMessages(current => current.map(m => unread.includes(m.id) ? { ...m, read_at: readAt } : m));
     });
   }, [thread, selectedPerson, userId]);
 
@@ -102,10 +118,10 @@ export default function NativeDeveloperInboxScreen({ onBack, initialRecipientId 
     </View>
     {error ? <Text style={s.error}>{error}</Text> : null}
     {loading ? <ActivityIndicator color="#0875DF" style={{ marginTop: 20 }} /> : selectedPerson ? <KeyboardAvoidingView style={s.threadHost} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <ScrollView style={s.thread} contentContainerStyle={s.threadContent} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={threadScrollRef} style={s.thread} contentContainerStyle={s.threadContent} keyboardShouldPersistTaps="handled" onContentSizeChange={() => threadScrollRef.current?.scrollToEnd({ animated: true })}>
         {thread.length ? thread.map(m => <View key={m.id} style={[s.bubble, m.sender_id===userId ? s.mine : s.theirs]}><Text style={m.sender_id===userId ? s.mineText : s.theirText}>{m.body}</Text><Text style={s.time}>{new Date(m.created_at).toLocaleString()}</Text></View>) : <Text style={s.empty}>Start a private conversation with {personName(selectedPerson)}.</Text>}
       </ScrollView>
-      <View style={s.composer}><TextInput value={draft} onChangeText={setDraft} placeholder="Write a message…" placeholderTextColor="#6B7280" multiline maxLength={4000} style={s.input}/><TouchableOpacity disabled={!draft.trim() || busy} onPress={() => void send()} style={s.send}><Ionicons name="send" size={18} color="#FFFFFF"/></TouchableOpacity></View>
+      <View style={s.composer}><TextInput value={draft} onChangeText={setDraft} placeholder="Write a message…" placeholderTextColor="#6B7280" multiline maxLength={4000} style={s.input}/><TouchableOpacity accessibilityRole="button" accessibilityLabel="Send message" accessibilityState={{ disabled: !draft.trim() || busy }} disabled={!draft.trim() || busy} onPress={() => void send()} style={[s.send, (!draft.trim() || busy) && s.sendDisabled]}><Ionicons name="send" size={18} color="#FFFFFF"/></TouchableOpacity></View>
     </KeyboardAvoidingView> : <ScrollView contentContainerStyle={s.list}>
       {!conversations.length ? <Text style={s.empty}>{audience === "customer" ? "Your messages with app and website developers will appear here. Open a developer profile and tap Message to start a conversation." : "Your inbox is empty. Messages from customers and developers will appear here."}</Text> : conversations.map(([id,last]) => <TouchableOpacity key={id} onPress={() => setSelectedPerson(id)} style={s.person}>
         <View style={s.avatar}>{people[id]?.avatar_url ? <Image source={{uri:people[id].avatar_url}} style={s.avatarImage}/> : <Text style={s.avatarLetter}>{personName(id).slice(0,1).toUpperCase()}</Text>}</View>
@@ -136,6 +152,7 @@ const s = StyleSheet.create({
   composer:{flexDirection:"row",alignItems:"flex-end",gap:8,padding:12,borderTopWidth:1,borderTopColor:"#D5DFEA"},
   input:{flex:1,maxHeight:110,minHeight:44,padding:11,borderRadius:20,backgroundColor:"#F1F5FA",color:"#263449",fontFamily:"Roboto",fontSize:14},
   send:{width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",backgroundColor:"#0875DF"},
+  sendDisabled:{opacity:0.45},
   list:{paddingHorizontal:16},
   person:{minHeight:76,flexDirection:"row",alignItems:"center",gap:12,borderBottomWidth:1,borderBottomColor:"#D5DFEA"},
   avatar:{width:46,height:46,borderRadius:23,backgroundColor:"#E8F0FE",alignItems:"center",justifyContent:"center",overflow:"hidden"},
