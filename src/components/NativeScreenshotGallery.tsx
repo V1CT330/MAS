@@ -118,6 +118,12 @@ export default function NativeScreenshotGallery({
               )}
             />
           ) : null}
+          {activeIndex !== null ? <View style={styles.viewerControls}>
+            <Text accessibilityLiveRegion="polite" style={styles.viewerCounter}>{activeIndex + 1} / {images.length}</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close screenshot viewer" onPress={() => setActiveIndex(null)} style={styles.viewerClose}>
+              <Text style={styles.viewerCloseText}>Close</Text>
+            </TouchableOpacity>
+          </View> : null}
         </View>
       </Modal>
     </>
@@ -130,4 +136,8 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, fontWeight: "800", color: "#1F1F1F", marginBottom: 10 },
   strip: { gap: 8, paddingVertical: 2, paddingRight: 8 },
   viewer: { flex: 1, backgroundColor: "#F8FAFF", justifyContent: "center" },
+  viewerControls: { position: "absolute", top: 36, left: 16, right: 16, zIndex: 2, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  viewerCounter: { color: "#202124", backgroundColor: "rgba(255,255,255,0.92)", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, fontSize: 13, fontWeight: "700" },
+  viewerClose: { minWidth: 64, minHeight: 40, alignItems: "center", justifyContent: "center", backgroundColor: "#202124", borderRadius: 20, paddingHorizontal: 14 },
+  viewerCloseText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
 });
