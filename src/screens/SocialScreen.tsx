@@ -1562,7 +1562,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
             </View>
             <View style={s.personActions}>
               {acceptedIds.has(person.id) ? <TouchableOpacity accessibilityRole="button" onPress={() => void openConversation(person.id)} style={s.friendMessageButton}><Text style={s.friendMessageButtonText}>Message</Text></TouchableOpacity> :
-                relation?.status === "pending" && relation.recipient_id === userId ? <View style={s.row}><Action title="Accept" onPress={() => void respondConnection(relation,"accepted")} /><Action title="Decline" secondary onPress={() => void respondConnection(relation,"declined")} /></View> :
+                relation?.status === "pending" && relation.recipient_id === userId ? <View style={s.row}><Action title="Accept" onPress={() => void respondConnection(relation,"accepted")} /><TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void respondConnection(relation,"declined")} style={s.friendRequestedButton}><Text style={s.friendRequestedButtonText}>Decline</Text></TouchableOpacity></View> :
                 relation?.status === "pending" ? <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void cancelConnection(relation)} style={s.friendRequestedButton}><Text style={s.friendRequestedButtonText}>{friendFilter === "Requests" ? "Cancel" : "Requested"}</Text></TouchableOpacity> : <FriendAction onPress={() => void sendConnection(person.id)} />}
             </View>
           </View>;
