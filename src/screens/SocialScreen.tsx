@@ -1921,7 +1921,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       </View> : null}
       {section === "Monetization" && !profilePage ? <View style={s.monetizationScreen}>
         <View style={s.monetizationTopBar}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={onExit} style={s.monetizationBackButton}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={() => setSection("Feed")} style={s.monetizationBackButton}>
             <MaterialCommunityIcons name="arrow-left" size={25} color="#1F1F1F"/>
           </TouchableOpacity>
           <Text style={s.monetizationTopTitle}>Monetization</Text>
@@ -1991,7 +1991,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       </View> : null}
       {section === "Notifications" && !profilePage ? <View style={s.notificationsPage}>
         <View style={s.notificationsTopBar}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={onExit} style={s.notificationsBackButton}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={() => {setNotificationSearchOpen(false);setNotificationSearchTerm("");setSection("Feed");}} style={s.notificationsBackButton}>
             <MaterialCommunityIcons name="arrow-left" size={25} color="#1F1F1F"/>
           </TouchableOpacity>
           <Text style={s.notificationsTopTitle}>Notifications</Text>
@@ -2051,7 +2051,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
           </View>
         </> : <View style={s.conversationList}>
           <View style={s.messagesTopBar}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={() => {if(newMessageMode){setNewMessageMode(false);setMessageSearchOpen(false);setMessageSearchTerm("");}else onExit();}} style={s.messagesBackButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={() => {if(newMessageMode){setNewMessageMode(false);setMessageSearchOpen(false);setMessageSearchTerm("");}else {setSelectedPerson(null);setSection("Feed");}}} style={s.messagesBackButton}>
               <MaterialCommunityIcons name="arrow-left" size={25} color="#1F1F1F" />
             </TouchableOpacity>
             <Text style={s.messagesTopTitle}>{newMessageMode ? "New message" : "Messages"}</Text>
