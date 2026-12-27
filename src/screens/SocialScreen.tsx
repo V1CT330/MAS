@@ -411,6 +411,26 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       for (const p of (peopleRes.data ?? []) as Profile[]) map[p.id] = p;
       for (const p of (profileRes.data ?? []) as Profile[]) map[p.id] = p;
       if (meRes.data) map[me] = meRes.data as Profile;
+
+      // public_profiles is the preferred public directory, but older accounts
+      // may not yet have a matching profile_cards row. Fill only missing post
+      // authors from the public-facing fields on profiles.
+      const missingPostAuthorIds = [...new Set(postRows.map(post => post.author_id))]
+        .filter(id => !!id && !map[id]);
+      if (missingPostAuthorIds.length) {
+        const { data: fallbackProfiles, error: fallbackProfileError } = await supabase
+          .from("profiles")
+          .select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status")
+          .in("id", missingPostAuthorIds);
+        if (requestId !== loadGeneration.current) return;
+        if (fallbackProfileError) {
+          console.warn("MAS Social could not load missing post author profiles.", fallbackProfileError);
+        } else {
+          for (const profile of (fallbackProfiles ?? []) as Profile[]) {
+            if (!map[profile.id]) map[profile.id] = profile;
+          }
+        }
+      }
       const ownAvatarPath = (meRes.data as Profile | null)?.avatar_url ?? ((profileRes.data ?? []) as Profile[]).find(profile => profile.id === me)?.avatar_url ?? null;
       const resolvedOwnAvatar = await resolveSocialListingIcon(ownAvatarPath);
       if (requestId !== loadGeneration.current) return;
@@ -1987,7 +2007,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={commentVoiceMode?(isRecordingComment?"Stop voice recording":"Record voice comment"):"Attach picture to comment"} accessibilityHint={commentVoiceMode?"Tap to record or stop a voice comment. Swipe left to expand the comment field.":"Swipe right to switch to voice recording."} disabled={busy} onPress={()=>{if(commentVoiceMode)void recordCommentVoice();else void chooseCommentImage();}} style={s.detailComposerIcon}>
           <MaterialCommunityIcons name={isRecordingComment?"stop":commentVoiceMode?"microphone-outline":"image-plus-outline"} size={22} color={isRecordingComment?BLUE:"#65676B"}/>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Expand comment field" disabled={!commentVoiceMode||isRecordingComment} onPress={()=>animateCommentVoiceMode(false)} style={s.commentComposerAvatar}>{ownAvatar?<Image source={{uri:ownAvatar}} style={s.commentComposerAvatarImage}/>:<View style={s.commentComposerAvatarFallback}><Text style={s.commentComposerAvatarInitial}>{userId?name(userId).slice(0,1).toUpperCase():"?"}</Text></View>}</TouchableOpacity>
         <Animated.View pointerEvents={commentVoiceMode?"none":"auto"} style={[s.detailComposerPill,{flexGrow:commentComposerReveal,flexBasis:0,flexShrink:1,opacity:commentComposerReveal}]}>
           <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget?.parentId ? "Write a reply..." : "Write a comment..."} placeholderTextColor="#65676B" style={s.detailComposerInput} multiline={false} returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio||commentImage))void submitComment();}}/>
         </Animated.View>
