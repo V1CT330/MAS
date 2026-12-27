@@ -1745,7 +1745,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
                 relation?.status === "pending" ? <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void cancelConnection(relation)} style={s.friendRequestedButton}><Text style={s.friendRequestedButtonText}>{friendFilter === "Requests" ? "Cancel" : "Requested"}</Text></TouchableOpacity> : <FriendAction onPress={() => void sendConnection(person.id)} />}
             </View>
           </View>;
-        }) : <View style={s.friendsEmpty}><MaterialCommunityIcons name="account-multiple-outline" size={30} color="#98A2B3"/><Text style={s.friendsEmptyTitle}>{friendsSearch.trim() ? "No people found" : friendsFilter==="Requests" ? "No friend requests" : friendsFilter==="Sent" ? "No sent requests" : friendsFilter==="Friends" ? "No friends yet" : "No people to show"}</Text><Text style={s.friendsEmptyCopy}>{friendsSearch.trim() ? "Try another name or clear your search." : "People you connect with will appear here."}</Text></View>}
+        })}
+        {!friendsForSelectedFilter.length ? <View style={s.friendsEmpty}><MaterialCommunityIcons name="account-multiple-outline" size={30} color="#98A2B3"/><Text style={s.friendsEmptyTitle}>No people to show</Text><Text style={s.friendsEmptyCopy}>People you connect with will appear here.</Text></View> : null}
       </View> : null}
       {section === "Search" && !profilePage ? <View style={s.searchScreen}>
         <View style={s.searchTopBar}>
