@@ -12,6 +12,8 @@ import { masDeveloperUrl, masSocialPostUrl } from "../shared/mas-links";
 
 type Profile = { id: string; display_name: string | null; developer_name: string | null; bio?: string | null; avatar_url?: string | null; cover_image_url?: string | null; kyc_status?: string | null };
 type Post = { id: string; author_id: string; body: string; created_at: string; media_url?: string | null; media_type?: string | null };
+type Reel = { id:string; creator_id:string; video_url:string; caption:string; created_at:string };
+type ReelComment = { id:string; reel_id:string; author_id:string; parent_comment_id:string|null; body:string; created_at:string };
 type Comment = { id: string; post_id: string; author_id: string; body: string; created_at: string; parent_comment_id?: string | null; media_url?: string | null; media_type?: string | null };
 type Connection = { id: string; requester_id: string; recipient_id: string; status: "pending" | "accepted" | "declined"; created_at: string };
 type Message = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null };
@@ -104,7 +106,19 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const [profileStats, setProfileStats] = useState<Record<string,{posts:number|null;friends:number|null;listings:number|null;apps:number|null}>>({});
   const [focusedPostId, setFocusedPostId] = useState<string | null>(null);
   const [reelsOpen, setReelsOpen] = useState(false);
+  const [reels, setReels] = useState<Reel[]>([]);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
+  const [likedReelIds, setLikedReelIds] = useState<string[]>([]);
+  const [reelLikeCounts, setReelLikeCounts] = useState<Record<string,number>>({});
+  const [reelComments, setReelComments] = useState<ReelComment[]>([]);
+  const [reelCommentOpen, setReelCommentOpen] = useState(false);
+  const [reelCommentTarget, setReelCommentTarget] = useState<string|null>(null);
+  const [reelCommentDraft, setReelCommentDraft] = useState("");
+  const [reelCommentBusy, setReelCommentBusy] = useState(false);
+  const [reelUploadOpen, setReelUploadOpen] = useState(false);
+  const [reelPicked, setReelPicked] = useState<PickedMedia|null>(null);
+  const [reelCaption, setReelCaption] = useState("");
+  const [reelSubmitting, setReelSubmitting] = useState(false);
   const [focusedCommentId, setFocusedCommentId] = useState<string | null>(null);
   const [section, setSection] = useState<"Feed" | "Friends" | "Messages" | "Notifications" | "Search" | "Find Investors" | "Monetization" | "My profile" | "Collabo" | "Grants" | "Crowdfund">("Feed");
   const [collaboFilter,setCollaboFilter] = useState("All");
@@ -275,6 +289,9 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     setProfileAvatarUrls({});
     setProfileCoverUrls({});
     setPosts([]);
+    setReels([]); setLikedReelIds([]); setReelLikeCounts({}); setReelComments([]);
+    setReelCommentOpen(false); setReelCommentTarget(null); setReelCommentDraft("");
+    setReelUploadOpen(false); setReelPicked(null); setReelCaption("");
     setStories([]);
     setStoryCreateOpen(false);
     setStoryPicked(null);
@@ -347,7 +364,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
         activeUserId.current = me;
       }
       setUserId(me);
-      const [postRes, connectionRes, messageRes, meRes, peopleRes, alertRes, investRes, directoryRes, opportunitiesRes, adsRes, listingsRes, projectsRes, storyRes, collabRes, collabInterestRes, grantRes, grantApplicationRes, campaignRes, campaignBackingRes, roleRes] = await Promise.all([
+      const [postRes, connectionRes, messageRes, meRes, peopleRes, alertRes, investRes, directoryRes, opportunitiesRes, adsRes, listingsRes, projectsRes, storyRes, collabRes, collabInterestRes, grantRes, grantApplicationRes, campaignRes, campaignBackingRes, roleRes, reelRes] = await Promise.all([
         supabase.from("social_posts").select("id,author_id,body,created_at,media_url,media_type").order("created_at", { ascending: false }).limit(50),
         supabase.from("social_connections").select("id,requester_id,recipient_id,status,created_at").or("requester_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: false }),
         supabase.from("social_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: false }).limit(300),
@@ -368,6 +385,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
         socialDb.from("social_crowdfund_campaigns").select("*").order("created_at",{ascending:false}).limit(100),
         socialDb.from("social_crowdfund_backers").select("campaign_id").eq("user_id",me),
         socialDb.from("user_roles").select("role").eq("user_id",me).maybeSingle(),
+        supabase.from("social_reels").select("id,creator_id,video_url,caption,created_at").order("created_at",{ascending:false}).limit(100),
 
       ]);
       if (requestId !== loadGeneration.current) return;
@@ -400,14 +418,17 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       }
       if (projectsRes.error) { setSearchProjects([]); setError(projectsRes.error.message); } else setSearchProjects((projectsRes.data ?? []) as PortfolioProject[]);
       const postRows = (postRes.data ?? []) as Post[];
+      const reelRows = (reelRes.data ?? []) as Reel[];
       const storyRows = (storyRes.data ?? []) as Story[];
-      setPosts(postRows); setStories([]); setConnections((connectionRes.data ?? []) as Connection[]); setMessages((messageRes.data ?? []) as Message[]);
+      setPosts(postRows); setReels(reelRows); setStories([]); setConnections((connectionRes.data ?? []) as Connection[]); setMessages((messageRes.data ?? []) as Message[]);
       const projectRows = (projectsRes.data ?? []) as PortfolioProject[];
-      const ids = [...new Set([me, ...postRows.map(p => p.author_id), ...storyRows.map(story => story.user_id), ...projectRows.map(project => project.developer_id), ...(listingsRes.data ?? []).map((listing: SearchListing) => listing.developer_id), ...(connectionRes.data ?? []).flatMap((x: Connection) => [x.requester_id,x.recipient_id]), ...(messageRes.data ?? []).flatMap((x: Message) => [x.sender_id,x.recipient_id]), ...((collabRes.data??[]) as SocialCollab[]).map(x=>x.creator_id), ...((grantRes.data??[]) as SocialGrant[]).map(x=>x.creator_id), ...((campaignRes.data??[]) as SocialCampaign[]).map(x=>x.creator_id)])];
-      const [profileRes, commentRes, reactionRes] = await Promise.all([
+      const ids = [...new Set([me, ...postRows.map(p => p.author_id), ...reelRows.map(reel => reel.creator_id), ...storyRows.map(story => story.user_id), ...projectRows.map(project => project.developer_id), ...(listingsRes.data ?? []).map((listing: SearchListing) => listing.developer_id), ...(connectionRes.data ?? []).flatMap((x: Connection) => [x.requester_id,x.recipient_id]), ...(messageRes.data ?? []).flatMap((x: Message) => [x.sender_id,x.recipient_id]), ...((collabRes.data??[]) as SocialCollab[]).map(x=>x.creator_id), ...((grantRes.data??[]) as SocialGrant[]).map(x=>x.creator_id), ...((campaignRes.data??[]) as SocialCampaign[]).map(x=>x.creator_id)])];
+      const [profileRes, commentRes, reactionRes, reelLikeRes, reelCommentRes] = await Promise.all([
         supabase.from("public_profiles").select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").in("id", ids),
         postRows.length ? supabase.from("social_post_comments").select("id,post_id,author_id,body,created_at,parent_comment_id,media_url,media_type").in("post_id", postRows.map(p => p.id)).order("created_at", { ascending: true }).limit(500) : Promise.resolve({ data: [], error: null }),
         postRows.length ? supabase.from("social_post_reactions").select("post_id,user_id").in("post_id", postRows.map(p => p.id)) : Promise.resolve({ data: [] as { post_id: string; user_id: string }[], error: null }),
+        reelRows.length ? supabase.from("social_reel_likes").select("reel_id,user_id").in("reel_id",reelRows.map(reel=>reel.id)) : Promise.resolve({data:[],error:null}),
+        reelRows.length ? supabase.from("social_reel_comments").select("id,reel_id,author_id,parent_comment_id,body,created_at").in("reel_id",reelRows.map(reel=>reel.id)).order("created_at",{ascending:true}).limit(1000) : Promise.resolve({data:[],error:null}),
       ]);
       if (requestId !== loadGeneration.current) return;
       const map: Record<string, Profile> = {};
@@ -467,6 +488,14 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       const counts: Record<string, number> = {};
       for (const reaction of reactionRows) counts[reaction.post_id] = (counts[reaction.post_id] ?? 0) + 1;
       setReactionCounts(counts);
+      if (reelLikeRes.error) setError(reelLikeRes.error.message);
+      if (reelCommentRes.error) setError(reelCommentRes.error.message);
+      const reelLikeRows = (reelLikeRes.data ?? []) as {reel_id:string;user_id:string}[];
+      setLikedReelIds(reelLikeRows.filter(row=>row.user_id===me).map(row=>row.reel_id));
+      const reelCounts:Record<string,number> = {};
+      for (const row of reelLikeRows) reelCounts[row.reel_id]=(reelCounts[row.reel_id]??0)+1;
+      setReelLikeCounts(reelCounts);
+      setReelComments((reelCommentRes.data??[]) as ReelComment[]);
       setLoading(false);
     } catch (loadError) {
       if (requestId !== loadGeneration.current) return;
@@ -487,6 +516,9 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       .on("postgres_changes", { event: "*", schema: "public", table: "social_messages" }, refreshSocial)
       .on("postgres_changes", { event: "*", schema: "public", table: "social_notifications" }, refreshSocial)
       .on("postgres_changes", { event: "*", schema: "public", table: "social_stories" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_reels" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_reel_likes" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_reel_comments" }, refreshSocial)
       .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, refreshSocial)
       .subscribe();
     const appStateSubscription = AppState.addEventListener("change", (nextState) => {
@@ -761,6 +793,62 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     } catch (shareError) {
       Alert.alert("Could not share post", shareError instanceof Error ? shareError.message : "Please try again.");
     }
+  };
+
+  const pickReelVideo = async () => {
+    if (!userId) { onRequireAuth(); return; }
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) { setError("Allow video access to upload a Reel."); return; }
+    const result = await ImagePicker.launchImageLibraryAsync({mediaTypes:["videos"],quality:0.85,allowsEditing:false,videoMaxDuration:180});
+    if (result.canceled || !result.assets[0]) return;
+    const asset=result.assets[0]; const mimeType=asset.mimeType || "video/mp4";
+    if (!["video/mp4","video/webm","video/quicktime"].includes(mimeType)) { setError("Reels support MP4, WebM and QuickTime videos."); return; }
+    if (asset.fileSize && asset.fileSize>MAX_MEDIA) { setError("Reels must be 50 MB or smaller."); return; }
+    setReelPicked({uri:asset.uri,mimeType,fileName:asset.fileName||"reel.mp4",mediaType:"video"});
+    setReelCaption(""); setReelUploadOpen(true);
+  };
+
+  const publishReel = async () => {
+    if (!userId || !reelPicked || reelSubmitting) return;
+    if (reelCaption.trim().length>500) { setError("Reel captions are limited to 500 characters."); return; }
+    setReelSubmitting(true); setError("");
+    try {
+      const videoUrl=await uploadFile(reelPicked.uri,reelPicked.fileName,reelPicked.mimeType,userId+"/reels");
+      const {error:insertError}=await supabase.from("social_reels").insert({creator_id:userId,video_url:videoUrl,caption:reelCaption.trim()});
+      if(insertError) throw insertError;
+      setReelUploadOpen(false); setReelPicked(null); setReelCaption("");
+      await load({silent:true}); setActiveReelIndex(0);
+    } catch(e) { setError(e instanceof Error?e.message:"Could not publish Reel."); }
+    finally { setReelSubmitting(false); }
+  };
+
+  const toggleReelLike = async (reelId:string) => {
+    if(!userId) return;
+    const wasLiked=likedReelIds.includes(reelId);
+    setLikedReelIds(current=>wasLiked?current.filter(id=>id!==reelId):[...current,reelId]);
+    setReelLikeCounts(current=>({...current,[reelId]:Math.max(0,(current[reelId]??0)+(wasLiked?-1:1))}));
+    const result=wasLiked ? await supabase.from("social_reel_likes").delete().eq("reel_id",reelId).eq("user_id",userId) : await supabase.from("social_reel_likes").insert({reel_id:reelId,user_id:userId});
+    if(result.error){setLikedReelIds(current=>wasLiked?[...new Set([...current,reelId])]:current.filter(id=>id!==reelId));setReelLikeCounts(current=>({...current,[reelId]:Math.max(0,(current[reelId]??0)+(wasLiked?1:-1))}));setError(result.error.message);}
+  };
+
+  const openReelComments = async (reelId:string) => {
+    setReelCommentTarget(reelId); setReelCommentDraft(""); setReelCommentOpen(true);
+    const {data,error:readError}=await supabase.from("social_reel_comments").select("id,reel_id,author_id,parent_comment_id,body,created_at").eq("reel_id",reelId).order("created_at",{ascending:true}).limit(500);
+    if(readError) setError(readError.message); else setReelComments(current=>[...current.filter(row=>row.reel_id!==reelId),...((data??[]) as ReelComment[])]);
+  };
+
+  const submitReelComment = async () => {
+    if(!userId||!reelCommentTarget||!reelCommentDraft.trim()||reelCommentBusy) return;
+    const body=reelCommentDraft.trim(); if(body.length>1000){setError("Comments are limited to 1,000 characters.");return;}
+    setReelCommentBusy(true);
+    const {data,error:insertError}=await supabase.from("social_reel_comments").insert({reel_id:reelCommentTarget,author_id:userId,body}).select("id,reel_id,author_id,parent_comment_id,body,created_at").single();
+    if(insertError) setError(insertError.message); else {setReelComments(current=>[...current,data as ReelComment]);setReelCommentDraft("");}
+    setReelCommentBusy(false);
+  };
+
+  const shareReel = async (reel:Reel) => {
+    const message=[reel.caption.trim(),reel.video_url].filter(Boolean).join("\n\n");
+    try { await Share.share({message,title:"MAS Reel"}); } catch(e){Alert.alert("Could not share Reel",e instanceof Error?e.message:"Please try again.");}
   };
 
   const pickStoryMedia = async () => {
@@ -1610,7 +1698,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
             <TextInput value={searchTerm} onChangeText={setSearchTerm} onSubmitEditing={() => { if (searchTerm.trim()) recordRecentSearch({kind:"query",label:searchTerm.trim(),value:searchTerm.trim()}); }} placeholder="Search..." accessibilityLabel="Search Social" returnKeyType="search" style={s.searchInput} autoCapitalize="none" autoCorrect={false} />
             {searchTerm ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setSearchTerm("")} style={s.searchClear}><MaterialCommunityIcons name="close" size={19} color="#65676B" /></TouchableOpacity> : null}
           </View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Submit search" onPress={() => { if (searchTerm.trim()) recordRecentSearch({kind:"query",label:searchTerm.trim(),value:searchTerm.trim()}); }} style={s.searchSubmit}><MaterialCommunityIcons name="magnify" size={22} color={BLUE} /></TouchableOpacity>
         </View>
         {!normalizedSearch ? <View style={s.searchDiscovery}>
           <View style={s.searchSectionHeading}><Text style={s.searchSectionTitle}>Recent</Text><TouchableOpacity accessibilityRole="button" onPress={() => { if (recentSearches.length) setShowAllRecent(value=>!value); }}><Text style={s.searchSeeAllText}>{showAllRecent ? "Show less" : "See all"}</Text></TouchableOpacity></View>
@@ -2010,26 +2097,23 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     </KeyboardAvoidingView>
     <Modal visible={reelsOpen} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={()=>setReelsOpen(false)}>
       <View style={{flex:1,backgroundColor:"#000000"}}>
-        <FlatList
-          data={posts.filter(post=>post.media_url&&post.media_type==="video"&&!hiddenPostIds.has(post.id))}
-          keyExtractor={item=>item.id}
-          pagingEnabled
-          snapToInterval={Dimensions.get("window").height}
-          decelerationRate="fast"
-          showsVerticalScrollIndicator={false}
-          initialScrollIndex={activeReelIndex}
-          getItemLayout={(_,index)=>({length:Dimensions.get("window").height,offset:Dimensions.get("window").height*index,index})}
-          windowSize={3}
-          onMomentumScrollEnd={event=>setActiveReelIndex(Math.max(0,Math.min(posts.filter(post=>post.media_url&&post.media_type==="video"&&!hiddenPostIds.has(post.id)).length-1,Math.round(event.nativeEvent.contentOffset.y/Dimensions.get("window").height))))}
-          renderItem={({item,index})=><ReelVideoItem post={item} authorName={name(item.author_id)} active={index===activeReelIndex} height={Dimensions.get("window").height}/>}
-        />
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close reels" onPress={()=>setReelsOpen(false)} style={{position:"absolute",top:Platform.OS==="android"?38:54,left:14,width:42,height:42,borderRadius:21,backgroundColor:"rgba(0,0,0,0.42)",alignItems:"center",justifyContent:"center",zIndex:5}}>
-          <MaterialCommunityIcons name="close" size={26} color="#FFFFFF"/>
-        </TouchableOpacity>
-        <View pointerEvents="none" style={{position:"absolute",top:Platform.OS==="android"?45:61,right:16,backgroundColor:"rgba(0,0,0,0.35)",borderRadius:14,paddingHorizontal:10,paddingVertical:5}}>
-          <Text style={{fontSize:11,fontWeight:"800",color:"#FFFFFF"}}>REELS</Text>
-        </View>
+        {reels.length ? <FlatList data={reels} keyExtractor={item=>item.id} pagingEnabled snapToInterval={Dimensions.get("window").height} decelerationRate="fast" showsVerticalScrollIndicator={false} initialScrollIndex={Math.min(activeReelIndex,Math.max(0,reels.length-1))} getItemLayout={(_,index)=>({length:Dimensions.get("window").height,offset:Dimensions.get("window").height*index,index})} windowSize={3} onMomentumScrollEnd={event=>setActiveReelIndex(Math.max(0,Math.min(reels.length-1,Math.round(event.nativeEvent.contentOffset.y/Dimensions.get("window").height))))} renderItem={({item,index})=><ReelVideoItem reel={item} authorName={name(item.creator_id)} active={index===activeReelIndex} height={Dimensions.get("window").height} liked={likedReelIds.includes(item.id)} likeCount={reelLikeCounts[item.id]??0} commentCount={reelComments.filter(row=>row.reel_id===item.id).length} onLike={()=>void toggleReelLike(item.id)} onComment={()=>void openReelComments(item.id)} onShare={()=>void shareReel(item)}/>}/> : <View style={{flex:1,alignItems:"center",justifyContent:"center",padding:28}}><MaterialCommunityIcons name="movie-open-play-outline" size={54} color="#FFFFFF"/><Text style={{color:"#FFFFFF",fontSize:18,fontWeight:"800",marginTop:14}}>No Reels yet</Text><Text style={{color:"#D0D5DD",textAlign:"center",marginTop:7}}>Upload a vertical video to start the Reels feed.</Text></View>}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close reels" onPress={()=>setReelsOpen(false)} style={{position:"absolute",top:Platform.OS==="android"?38:54,left:14,width:42,height:42,borderRadius:21,backgroundColor:"rgba(0,0,0,0.42)",alignItems:"center",justifyContent:"center",zIndex:5}}><MaterialCommunityIcons name="close" size={26} color="#FFFFFF"/></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Upload a Reel" onPress={()=>void pickReelVideo()} style={{position:"absolute",top:Platform.OS==="android"?38:54,right:14,width:42,height:42,borderRadius:21,backgroundColor:"rgba(0,0,0,0.42)",alignItems:"center",justifyContent:"center",zIndex:5}}><MaterialCommunityIcons name="plus" size={26} color="#FFFFFF"/></TouchableOpacity>
+        {reelCommentOpen ? <View style={{position:"absolute",left:0,right:0,bottom:0,height:"62%",backgroundColor:"#FFFFFF",borderTopLeftRadius:20,borderTopRightRadius:20,paddingTop:16,paddingHorizontal:16,zIndex:10}}>
+          <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingBottom:12,borderBottomWidth:1,borderBottomColor:"#EAECF0"}}><Text style={{fontSize:17,fontWeight:"800",color:"#101828"}}>Comments</Text><TouchableOpacity onPress={()=>{setReelCommentOpen(false);setReelCommentTarget(null);}}><MaterialCommunityIcons name="close" size={23} color="#344054"/></TouchableOpacity></View>
+          <ScrollView style={{flex:1}} keyboardShouldPersistTaps="handled">{reelComments.filter(row=>row.reel_id===reelCommentTarget).map(row=><View key={row.id} style={{paddingVertical:11,borderBottomWidth:1,borderBottomColor:"#F2F4F7"}}><Text style={{fontSize:12,fontWeight:"800",color:"#344054"}}>{name(row.author_id)}</Text><Text style={{fontSize:14,color:"#1D2939",marginTop:4}}>{row.body}</Text></View>)}{!reelComments.some(row=>row.reel_id===reelCommentTarget)?<Text style={{color:"#667085",textAlign:"center",marginTop:28}}>No comments yet. Start the conversation.</Text>:null}</ScrollView>
+          <View style={{flexDirection:"row",alignItems:"center",gap:9,paddingVertical:12}}><TextInput value={reelCommentDraft} onChangeText={setReelCommentDraft} placeholder="Write a comment..." maxLength={1000} style={{flex:1,minHeight:42,maxHeight:90,borderRadius:22,backgroundColor:"#F2F4F7",paddingHorizontal:15,color:"#101828"}}/><TouchableOpacity disabled={!reelCommentDraft.trim()||reelCommentBusy} onPress={()=>void submitReelComment()} style={{width:42,height:42,borderRadius:21,backgroundColor:BLUE,alignItems:"center",justifyContent:"center",opacity:!reelCommentDraft.trim()||reelCommentBusy?0.45:1}}><MaterialCommunityIcons name="send" size={18} color="#FFFFFF"/></TouchableOpacity></View>
+        </View>:null}
       </View>
+    </Modal>
+    <Modal visible={reelUploadOpen} animationType="slide" transparent onRequestClose={()=>{if(!reelSubmitting)setReelUploadOpen(false);}}>
+      <View style={{flex:1,backgroundColor:"rgba(0,0,0,0.48)",justifyContent:"flex-end"}}><View style={{backgroundColor:"#FFFFFF",borderTopLeftRadius:22,borderTopRightRadius:22,padding:20}}>
+        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:16}}><Text style={{fontSize:18,fontWeight:"800",color:"#101828"}}>Create a Reel</Text><TouchableOpacity disabled={reelSubmitting} onPress={()=>setReelUploadOpen(false)}><MaterialCommunityIcons name="close" size={23} color="#344054"/></TouchableOpacity></View>
+        {reelPicked?<View style={{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:"#F2F4F7",borderRadius:12,padding:12,marginBottom:12}}><MaterialCommunityIcons name="video" size={24} color={BLUE}/><Text numberOfLines={1} style={{flex:1,color:"#344054"}}>{reelPicked.fileName}</Text><TouchableOpacity onPress={()=>setReelPicked(null)}><MaterialCommunityIcons name="close-circle" size={19} color="#667085"/></TouchableOpacity></View>:<TouchableOpacity onPress={()=>void pickReelVideo()} style={{height:90,borderWidth:1,borderStyle:"dashed",borderColor:"#98A2B3",borderRadius:14,alignItems:"center",justifyContent:"center",marginBottom:12}}><MaterialCommunityIcons name="video-plus-outline" size={28} color={BLUE}/><Text style={{color:"#475467",marginTop:5}}>Choose a video (max 50 MB)</Text></TouchableOpacity>}
+        <TextInput value={reelCaption} onChangeText={setReelCaption} placeholder="Write a caption..." maxLength={500} multiline style={{minHeight:72,maxHeight:120,borderWidth:1,borderColor:"#D0D5DD",borderRadius:12,padding:12,textAlignVertical:"top",color:"#101828"}}/>
+        <TouchableOpacity disabled={!reelPicked||reelSubmitting} onPress={()=>void publishReel()} style={{height:48,borderRadius:24,backgroundColor:BLUE,alignItems:"center",justifyContent:"center",marginTop:14,opacity:!reelPicked||reelSubmitting?0.45:1}}><Text style={{color:"#FFFFFF",fontWeight:"800"}}>{reelSubmitting?"Publishing…":"Publish Reel"}</Text></TouchableOpacity>
+      </View></View>
     </Modal>
     {profileEditorOpen ? <View style={s.profileEditorOverlay}>
       <View style={s.profileEditorPanel}>
@@ -2215,23 +2299,22 @@ function NativeVideoPlayer({uri}:{uri:string}) {
   );
 }
 
-function ReelVideoItem({post,authorName,active,height}:{post:Post;authorName:string;active:boolean;height:number}) {
-  const player = useVideoPlayer(post.media_url || "", instance => { instance.loop = true; });
-  useEffect(() => {
-    if (active) player.play();
-    else player.pause();
-    return () => { player.pause(); };
-  }, [active,player]);
-  return (
-    <View style={{width:"100%",height,backgroundColor:"#000000",justifyContent:"center"}}>
-      <VideoView player={player} style={{width:"100%",height:"100%"}} nativeControls={false} contentFit="contain"/>
-      <View pointerEvents="none" style={{position:"absolute",left:18,right:18,bottom:42}}>
-        <Text style={{fontSize:15,fontWeight:"800",color:"#FFFFFF",textShadowColor:"#000000",textShadowRadius:5}}>{authorName}</Text>
-        {post.body?.trim()?<Text numberOfLines={4} style={{fontSize:14,lineHeight:20,color:"#FFFFFF",marginTop:7,textShadowColor:"#000000",textShadowRadius:5}}>{post.body}</Text>:null}
-        <Text style={{fontSize:11,color:"#FFFFFF",opacity:0.8,marginTop:9}}>Swipe up for next · Swipe down for previous</Text>
-      </View>
+function ReelVideoItem({reel,authorName,active,height,liked,likeCount,commentCount,onLike,onComment,onShare}:{reel:Reel;authorName:string;active:boolean;height:number;liked:boolean;likeCount:number;commentCount:number;onLike:()=>void;onComment:()=>void;onShare:()=>void}) {
+  const player = useVideoPlayer(reel.video_url, instance => { instance.loop = true; });
+  useEffect(() => { if(active) player.play(); else player.pause(); return () => {player.pause();}; }, [active,player]);
+  return <View style={{width:"100%",height,backgroundColor:"#000000",justifyContent:"center"}}>
+    <VideoView player={player} style={{width:"100%",height:"100%"}} nativeControls={false} contentFit="cover"/>
+    <View pointerEvents="none" style={{position:"absolute",left:18,right:82,bottom:Platform.OS==="android"?42:58}}>
+      <Text style={{fontSize:15,fontWeight:"800",color:"#FFFFFF",textShadowColor:"#000000",textShadowRadius:5}}>{authorName}</Text>
+      {reel.caption?.trim()?<Text numberOfLines={4} style={{fontSize:14,lineHeight:20,color:"#FFFFFF",marginTop:7,textShadowColor:"#000000",textShadowRadius:5}}>{reel.caption}</Text>:null}
+      <Text style={{fontSize:11,color:"#FFFFFF",opacity:0.85,marginTop:9}}>Swipe up for next · Swipe down for previous</Text>
     </View>
-  );
+    <View style={{position:"absolute",right:14,bottom:Platform.OS==="android"?112:128,alignItems:"center",gap:22}}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={liked?"Unlike Reel":"Like Reel"} onPress={onLike} style={{alignItems:"center",gap:4}}><MaterialCommunityIcons name={liked?"heart":"heart-outline"} size={31} color={liked?"#FF3B5C":"#FFFFFF"}/><Text style={{fontSize:12,fontWeight:"800",color:"#FFFFFF"}}>{likeCount}</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comment on Reel" onPress={onComment} style={{alignItems:"center",gap:4}}><MaterialCommunityIcons name="comment-outline" size={29} color="#FFFFFF"/><Text style={{fontSize:12,fontWeight:"800",color:"#FFFFFF"}}>{commentCount}</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share Reel" onPress={onShare} style={{alignItems:"center",gap:4}}><MaterialCommunityIcons name="share-outline" size={29} color="#FFFFFF"/><Text style={{fontSize:12,fontWeight:"800",color:"#FFFFFF"}}>Share</Text></TouchableOpacity>
+    </View>
+  </View>;
 }
 
 function VideoSurface({uri}:{uri:string}) {
