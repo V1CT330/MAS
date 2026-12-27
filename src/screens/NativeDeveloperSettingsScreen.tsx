@@ -282,7 +282,10 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
 
   if (loading) return <View style={s.center}><ActivityIndicator color="#0875DF" /></View>;
   return <ScrollView showsVerticalScrollIndicator={false} style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-    
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to developer dashboard" onPress={onBack} style={s.back}>
+      <Ionicons name="arrow-back" size={19} color="#0875DF" />
+      <Text style={s.backText}>Back to developer dashboard</Text>
+    </TouchableOpacity>
     <Text style={s.eyebrow}>DEVELOPER ACCOUNT</Text>
     <Text style={s.title}>Account settings</Text>
     <Text style={s.copy}>Manage the public identity and contact links attached to your developer account. Security-sensitive actions stay in MAS secure account pages.</Text>
