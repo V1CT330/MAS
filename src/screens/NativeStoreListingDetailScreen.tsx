@@ -323,7 +323,7 @@ export default function NativeStoreListingDetailScreen({
   const shareListing = async () => {
     await Share.share({
       title: listing.name,
-      message: listing.name + " on Malawian App Store" + (listing.tagline ? " — " + listing.tagline : "") + "\n" + masAppUrl(listing.slug),
+      message: listing.name + " on Malawian App Store" + (listing.tagline ? " — " + listing.tagline : "") + "\n" + masAppUrl(listing.id),
     });
   };
 
