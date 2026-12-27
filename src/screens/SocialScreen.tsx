@@ -1,15 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { ActivityIndicator, Alert, Animated, AppState, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Animated, AppState, BackHandler, ToastAndroid, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, ScrollView, FlatList, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import { File as ExpoFile } from "expo-file-system";
 import * as DocumentPicker from "expo-document-picker";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder } from "expo-audio";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { supabase } from "../lib/supabase";
+import { Alert } from "../components/MasAlertHost";
+import { masDeveloperUrl, masSocialPostUrl } from "../shared/mas-links";
 
 type Profile = { id: string; display_name: string | null; developer_name: string | null; bio?: string | null; avatar_url?: string | null; cover_image_url?: string | null; kyc_status?: string | null };
 type Post = { id: string; author_id: string; body: string; created_at: string; media_url?: string | null; media_type?: string | null };
+type Reel = { id:string; creator_id:string; video_url:string; caption:string; created_at:string };
+type ReelComment = { id:string; reel_id:string; author_id:string; parent_comment_id:string|null; body:string; created_at:string };
 type Comment = { id: string; post_id: string; author_id: string; body: string; created_at: string; parent_comment_id?: string | null; media_url?: string | null; media_type?: string | null };
 type Connection = { id: string; requester_id: string; recipient_id: string; status: "pending" | "accepted" | "declined"; created_at: string };
 type Message = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; read_at: string | null };
@@ -49,6 +54,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const [userId, setUserId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [ownAvatarUrl, setOwnAvatarUrl] = useState<string | null>(null);
+  const [storyAvatarFailed, setStoryAvatarFailed] = useState(false);
   const [profileAvatarUrls, setProfileAvatarUrls] = useState<Record<string, string>>({});
   const [profileCoverUrls, setProfileCoverUrls] = useState<Record<string, string>>({});
   const [posts, setPosts] = useState<Post[]>([]);
@@ -83,7 +89,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const [commentImage, setCommentImage] = useState<PickedMedia | null>(null);
   const [isRecordingComment, setIsRecordingComment] = useState(false);
   const [commentVoiceMode, setCommentVoiceMode] = useState(false);
-  const commentComposerReveal = useRef(new Animated.Value(1)).current;
+  const commentComposerShift = useRef(new Animated.Value(0)).current;
   const commentRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [messageDraft, setMessageDraft] = useState("");
   const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
@@ -103,6 +109,20 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const [profileMediaBusy, setProfileMediaBusy] = useState<"avatar"|"cover"|null>(null);
   const [profileStats, setProfileStats] = useState<Record<string,{posts:number|null;friends:number|null;listings:number|null;apps:number|null}>>({});
   const [focusedPostId, setFocusedPostId] = useState<string | null>(null);
+  const [reelsOpen, setReelsOpen] = useState(false);
+  const [reels, setReels] = useState<Reel[]>([]);
+  const [activeReelIndex, setActiveReelIndex] = useState(0);
+  const [likedReelIds, setLikedReelIds] = useState<string[]>([]);
+  const [reelLikeCounts, setReelLikeCounts] = useState<Record<string,number>>({});
+  const [reelComments, setReelComments] = useState<ReelComment[]>([]);
+  const [reelCommentOpen, setReelCommentOpen] = useState(false);
+  const [reelCommentTarget, setReelCommentTarget] = useState<string|null>(null);
+  const [reelCommentDraft, setReelCommentDraft] = useState("");
+  const [reelCommentBusy, setReelCommentBusy] = useState(false);
+  const [reelUploadOpen, setReelUploadOpen] = useState(false);
+  const [reelPicked, setReelPicked] = useState<PickedMedia|null>(null);
+  const [reelCaption, setReelCaption] = useState("");
+  const [reelSubmitting, setReelSubmitting] = useState(false);
   const [focusedCommentId, setFocusedCommentId] = useState<string | null>(null);
   const [section, setSection] = useState<"Feed" | "Friends" | "Messages" | "Notifications" | "Search" | "Find Investors" | "Monetization" | "My profile" | "Collabo" | "Grants" | "Crowdfund">("Feed");
   const [collaboFilter,setCollaboFilter] = useState("All");
@@ -173,10 +193,10 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const loadGeneration = useRef(0);
   const activeUserId = useRef<string | null>(null);
 
-  const animateCommentVoiceMode = useCallback((collapsed: boolean) => {
-    setCommentVoiceMode(collapsed);
-    Animated.timing(commentComposerReveal, { toValue: collapsed ? 0 : 1, duration: 190, useNativeDriver: false }).start();
-  }, [commentComposerReveal]);
+  const animateCommentVoiceMode = useCallback((voiceMode: boolean) => {
+    setCommentVoiceMode(voiceMode);
+    Animated.timing(commentComposerShift, { toValue: voiceMode ? 12 : 0, duration: 190, useNativeDriver: true }).start();
+  }, [commentComposerShift]);
   const commentComposerPanResponder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) =>
       Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.2,
@@ -189,6 +209,42 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const previousAppState = useRef(AppState.currentState);
   const isProfilePage = !!profilePage || section === "My profile";
   const isStandalonePage = isProfilePage || !!focusedPostId || composerOpen;
+  const lastRootBackPress = useRef(0);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (menuOpen) {
+        lastRootBackPress.current = 0; setMenuOpen(false); return true; }
+      if (storyCreateOpen) {
+        lastRootBackPress.current = 0; setStoryCreateOpen(false); setStoryPicked(null); return true; }
+      if (profileEditorOpen) {
+        lastRootBackPress.current = 0; setProfileEditorOpen(false); return true; }
+      if (composerOpen) {
+        lastRootBackPress.current = 0; setComposerOpen(false); setPicked(null); setDraft(""); return true; }
+      if (focusedPostId) {
+        lastRootBackPress.current = 0;
+        if (focusedCommentId) setFocusedCommentId(null);
+        else setFocusedPostId(null);
+        return true;
+      }
+      if (profilePage) {
+        lastRootBackPress.current = 0; setProfilePage(null); setSection("Feed"); return true; }
+      if (section !== "Feed") {
+        lastRootBackPress.current = 0; setSection("Feed"); setFocusedCommentId(null); return true; }
+      // In Developer Mode this Social view is a nested workspace page, not a
+      // top-level section switch. Return to the Developer dashboard.
+      if (exitLabel === "Developer Mode") { onExit(); return true; }
+      const now = Date.now();
+      if (now - lastRootBackPress.current < 2000) {
+        BackHandler.exitApp();
+      } else {
+        lastRootBackPress.current = now;
+        ToastAndroid.show("Press back again to exit", ToastAndroid.SHORT);
+      }
+      return true;
+    });
+    return () => subscription.remove();
+  }, [composerOpen, exitLabel, focusedCommentId, focusedPostId, menuOpen, onExit, profileEditorOpen, profilePage, section, storyCreateOpen]);
 
   useEffect(() => { onProfilePageChange?.(isStandalonePage); }, [isStandalonePage, onProfilePageChange]);
 
@@ -237,6 +293,9 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     setProfileAvatarUrls({});
     setProfileCoverUrls({});
     setPosts([]);
+    setReels([]); setLikedReelIds([]); setReelLikeCounts({}); setReelComments([]);
+    setReelCommentOpen(false); setReelCommentTarget(null); setReelCommentDraft("");
+    setReelUploadOpen(false); setReelPicked(null); setReelCaption("");
     setStories([]);
     setStoryCreateOpen(false);
     setStoryPicked(null);
@@ -249,6 +308,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     setConnections([]);
     setMessages([]);
     setDismissedFriendIds(new Set());
+    setFriendsFilter("All");
+    setFriendsSearch("");
     setSocialAlerts([]);
     setInvestorDirectory([]);
     setOpportunities([]);
@@ -309,7 +370,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
         activeUserId.current = me;
       }
       setUserId(me);
-      const [postRes, connectionRes, messageRes, meRes, peopleRes, alertRes, investRes, directoryRes, opportunitiesRes, adsRes, listingsRes, projectsRes, storyRes, collabRes, collabInterestRes, grantRes, grantApplicationRes, campaignRes, campaignBackingRes, roleRes] = await Promise.all([
+      const [postRes, connectionRes, messageRes, meRes, peopleRes, alertRes, investRes, directoryRes, opportunitiesRes, adsRes, listingsRes, projectsRes, storyRes, collabRes, collabInterestRes, grantRes, grantApplicationRes, campaignRes, campaignBackingRes, roleRes, reelRes] = await Promise.all([
         supabase.from("social_posts").select("id,author_id,body,created_at,media_url,media_type").order("created_at", { ascending: false }).limit(50),
         supabase.from("social_connections").select("id,requester_id,recipient_id,status,created_at").or("requester_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: false }),
         supabase.from("social_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+me+",recipient_id.eq."+me).order("created_at", { ascending: false }).limit(300),
@@ -330,10 +391,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
         socialDb.from("social_crowdfund_campaigns").select("*").order("created_at",{ascending:false}).limit(100),
         socialDb.from("social_crowdfund_backers").select("campaign_id").eq("user_id",me),
         socialDb.from("user_roles").select("role").eq("user_id",me).maybeSingle(),
+        supabase.from("social_reels").select("id,creator_id,video_url,caption,created_at").order("created_at",{ascending:false}).limit(100),
 
       ]);
       if (requestId !== loadGeneration.current) return;
       if (postRes.error) setError(postRes.error.message);
+      if (reelRes.error) setError(reelRes.error.message);
       if (storyRes.error) setError(storyRes.error.message);
       if (connectionRes.error) setError(connectionRes.error.message);
       if (messageRes.error) setError(messageRes.error.message);
@@ -362,20 +425,43 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       }
       if (projectsRes.error) { setSearchProjects([]); setError(projectsRes.error.message); } else setSearchProjects((projectsRes.data ?? []) as PortfolioProject[]);
       const postRows = (postRes.data ?? []) as Post[];
+      const reelRows = (reelRes.data ?? []) as Reel[];
       const storyRows = (storyRes.data ?? []) as Story[];
-      setPosts(postRows); setStories([]); setConnections((connectionRes.data ?? []) as Connection[]); setMessages((messageRes.data ?? []) as Message[]);
+      setPosts(postRows); setReels(reelRows); setStories([]); setConnections((connectionRes.data ?? []) as Connection[]); setMessages((messageRes.data ?? []) as Message[]);
       const projectRows = (projectsRes.data ?? []) as PortfolioProject[];
-      const ids = [...new Set([me, ...postRows.map(p => p.author_id), ...storyRows.map(story => story.user_id), ...projectRows.map(project => project.developer_id), ...(listingsRes.data ?? []).map((listing: SearchListing) => listing.developer_id), ...(connectionRes.data ?? []).flatMap((x: Connection) => [x.requester_id,x.recipient_id]), ...(messageRes.data ?? []).flatMap((x: Message) => [x.sender_id,x.recipient_id]), ...((collabRes.data??[]) as SocialCollab[]).map(x=>x.creator_id), ...((grantRes.data??[]) as SocialGrant[]).map(x=>x.creator_id), ...((campaignRes.data??[]) as SocialCampaign[]).map(x=>x.creator_id)])];
-      const [profileRes, commentRes, reactionRes] = await Promise.all([
+      const ids = [...new Set([me, ...postRows.map(p => p.author_id), ...reelRows.map(reel => reel.creator_id), ...storyRows.map(story => story.user_id), ...projectRows.map(project => project.developer_id), ...(listingsRes.data ?? []).map((listing: SearchListing) => listing.developer_id), ...(connectionRes.data ?? []).flatMap((x: Connection) => [x.requester_id,x.recipient_id]), ...(messageRes.data ?? []).flatMap((x: Message) => [x.sender_id,x.recipient_id]), ...((collabRes.data??[]) as SocialCollab[]).map(x=>x.creator_id), ...((grantRes.data??[]) as SocialGrant[]).map(x=>x.creator_id), ...((campaignRes.data??[]) as SocialCampaign[]).map(x=>x.creator_id)])];
+      const [profileRes, commentRes, reactionRes, reelLikeRes, reelCommentRes] = await Promise.all([
         supabase.from("public_profiles").select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status").in("id", ids),
         postRows.length ? supabase.from("social_post_comments").select("id,post_id,author_id,body,created_at,parent_comment_id,media_url,media_type").in("post_id", postRows.map(p => p.id)).order("created_at", { ascending: true }).limit(500) : Promise.resolve({ data: [], error: null }),
         postRows.length ? supabase.from("social_post_reactions").select("post_id,user_id").in("post_id", postRows.map(p => p.id)) : Promise.resolve({ data: [] as { post_id: string; user_id: string }[], error: null }),
+        reelRows.length ? supabase.from("social_reel_likes").select("reel_id,user_id").in("reel_id",reelRows.map(reel=>reel.id)) : Promise.resolve({data:[],error:null}),
+        reelRows.length ? supabase.from("social_reel_comments").select("id,reel_id,author_id,parent_comment_id,body,created_at").in("reel_id",reelRows.map(reel=>reel.id)).order("created_at",{ascending:true}).limit(1000) : Promise.resolve({data:[],error:null}),
       ]);
       if (requestId !== loadGeneration.current) return;
       const map: Record<string, Profile> = {};
       for (const p of (peopleRes.data ?? []) as Profile[]) map[p.id] = p;
       for (const p of (profileRes.data ?? []) as Profile[]) map[p.id] = p;
       if (meRes.data) map[me] = meRes.data as Profile;
+
+      // public_profiles is the preferred public directory, but older accounts
+      // may not yet have a matching profile_cards row. Fill only missing post
+      // authors from the public-facing fields on profiles.
+      const missingPostAuthorIds = [...new Set([...postRows.map(post => post.author_id), ...reelRows.map(reel => reel.creator_id)])]
+        .filter(id => !!id && !map[id]);
+      if (missingPostAuthorIds.length) {
+        const { data: fallbackProfiles, error: fallbackProfileError } = await supabase
+          .from("profiles")
+          .select("id,display_name,developer_name,bio,avatar_url,cover_image_url,kyc_status")
+          .in("id", missingPostAuthorIds);
+        if (requestId !== loadGeneration.current) return;
+        if (fallbackProfileError) {
+          console.warn("MAS Social could not load missing post author profiles.", fallbackProfileError);
+        } else {
+          for (const profile of (fallbackProfiles ?? []) as Profile[]) {
+            if (!map[profile.id]) map[profile.id] = profile;
+          }
+        }
+      }
       const ownAvatarPath = (meRes.data as Profile | null)?.avatar_url ?? ((profileRes.data ?? []) as Profile[]).find(profile => profile.id === me)?.avatar_url ?? null;
       const resolvedOwnAvatar = await resolveSocialListingIcon(ownAvatarPath);
       if (requestId !== loadGeneration.current) return;
@@ -409,6 +495,14 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       const counts: Record<string, number> = {};
       for (const reaction of reactionRows) counts[reaction.post_id] = (counts[reaction.post_id] ?? 0) + 1;
       setReactionCounts(counts);
+      if (reelLikeRes.error) setError(reelLikeRes.error.message);
+      if (reelCommentRes.error) setError(reelCommentRes.error.message);
+      const reelLikeRows = (reelLikeRes.data ?? []) as {reel_id:string;user_id:string}[];
+      setLikedReelIds(reelLikeRows.filter(row=>row.user_id===me).map(row=>row.reel_id));
+      const reelCounts:Record<string,number> = {};
+      for (const row of reelLikeRows) reelCounts[row.reel_id]=(reelCounts[row.reel_id]??0)+1;
+      setReelLikeCounts(reelCounts);
+      setReelComments((reelCommentRes.data??[]) as ReelComment[]);
       setLoading(false);
     } catch (loadError) {
       if (requestId !== loadGeneration.current) return;
@@ -429,6 +523,9 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       .on("postgres_changes", { event: "*", schema: "public", table: "social_messages" }, refreshSocial)
       .on("postgres_changes", { event: "*", schema: "public", table: "social_notifications" }, refreshSocial)
       .on("postgres_changes", { event: "*", schema: "public", table: "social_stories" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_reels" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_reel_likes" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_reel_comments" }, refreshSocial)
       .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, refreshSocial)
       .subscribe();
     const appStateSubscription = AppState.addEventListener("change", (nextState) => {
@@ -675,7 +772,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   };
 
   const shareProfile = async (id:string) => {
-    const message = name(id)+" on MAS\nhttps://malawian-app-store-j6pm.vercel.app\nProfile ID: "+id;
+    const message = name(id)+" on MAS\n"+masDeveloperUrl(id);
     try { await Share.share({message,title:"MAS profile"}); }
     catch(e) { Alert.alert("Could not share profile",e instanceof Error?e.message:"Please try again."); }
   };
@@ -689,26 +786,112 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const hidePost = (postId:string) => { setHiddenPostIds(current => new Set([...current,postId])); setActivePostMenu(null); if (focusedPostId === postId) { setFocusedPostId(null); setCommentTarget(null); } };
 
   const openPostOptions = (post:Post) => {
-    const isOwner = post.author_id === userId;
-    const actions:any[] = [
-      {text:"Save post",onPress:async()=>{try{const key=`mas:social:saved-posts:${userId??"guest"}`;const raw=await AsyncStorage.getItem(key);const ids:string[]=raw?JSON.parse(raw):[];if(!ids.includes(post.id))await AsyncStorage.setItem(key,JSON.stringify([...ids,post.id]));Alert.alert("Post saved","Saved on this device.");}catch(e){Alert.alert("Could not save post",e instanceof Error?e.message:"Please try again.");}}},
-      {text:"Share post link",onPress:()=>void sharePost(post)},
-      {text:"Hide post",onPress:()=>hidePost(post.id)},
-      {text:"Report post",onPress:()=>Alert.alert("Report post","Choose a reason",[...(["Spam","Harassment","Misinformation","Inappropriate content"] as const).map(reason=>({text:reason,onPress:()=>{hidePost(post.id);Alert.alert("Report noted","No moderation submission system is connected. This post is now hidden locally.");}})),{text:"Cancel",style:"cancel"}])},
-      ...(isOwner?[{text:"Edit post",onPress:()=>{setFocusedPostId(null);setCommentTarget(null);setSection("Feed");setEditingPostId(post.id);setDraft(post.body);setPicked(null);setComposerOpen(true);}},{text:"Delete post",style:"destructive",onPress:()=>Alert.alert("Delete post?","This permanently deletes your post.",[{text:"Cancel",style:"cancel"},{text:"Delete",style:"destructive",onPress:async()=>{setBusy(true);const {error:e}=await supabase.from("social_posts").delete().eq("id",post.id).eq("author_id",userId);if(e)Alert.alert("Could not delete post",e.message);else{setPosts(current=>current.filter(item=>item.id!==post.id));setComments(current=>current.filter(item=>item.post_id!==post.id));if(focusedPostId===post.id){setFocusedPostId(null);setCommentTarget(null);}}setBusy(false);}}])}]:[]),
-      {text:"Cancel",style:"cancel"}
-    ];
-    Alert.alert("Post options",isOwner?"Manage your post":"Choose an action",actions);
+    setActivePostMenu(current => current === post.id ? null : post.id);
+  };
+
+  const runPostMenuAction = async (post:Post, action:"save"|"share"|"hide"|"report"|"edit"|"delete") => {
+    setActivePostMenu(null);
+    if (action === "save") {
+      try {
+        const key = `mas:social:saved-posts:${userId ?? "guest"}`;
+        const raw = await AsyncStorage.getItem(key);
+        const ids:string[] = raw ? JSON.parse(raw) : [];
+        if (!ids.includes(post.id)) await AsyncStorage.setItem(key,JSON.stringify([...ids,post.id]));
+        Alert.alert("Post saved","Saved on this device.");
+      } catch(e) { Alert.alert("Could not save post",e instanceof Error?e.message:"Please try again."); }
+      return;
+    }
+    if (action === "share") { await sharePost(post); return; }
+    if (action === "hide") { hidePost(post.id); return; }
+    if (action === "report") {
+      Alert.alert("Report post","Choose a reason",[
+        ...(["Spam","Harassment","Misinformation","Inappropriate content"] as const).map(reason=>({text:reason,onPress:()=>{hidePost(post.id);Alert.alert("Report noted","No moderation submission system is connected. This post is now hidden locally.");}})),
+        {text:"Cancel",style:"cancel"}
+      ]);
+      return;
+    }
+    if (action === "edit") {
+      setFocusedPostId(null); setCommentTarget(null); setSection("Feed"); setEditingPostId(post.id); setDraft(post.body); setPicked(null); setComposerOpen(true);
+      return;
+    }
+    if (action === "delete") {
+      Alert.alert("Delete post?","This permanently deletes your post.",[
+        {text:"Cancel",style:"cancel"},
+        {text:"Delete",style:"destructive",onPress:async()=>{
+          setBusy(true);
+          const {error:e}=await supabase.from("social_posts").delete().eq("id",post.id).eq("author_id",userId);
+          if(e) Alert.alert("Could not delete post",e.message);
+          else { setPosts(current=>current.filter(item=>item.id!==post.id)); setComments(current=>current.filter(item=>item.post_id!==post.id)); if(focusedPostId===post.id){setFocusedPostId(null);setCommentTarget(null);} }
+          setBusy(false);
+        }}
+      ]);
+    }
   };
 
   const sharePost = async (post: Post) => {
-    const postUrl = `https://malawian-app-store-j6pm.vercel.app/console/social-post/${encodeURIComponent(post.id)}`;
+    const postUrl = masSocialPostUrl(post.id);
     const message = [post.body.trim(), postUrl].filter(Boolean).join("\n\n");
     try {
       await Share.share({ message, title: "MAS post" });
     } catch (shareError) {
       Alert.alert("Could not share post", shareError instanceof Error ? shareError.message : "Please try again.");
     }
+  };
+
+  const pickReelVideo = async () => {
+    if (!userId) { onRequireAuth(); return; }
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) { setError("Allow video access to upload a Reel."); return; }
+    const result = await ImagePicker.launchImageLibraryAsync({mediaTypes:["videos"],quality:0.85,allowsEditing:false,videoMaxDuration:180});
+    if (result.canceled || !result.assets[0]) return;
+    const asset=result.assets[0]; const mimeType=asset.mimeType || "video/mp4";
+    if (!["video/mp4","video/webm","video/quicktime"].includes(mimeType)) { setError("Reels support MP4, WebM and QuickTime videos."); return; }
+    if (asset.fileSize && asset.fileSize>MAX_MEDIA) { setError("Reels must be 50 MB or smaller."); return; }
+    setReelPicked({uri:asset.uri,mimeType,fileName:asset.fileName||"reel.mp4",mediaType:"video"});
+    setReelCaption(""); setReelUploadOpen(true);
+  };
+
+  const publishReel = async () => {
+    if (!userId || !reelPicked || reelSubmitting) return;
+    if (reelCaption.trim().length>500) { setError("Reel captions are limited to 500 characters."); return; }
+    setReelSubmitting(true); setError("");
+    try {
+      const videoUrl=await uploadFile(reelPicked.uri,reelPicked.fileName,reelPicked.mimeType,userId+"/reels");
+      const {error:insertError}=await supabase.from("social_reels").insert({creator_id:userId,video_url:videoUrl,caption:reelCaption.trim()});
+      if(insertError) throw insertError;
+      setReelUploadOpen(false); setReelPicked(null); setReelCaption("");
+      await load({silent:true}); setActiveReelIndex(0);
+    } catch(e) { setError(e instanceof Error?e.message:"Could not publish Reel."); }
+    finally { setReelSubmitting(false); }
+  };
+
+  const toggleReelLike = async (reelId:string) => {
+    if(!userId) return;
+    const wasLiked=likedReelIds.includes(reelId);
+    setLikedReelIds(current=>wasLiked?current.filter(id=>id!==reelId):[...current,reelId]);
+    setReelLikeCounts(current=>({...current,[reelId]:Math.max(0,(current[reelId]??0)+(wasLiked?-1:1))}));
+    const result=wasLiked ? await supabase.from("social_reel_likes").delete().eq("reel_id",reelId).eq("user_id",userId) : await supabase.from("social_reel_likes").insert({reel_id:reelId,user_id:userId});
+    if(result.error){setLikedReelIds(current=>wasLiked?[...new Set([...current,reelId])]:current.filter(id=>id!==reelId));setReelLikeCounts(current=>({...current,[reelId]:Math.max(0,(current[reelId]??0)+(wasLiked?1:-1))}));setError(result.error.message);}
+  };
+
+  const openReelComments = async (reelId:string) => {
+    setReelCommentTarget(reelId); setReelCommentDraft(""); setReelCommentOpen(true);
+    const {data,error:readError}=await supabase.from("social_reel_comments").select("id,reel_id,author_id,parent_comment_id,body,created_at").eq("reel_id",reelId).order("created_at",{ascending:true}).limit(500);
+    if(readError) setError(readError.message); else setReelComments(current=>[...current.filter(row=>row.reel_id!==reelId),...((data??[]) as ReelComment[])]);
+  };
+
+  const submitReelComment = async () => {
+    if(!userId||!reelCommentTarget||!reelCommentDraft.trim()||reelCommentBusy) return;
+    const body=reelCommentDraft.trim(); if(body.length>1000){setError("Comments are limited to 1,000 characters.");return;}
+    setReelCommentBusy(true);
+    const {data,error:insertError}=await supabase.from("social_reel_comments").insert({reel_id:reelCommentTarget,author_id:userId,body}).select("id,reel_id,author_id,parent_comment_id,body,created_at").single();
+    if(insertError) setError(insertError.message); else {setReelComments(current=>[...current,data as ReelComment]);setReelCommentDraft("");}
+    setReelCommentBusy(false);
+  };
+
+  const shareReel = async (reel:Reel) => {
+    const message=[reel.caption.trim(),reel.video_url].filter(Boolean).join("\n\n");
+    try { await Share.share({message,title:"MAS Reel"}); } catch(e){Alert.alert("Could not share Reel",e instanceof Error?e.message:"Please try again.");}
   };
 
   const pickStoryMedia = async () => {
@@ -753,13 +936,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     setStorySubmitting(true); setError("");
     let uploadedPath: string | null = null;
     try {
-      const response = await fetch(storyPicked.uri);
-      if (!response.ok) throw new Error("Could not read the selected story media.");
-      const blob = await response.blob();
-      if (!blob.size || blob.size > MAX_MEDIA) throw new Error("Story media must be larger than 0 bytes and no larger than 50 MB.");
+      const mediaFile = new ExpoFile(storyPicked.uri);
+      const mediaBytes = await mediaFile.bytes();
+      if (!mediaBytes.byteLength || mediaBytes.byteLength > MAX_MEDIA) throw new Error("Story media must be larger than 0 bytes and no larger than 50 MB.");
       const extension = storyPicked.fileName.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g,"") || (storyPicked.mediaType === "video" ? "mp4" : "jpg");
       uploadedPath = userId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+extension;
-      const { error: uploadError } = await supabase.storage.from("social-stories").upload(uploadedPath,blob,{contentType:storyPicked.mimeType,upsert:false,cacheControl:"3600"});
+      const { error: uploadError } = await supabase.storage.from("social-stories").upload(uploadedPath,mediaBytes,{contentType:storyPicked.mimeType,upsert:false,cacheControl:"3600"});
       if (uploadError) throw uploadError;
       const { error: insertError } = await supabase.from("social_stories").insert({
         user_id:userId, media_url:uploadedPath, media_type:storyPicked.mediaType,
@@ -1035,17 +1217,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     } catch(e) { setError(e instanceof Error ? e.message : "Could not select a comment image."); }
   };
 
-  const chooseVoice = async () => {
-    try {
-      const result = await DocumentPicker.getDocumentAsync({ type:["audio/*"], copyToCacheDirectory:true, multiple:false });
-      if (result.canceled || !result.assets[0]) return;
-      const a = result.assets[0];
-      if (!a.size || a.size > MAX_MEDIA) { setError("Voice files must be larger than 0 bytes and no larger than 50 MB."); return; }
-      if (!["audio/webm","audio/ogg","audio/mp4","audio/mpeg","audio/aac","audio/wav"].includes(a.mimeType || "")) { setError("Use a WEBM, OGG, MP4, MP3, AAC or WAV voice recording."); return; }
-      setCommentAudio(a); setCommentImage(null); setError("");
-    } catch(e) { setError(e instanceof Error ? e.message : "Could not select an audio file."); }
-  };
-
   const toggleLike = async (postId: string) => {
     if (!userId) return;
     const wasLiked = likedPostIds.includes(postId);
@@ -1292,31 +1463,31 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
               {profileAvatarUrls[id] ? <Image source={{uri:profileAvatarUrls[id]}} style={s.postAvatar} onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[id]; return next; })} /> : <View style={s.postAvatarFallback}><Text style={s.postAvatarText}>{name(id).slice(0,1).toUpperCase()}</Text></View>}
               <View style={s.postAuthorMeta}>
                 <View style={s.verifiedNameRow}><Text style={s.postAuthorName}>{name(id)}</Text>{p.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={18} color="#0866FF" /> : null}</View>
-                <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()}</Text>
+                <Text style={s.postTimestamp}>{postRelativeTime(post.created_at)}</Text>
               </View>
             </View>
             <View style={{flexDirection:"row",alignItems:"center"}}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Hide post" onPress={()=>hidePost(post.id)} style={s.postMore}><MaterialCommunityIcons name="close" size={21} color="#65676B" /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>openPostOptions(post)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity></View>
           </View>
           {activePostMenu===post.id?<View style={s.postMenu}><TouchableOpacity onPress={()=>setActivePostMenu(null)}><Text style={s.postMenuText}>Close</Text></TouchableOpacity></View>:null}
-          {post.body ? <TouchableOpacity activeOpacity={0.85} disabled={!!focusedPostId} onPress={() => {setProfilePage(null);setSection("Feed");setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Text style={s.postBody}>{post.body}</Text></TouchableOpacity> : null}
+          {post.body ? <TouchableOpacity activeOpacity={0.85} disabled={!!focusedPostId} onPress={() => {setProfilePage(null);setSection("Feed");setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Text style={[s.postBody,!post.media_url && (post.body.length <= 100 ? s.postTextOnlyShort : post.body.length <= 280 ? s.postTextOnlyMedium : s.postTextOnlyLong)]}>{post.body}</Text></TouchableOpacity> : null}
           {post.media_url && post.media_type === "image" ? <TouchableOpacity activeOpacity={0.9} disabled={!!focusedPostId} onPress={() => {setProfilePage(null);setSection("Feed");setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Image source={{uri:post.media_url}} style={[s.postImage,s.profilePostImage]} resizeMode="cover" /></TouchableOpacity> : null}
           {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
           <View style={s.reactionBar}>
-            <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={19} color={liked?BLUE:"#65676B"} /><Text style={[s.reactionLabel,liked&&s.reactionGlyphActive]}>Like</Text><Text style={s.reactionCount}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={"Open comments for " + name(post.author_id) + "'s post"} onPress={()=>{setProfilePage(null);setSection("Feed");setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={s.reactionButton}><MaterialCommunityIcons name="message-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Comment</Text><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Share</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={liked ? "Unlike post" : "Like post"} disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={19} color={liked?BLUE:"#65676B"} /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={"Open comments for " + name(post.author_id) + "'s post"} onPress={()=>{setProfilePage(null);setSection("Feed");setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={s.reactionButton}><MaterialCommunityIcons name="comment-account-outline" size={20} color="#65676B" /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share post" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={19} color="#65676B" /></TouchableOpacity>
           </View>
-          {focusedPostId === post.id ? <View style={s.focusedCommentsArea}>{list.map(comment => <View key={comment.id} style={[s.commentRow,comment.parent_comment_id ? s.reply : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
+          {focusedPostId === post.id ? <View style={s.focusedCommentsArea}>{list.map(comment => <View key={comment.id} style={[s.commentRow,comment.author_id === userId && s.commentRowOutgoing,comment.parent_comment_id ? s.reply : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
             <TouchableOpacity accessibilityRole="button" onPress={()=>setProfilePage(comment.author_id)} style={s.commentAvatarWrap}>
               {profileAvatarUrls[comment.author_id] ? <Image source={{uri:profileAvatarUrls[comment.author_id]}} style={s.commentAvatar}/> : <View style={s.commentAvatarFallback}><Text style={s.commentAvatarInitial}>{name(comment.author_id).trim().slice(0,1).toUpperCase()}</Text></View>}
             </TouchableOpacity>
-            <View style={s.commentContent}>
-              <View style={s.commentBubble}>
-                <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>
-                {comment.body ? <Text style={s.commentText}>{comment.body}</Text> : null}
-                {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} /> : null}
+            <View style={[s.commentContent,comment.author_id === userId && s.commentContentOutgoing]}>
+              <View style={[s.commentBubble,comment.author_id === userId && s.commentBubbleOutgoing]}>
+                <Text style={[s.commentAuthor,comment.author_id === userId && s.commentAuthorOutgoing]}>{name(comment.author_id)}</Text>
+                {comment.body ? <Text style={[s.commentText,comment.author_id === userId && s.commentTextOutgoing]}>{comment.body}</Text> : null}
+                {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} outgoing={comment.author_id === userId} /> : null}
               </View>
-              <View style={s.commentMetaRow}>
+              <View style={[s.commentMetaRow,comment.author_id === userId && s.commentMetaRowOutgoing]}>
                 <Text style={s.commentMetaText}>Like</Text>
                 <Text style={s.commentMetaDot}>·</Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => setCommentTarget({postId:post.id,parentId:comment.id})}><Text style={s.commentMetaText}>Reply</Text></TouchableOpacity>
@@ -1329,15 +1500,15 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
                 <Text style={s.commentReplyingText}>Replying to {name(comments.find(item => item.id === commentTarget.parentId)?.author_id ?? "")}</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={() => setCommentTarget({postId:post.id,parentId:null})} style={s.commentReplyingDismiss}><MaterialCommunityIcons name="close" size={15} color="#65676B"/></TouchableOpacity>
               </View> : null}
-              <View style={s.commentComposer} {...commentComposerPanResponder.panHandlers}>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach audio" disabled={busy} onPress={() => void chooseVoice()} style={s.commentAttachButton}><MaterialCommunityIcons name="paperclip" size={19} color={commentAudio ? BLUE : "#65676B"}/></TouchableOpacity>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach picture to comment" disabled={busy} onPress={() => void chooseCommentImage()} style={s.commentAttachButton}><MaterialCommunityIcons name="image-plus-outline" size={21} color={commentImage ? BLUE : "#65676B"}/></TouchableOpacity>
-                <Animated.View style={[s.commentComposerPill,{flex:commentComposerReveal,opacity:commentComposerReveal}]}>
+              <View style={s.commentComposer}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={commentVoiceMode ? (isRecordingComment ? "Stop voice recording" : "Start voice comment recording") : "Attach picture to comment"} disabled={busy} onPress={() => commentVoiceMode ? void recordCommentVoice() : void chooseCommentImage()} style={s.commentAttachButton}>
+                  <MaterialCommunityIcons name={commentVoiceMode ? (isRecordingComment ? "microphone" : "microphone-outline") : "image-plus-outline"} size={21} color={isRecordingComment ? "#D93025" : commentImage || commentAudio ? BLUE : "#65676B"}/>
+                </TouchableOpacity>
+                <Animated.View {...commentComposerPanResponder.panHandlers} style={[s.commentComposerPill,{transform:[{translateX:commentComposerShift}]}]}>
                   <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget.parentId?"Write a reply…":"Write a comment…"} placeholderTextColor="#65676B" style={s.commentComposerInput} multiline returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio||commentImage))void submitComment();}}/>
                 </Animated.View>
-                {commentVoiceMode ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Expand comment field" onPress={() => animateCommentVoiceMode(false)} style={s.commentExpandButton}><MaterialCommunityIcons name="chevron-left" size={20} color="#65676B"/></TouchableOpacity> : null}
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isRecordingComment?"Stop voice recording":(commentDraft.trim()||commentAudio||commentImage)?"Send comment":"Record voice comment"} accessibilityHint={commentVoiceMode?"Slide left to show the comment field":"Slide right to switch to voice recording"} disabled={busy} onPress={()=>{if(isRecordingComment)void recordCommentVoice();else if(commentDraft.trim()||commentAudio||commentImage)void submitComment();else void recordCommentVoice();}} style={[s.commentSendButton,(isRecordingComment||commentDraft.trim()||commentAudio||commentImage)?s.commentSendReady:null]}>
-                  <MaterialCommunityIcons name={isRecordingComment?"stop":(commentDraft.trim()||commentAudio||commentImage)?"send":"microphone-outline"} size={19} color={(isRecordingComment||commentDraft.trim()||commentAudio||commentImage)?"#FFFFFF":BLUE}/>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send comment" disabled={busy || isRecordingComment || !(commentDraft.trim()||commentAudio||commentImage)} onPress={()=>void submitComment()} style={[s.commentSendButton,(commentDraft.trim()||commentAudio||commentImage)?s.commentSendReady:null]}>
+                  <MaterialCommunityIcons name="send" size={19} color={(commentDraft.trim()||commentAudio||commentImage)?"#FFFFFF":BLUE}/>
                 </TouchableOpacity>
                 {commentAudio ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached audio" onPress={()=>setCommentAudio(null)} style={s.commentAudioRemove}><MaterialCommunityIcons name="close-circle" size={17} color="#667085"/></TouchableOpacity> : null}
                 {commentImage ? <View style={s.commentImagePreview}><Image source={{uri:commentImage.uri}} style={s.commentImagePreviewImage}/><TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached picture" onPress={()=>setCommentImage(null)} style={s.commentImageRemove}><MaterialCommunityIcons name="close-circle" size={18} color="#667085"/></TouchableOpacity></View> : null}
@@ -1368,18 +1539,18 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const renderCommentThread = (comment: Comment, allComments: Comment[], depth = 0): any => {
     const replies = allComments.filter(item => item.parent_comment_id === comment.id);
     return <View key={comment.id}>
-      <View style={[s.commentRow, depth > 0 ? { marginLeft: Math.min(depth, 3) * 18 } : null, focusedCommentId === comment.id && s.notificationFocusedComment]}>
+      <View style={[s.commentRow,comment.author_id === userId && s.commentRowOutgoing,depth > 0 ? { marginLeft: Math.min(depth, 3) * 18 } : null,focusedCommentId === comment.id && s.notificationFocusedComment]}>
         <TouchableOpacity accessibilityRole="button" onPress={() => { setFocusedPostId(null); setCommentTarget(null); setProfilePage(comment.author_id); }} style={s.commentAvatarWrap}>
           {profileAvatarUrls[comment.author_id] ? <Image source={{uri:profileAvatarUrls[comment.author_id]}} style={s.commentAvatar}/> : <View style={s.commentAvatarFallback}><Text style={s.commentAvatarInitial}>{name(comment.author_id).trim().slice(0,1).toUpperCase()}</Text></View>}
         </TouchableOpacity>
-        <View style={s.commentContent}>
-          <View style={s.commentBubble}>
-            <Text style={s.commentAuthor}>{name(comment.author_id)}</Text>
-            {comment.body ? <Text style={s.commentText}>{comment.body}</Text> : null}
+        <View style={[s.commentContent,comment.author_id === userId && s.commentContentOutgoing]}>
+          <View style={[s.commentBubble,comment.author_id === userId && s.commentBubbleOutgoing]}>
+            <Text style={[s.commentAuthor,comment.author_id === userId && s.commentAuthorOutgoing]}>{name(comment.author_id)}</Text>
+            {comment.body ? <Text style={[s.commentText,comment.author_id === userId && s.commentTextOutgoing]}>{comment.body}</Text> : null}
             {comment.media_url && comment.media_type === "image" ? <Image source={{uri:comment.media_url}} resizeMode="cover" style={{width:180,height:180,borderRadius:12,marginTop:6,backgroundColor:"#E4E6EB"}}/> : null}
-            {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} /> : null}
+            {comment.media_url && comment.media_type === "audio" ? <VoiceReplyPlayer uri={comment.media_url} outgoing={comment.author_id === userId} /> : null}
           </View>
-          <View style={s.commentMetaRow}>
+          <View style={[s.commentMetaRow,comment.author_id === userId && s.commentMetaRowOutgoing]}>
             <Text style={s.commentMetaText}>Like</Text><Text style={s.commentMetaDot}>·</Text>
             <TouchableOpacity accessibilityRole="button" onPress={() => setCommentTarget({postId:comment.post_id,parentId:comment.id})}><Text style={s.commentMetaText}>Reply</Text></TouchableOpacity>
             <Text style={s.commentTimestamp}>{notificationRelativeTime(comment.created_at)}</Text>
@@ -1401,8 +1572,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     {section === "Feed" && !profilePage && !focusedPostId && !composerOpen ? <View style={s.header}>
       <Text style={s.headerTitle}>Social</Text>
       <View style={s.headerActions}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Create post" onPress={()=>setComposerOpen(true)} style={s.headerActionButton}><MaterialCommunityIcons name="plus" size={23} color="#1F1F1F" /></TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="menu" size={27} color="#1F1F1F" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More Social sections" onPress={()=>setMenuOpen(v=>!v)} style={s.menuButton}><MaterialCommunityIcons name="dots-horizontal" size={27} color="#1F1F1F" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={exitLabel === "Developer Mode" ? "Close Social and return to Developer Mode" : "Close Social and return to App Store"} onPress={onExit} style={s.menuButton}><MaterialCommunityIcons name="close" size={25} color="#1F1F1F" /></TouchableOpacity>
       </View>
     </View> : null}
     {!isStandalonePage && !focusedPostId ? <View style={s.iconNav}>
@@ -1417,6 +1588,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setMenuOpen(false);onExit();}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name={exitLabel === "Developer Mode" ? "arrow-left" : "store-outline"} size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>{exitLabel}</Text></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("My profile");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="account-circle-outline" size={20} color="#4B5563"/></View><Text style={s.moreMenuText}>My Profile</Text></TouchableOpacity>
         <View style={s.moreMenuDivider}/>
+        <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setMenuOpen(false);setActiveReelIndex(0);setReelCommentOpen(false);setReelCommentTarget(null);setReelsOpen(true);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="movie-open-play-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Reels</Text></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Find Investors");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="briefcase-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Find Investors</Text></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Collabo");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="handshake-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Collabo</Text></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Grants");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="certificate-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Grants</Text></TouchableOpacity>
@@ -1454,12 +1626,13 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
         </View> : null}
         {!focusedPostId && section === "Feed" ? <View style={s.storiesSection}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.storiesTrack}>
-            <View style={s.storyCard}>
+            <View style={[s.storyCard,s.storyCreateCard]}>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="View your story" activeOpacity={0.9} onPress={() => {if(storyGroups.some(group=>group.userId===userId)){setActiveStoryUserId(userId);setActiveStoryIndex(0);}}} style={s.storyCreateImage}>
-                {ownAvatar ? <Image source={{uri:ownAvatar}} style={s.storyCardImage} resizeMode="cover" /> : <View style={s.storyCreateFallback}><Text style={s.storyCreateInitial}>{name(userId).slice(0,1).toUpperCase()}</Text></View>}
+                {ownAvatar && !storyAvatarFailed ? <Image source={{uri:ownAvatar}} onError={() => setStoryAvatarFailed(true)} style={s.storyCardImage} resizeMode="cover" /> : <View style={s.storyCreateFallback}><MaterialCommunityIcons name="camera-plus-outline" size={32} color={BLUE} /><Text style={s.storyCreateInitial}>{name(userId).slice(0,1).toUpperCase()}</Text></View>}
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Create a story" activeOpacity={0.9} onPress={() => void pickStoryMedia()} style={s.storyCreateFooter}><View style={s.storyCreatePlus}><MaterialCommunityIcons name="plus" size={21} color="#FFFFFF" /></View><Text style={s.storyCreateLabel}>Create story</Text></TouchableOpacity>
             </View>
+            {storyGroups.filter(group => group.userId !== userId && acceptedIds.has(group.userId)).length === 0 ? <View style={s.storyEmptyCard}><MaterialCommunityIcons name="account-multiple-outline" size={28} color="#7A869A" /><Text style={s.storyEmptyTitle}>No friends’ stories yet</Text><Text style={s.storyEmptyText}>Stories shared by your friends will appear here.</Text></View> : null}
             {storyGroups.filter(group => group.userId !== userId && acceptedIds.has(group.userId)).map(group => {
               const latest = group.stories[group.stories.length-1];
               return <TouchableOpacity key={group.userId} accessibilityRole="button" accessibilityLabel={"View "+name(group.userId)+"'s story"} activeOpacity={0.9} onPress={() => {setActiveStoryUserId(group.userId);setActiveStoryIndex(0);}} style={s.storyCard}>
@@ -1501,21 +1674,27 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
                 {profileAvatarUrls[post.author_id] ? <Image source={{uri:profileAvatarUrls[post.author_id]}} style={s.postAvatar} onError={() => setProfileAvatarUrls(current => { const next = {...current}; delete next[post.author_id]; return next; })} /> : <View style={s.postAvatarFallback}><Text style={s.postAvatarText}>{name(post.author_id).slice(0,1).toUpperCase()}</Text></View>}
                 <View style={s.postAuthorMeta}>
                   <View style={s.verifiedNameRow}><Text style={s.postAuthorName}>{name(post.author_id)}</Text>{profiles[post.author_id]?.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={18} color="#0866FF" /> : null}</View>
-                  <Text style={s.postTimestamp}>{new Date(post.created_at).toLocaleString()} · 🌐</Text>
+                  <Text style={s.postTimestamp}>{postRelativeTime(post.created_at)} · 🌐</Text>
                 </View>
               </TouchableOpacity>
               {!focusedPostId ? <View style={{flexDirection:"row",alignItems:"center"}}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Hide post" onPress={()=>hidePost(post.id)} style={s.postMore}><MaterialCommunityIcons name="close" size={21} color="#65676B" /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>openPostOptions(post)} style={s.postMore}><MaterialCommunityIcons name="dots-horizontal" size={25} color="#666666" /></TouchableOpacity></View> : null}
             </View>
             </> : null}
-            {activePostMenu===post.id?<View style={s.postMenu}><TouchableOpacity onPress={()=>{setProfilePage(post.author_id);setSection("Feed");setActivePostMenu(null);}}><Text style={s.postMenuText}>View profile</Text></TouchableOpacity><TouchableOpacity onPress={()=>setActivePostMenu(null)}><Text style={s.postMenuText}>Close</Text></TouchableOpacity></View>:null}
+            {activePostMenu===post.id?<View style={s.postMenu}>
+              <TouchableOpacity style={s.postMenuRow} onPress={()=>void runPostMenuAction(post,"save")}><MaterialCommunityIcons name="bookmark-outline" size={19} color="#344054"/><Text style={s.postMenuText}>Save post</Text></TouchableOpacity>
+              <TouchableOpacity style={s.postMenuRow} onPress={()=>void runPostMenuAction(post,"share")}><MaterialCommunityIcons name="share-variant-outline" size={19} color="#344054"/><Text style={s.postMenuText}>Share post</Text></TouchableOpacity>
+              <TouchableOpacity style={s.postMenuRow} onPress={()=>void runPostMenuAction(post,"hide")}><MaterialCommunityIcons name="eye-off-outline" size={19} color="#344054"/><Text style={s.postMenuText}>Hide post</Text></TouchableOpacity>
+              <TouchableOpacity style={s.postMenuRow} onPress={()=>void runPostMenuAction(post,"report")}><MaterialCommunityIcons name="flag-outline" size={19} color="#344054"/><Text style={s.postMenuText}>Report post</Text></TouchableOpacity>
+              {post.author_id===userId?<><View style={s.postMenuDivider}/><TouchableOpacity style={s.postMenuRow} onPress={()=>void runPostMenuAction(post,"edit")}><MaterialCommunityIcons name="pencil-outline" size={19} color="#344054"/><Text style={s.postMenuText}>Edit post</Text></TouchableOpacity><TouchableOpacity style={s.postMenuRow} onPress={()=>void runPostMenuAction(post,"delete")}><MaterialCommunityIcons name="delete-outline" size={19} color="#B42318"/><Text style={[s.postMenuText,{color:"#B42318"}]}>Delete post</Text></TouchableOpacity></>:null}
+            </View>:null}
             {post.body ? <TouchableOpacity activeOpacity={0.9} disabled={!!focusedPostId} onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Text style={s.postBody}>{post.body}</Text></TouchableOpacity> : null}
             {post.media_url && post.media_type === "image" ? <TouchableOpacity activeOpacity={0.95} disabled={!!focusedPostId} onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Image source={{uri:post.media_url}} style={[s.postImage,focusedPostId&&s.focusedPostImage]} resizeMode={focusedPostId ? "contain" : "cover"} /></TouchableOpacity> : null}
             {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
             {focusedPostId === post.id ? <View style={s.reactionSummary}><Text style={s.reactionSummaryText}>{reactionCounts[post.id] ?? 0} likes · {list.length} comments</Text></View> : null}
             <View style={s.reactionBar}>
-              <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={19} color={liked?BLUE:"#65676B"} /><Text style={[s.reactionLabel,liked&&s.reactionGlyphActive]}>Like</Text><Text style={[s.reactionCount,liked&&s.reactionGlyphActive]}>{reactionCounts[post.id] ?? 0}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={[s.reactionButton,focusedPostId ? s.reactionCommentButton : null]}><MaterialCommunityIcons name="message-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Comment</Text><Text style={s.reactionCount}>{list.length}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={19} color="#65676B" /><Text style={s.reactionLabel}>Share</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={liked ? "Unlike post" : "Like post"} disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={19} color={liked?BLUE:"#65676B"} /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={()=>{setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={s.reactionButton}><MaterialCommunityIcons name="comment-account-outline" size={20} color="#65676B" /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share post" onPress={()=>void sharePost(post)} style={s.reactionButton}><MaterialCommunityIcons name="share-outline" size={19} color="#65676B" /></TouchableOpacity>
             </View>
             {focusedPostId === post.id ? <View style={s.focusedCommentsArea}>
               {list.filter(comment => !comment.parent_comment_id || !list.some(parent => parent.id === comment.parent_comment_id)).map(comment => renderCommentThread(comment, list))}
@@ -1527,15 +1706,15 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={() => setCommentTarget({postId:post.id,parentId:null})} style={s.commentReplyingDismiss}><MaterialCommunityIcons name="close" size={15} color="#65676B"/></TouchableOpacity>
                 </View> : null}
                 <View style={s.commentComposer} {...commentComposerPanResponder.panHandlers}>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach audio" disabled={busy} onPress={() => void chooseVoice()} style={s.commentAttachButton}><MaterialCommunityIcons name="paperclip" size={19} color={commentAudio ? BLUE : "#65676B"}/></TouchableOpacity>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach picture to comment" disabled={busy} onPress={() => void chooseCommentImage()} style={s.commentAttachButton}><MaterialCommunityIcons name="image-plus-outline" size={21} color={commentImage ? BLUE : "#65676B"}/></TouchableOpacity>
-                  <Animated.View style={[s.commentComposerPill,{flex:commentComposerReveal,opacity:commentComposerReveal}]}>
-                    <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget.parentId?"Write a reply…":"Write a comment…"} placeholderTextColor="#65676B" style={s.commentComposerInput} multiline returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio||commentImage))void submitComment();}}/>
-                  </Animated.View>
-                  {commentVoiceMode ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Expand comment field" onPress={() => animateCommentVoiceMode(false)} style={s.commentExpandButton}><MaterialCommunityIcons name="chevron-left" size={20} color="#65676B"/></TouchableOpacity> : null}
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isRecordingComment?"Stop voice recording":(commentDraft.trim()||commentAudio)?"Send comment":"Record voice comment"} accessibilityHint={commentVoiceMode?"Slide left to show the comment field":"Slide right to switch to voice recording"} disabled={busy} onPress={()=>{if(isRecordingComment)void recordCommentVoice();else if(commentDraft.trim()||commentAudio)void submitComment();else void recordCommentVoice();}} style={[s.commentSendButton,(isRecordingComment||commentDraft.trim()||commentAudio)?s.commentSendReady:null]}>
-                    <MaterialCommunityIcons name={isRecordingComment?"stop":(commentDraft.trim()||commentAudio)?"send":"microphone-outline"} size={19} color={(isRecordingComment||commentDraft.trim()||commentAudio)?"#FFFFFF":BLUE}/>
-                  </TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={commentVoiceMode ? (isRecordingComment ? "Stop voice recording" : "Start voice comment recording") : "Attach picture to comment"} disabled={busy} onPress={() => commentVoiceMode ? void recordCommentVoice() : void chooseCommentImage()} style={s.commentAttachButton}>
+                  <MaterialCommunityIcons name={commentVoiceMode ? (isRecordingComment ? "microphone" : "microphone-outline") : "image-plus-outline"} size={21} color={isRecordingComment ? "#D93025" : commentImage || commentAudio ? BLUE : "#65676B"}/>
+                </TouchableOpacity>
+                <Animated.View {...commentComposerPanResponder.panHandlers} style={[s.commentComposerPill,{transform:[{translateX:commentComposerShift}]}]}>
+                  <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget.parentId?"Write a reply…":"Write a comment…"} placeholderTextColor="#65676B" style={s.commentComposerInput} multiline returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio||commentImage))void submitComment();}}/>
+                </Animated.View>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send comment" disabled={busy || isRecordingComment || !(commentDraft.trim()||commentAudio||commentImage)} onPress={()=>void submitComment()} style={[s.commentSendButton,(commentDraft.trim()||commentAudio||commentImage)?s.commentSendReady:null]}>
+                  <MaterialCommunityIcons name="send" size={19} color={(commentDraft.trim()||commentAudio||commentImage)?"#FFFFFF":BLUE}/>
+                </TouchableOpacity>
                   {commentAudio ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached audio" onPress={()=>setCommentAudio(null)} style={s.commentAudioRemove}><MaterialCommunityIcons name="close-circle" size={17} color="#667085"/></TouchableOpacity> : null}
                 {commentImage ? <View style={s.commentImagePreview}><Image source={{uri:commentImage.uri}} style={s.commentImagePreviewImage}/><TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached picture" onPress={()=>setCommentImage(null)} style={s.commentImageRemove}><MaterialCommunityIcons name="close-circle" size={18} color="#667085"/></TouchableOpacity></View> : null}
                 </View>
@@ -1566,7 +1745,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
                 relation?.status === "pending" ? <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void cancelConnection(relation)} style={s.friendRequestedButton}><Text style={s.friendRequestedButtonText}>{friendFilter === "Requests" ? "Cancel" : "Requested"}</Text></TouchableOpacity> : <FriendAction onPress={() => void sendConnection(person.id)} />}
             </View>
           </View>;
-        })}
+        }) : <View style={s.friendsEmpty}><MaterialCommunityIcons name="account-multiple-outline" size={30} color="#98A2B3"/><Text style={s.friendsEmptyTitle}>{friendsSearch.trim() ? "No people found" : friendsFilter==="Requests" ? "No friend requests" : friendsFilter==="Sent" ? "No sent requests" : friendsFilter==="Friends" ? "No friends yet" : "No people to show"}</Text><Text style={s.friendsEmptyCopy}>{friendsSearch.trim() ? "Try another name or clear your search." : "People you connect with will appear here."}</Text></View>}
       </View> : null}
       {section === "Search" && !profilePage ? <View style={s.searchScreen}>
         <View style={s.searchTopBar}>
@@ -1770,7 +1949,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       </View> : null}
       {section === "Monetization" && !profilePage ? <View style={s.monetizationScreen}>
         <View style={s.monetizationTopBar}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={onExit} style={s.monetizationBackButton}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={() => setSection("Feed")} style={s.monetizationBackButton}>
             <MaterialCommunityIcons name="arrow-left" size={25} color="#1F1F1F"/>
           </TouchableOpacity>
           <Text style={s.monetizationTopTitle}>Monetization</Text>
@@ -1840,7 +2019,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       </View> : null}
       {section === "Notifications" && !profilePage ? <View style={s.notificationsPage}>
         <View style={s.notificationsTopBar}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={onExit} style={s.notificationsBackButton}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={() => {setNotificationSearchOpen(false);setNotificationSearchTerm("");setSection("Feed");}} style={s.notificationsBackButton}>
             <MaterialCommunityIcons name="arrow-left" size={25} color="#1F1F1F"/>
           </TouchableOpacity>
           <Text style={s.notificationsTopTitle}>Notifications</Text>
@@ -1900,7 +2079,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
           </View>
         </> : <View style={s.conversationList}>
           <View style={s.messagesTopBar}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={() => {if(newMessageMode){setNewMessageMode(false);setMessageSearchOpen(false);setMessageSearchTerm("");}else onExit();}} style={s.messagesBackButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social" onPress={() => {if(newMessageMode){setNewMessageMode(false);setMessageSearchOpen(false);setMessageSearchTerm("");}else {setSelectedPerson(null);setSection("Feed");}}} style={s.messagesBackButton}>
               <MaterialCommunityIcons name="arrow-left" size={25} color="#1F1F1F" />
             </TouchableOpacity>
             <Text style={s.messagesTopTitle}>{newMessageMode ? "New message" : "Messages"}</Text>
@@ -1962,15 +2141,11 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     {focusedPostId ? <View style={s.detailComposer}>
       {commentTarget?.parentId ? <View style={s.commentReplyingStrip}><Text style={s.commentReplyingText}>Replying to {name(comments.find(item=>item.id===commentTarget.parentId)?.author_id ?? "")}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={()=>setCommentTarget({postId:focusedPostId!,parentId:null})}><MaterialCommunityIcons name="close" size={15} color="#65676B"/></TouchableOpacity></View> : null}
       {commentImage ? <View style={s.detailCommentImagePreview}><Image source={{uri:commentImage.uri}} style={s.detailCommentImagePreviewImage}/><TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached picture" onPress={()=>setCommentImage(null)}><MaterialCommunityIcons name="close-circle" size={19} color="#667085"/></TouchableOpacity></View> : null}
-      <View style={s.detailComposerRow} {...commentComposerPanResponder.panHandlers}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach audio file" disabled={busy} onPress={() => void chooseVoice()} style={s.detailComposerIcon}>
-          <MaterialCommunityIcons name="paperclip" size={20} color={commentAudio ? BLUE : "#65676B"}/>
+      <View style={s.detailComposerRow}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={commentVoiceMode ? (isRecordingComment ? "Stop voice recording" : "Start voice comment recording") : "Attach picture to comment"} disabled={busy} onPress={() => commentVoiceMode ? void recordCommentVoice() : void chooseCommentImage()} style={s.detailComposerIcon}>
+          <MaterialCommunityIcons name={commentVoiceMode ? (isRecordingComment ? "microphone" : "microphone-outline") : "image-plus-outline"} size={22} color={isRecordingComment ? "#D93025" : commentImage || commentAudio ? BLUE : "#65676B"}/>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={commentVoiceMode?(isRecordingComment?"Stop voice recording":"Record voice comment"):"Attach picture to comment"} accessibilityHint={commentVoiceMode?"Tap to record or stop a voice comment. Swipe left to expand the comment field.":"Swipe right to switch to voice recording."} disabled={busy} onPress={()=>{if(commentVoiceMode)void recordCommentVoice();else void chooseCommentImage();}} style={s.detailComposerIcon}>
-          <MaterialCommunityIcons name={isRecordingComment?"stop":commentVoiceMode?"microphone-outline":"image-plus-outline"} size={22} color={isRecordingComment?BLUE:"#65676B"}/>
-        </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Expand comment field" disabled={!commentVoiceMode||isRecordingComment} onPress={()=>animateCommentVoiceMode(false)} style={s.commentComposerAvatar}>{ownAvatar?<Image source={{uri:ownAvatar}} style={s.commentComposerAvatarImage}/>:<View style={s.commentComposerAvatarFallback}><Text style={s.commentComposerAvatarInitial}>{userId?name(userId).slice(0,1).toUpperCase():"?"}</Text></View>}</TouchableOpacity>
-        <Animated.View pointerEvents={commentVoiceMode?"none":"auto"} style={[s.detailComposerPill,{flexGrow:commentComposerReveal,flexBasis:0,flexShrink:1,opacity:commentComposerReveal}]}>
+        <Animated.View {...commentComposerPanResponder.panHandlers} style={[s.detailComposerPill,{transform:[{translateX:commentComposerShift}]}]}>
           <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget?.parentId ? "Write a reply..." : "Write a comment..."} placeholderTextColor="#65676B" style={s.detailComposerInput} multiline={false} returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio||commentImage))void submitComment();}}/>
         </Animated.View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send comment" disabled={busy||isRecordingComment||!(commentDraft.trim()||commentAudio||commentImage)} onPress={()=>void submitComment()} style={[s.detailComposerSend,(commentDraft.trim()||commentAudio||commentImage)&&!isRecordingComment?s.commentSendReady:s.detailComposerSendDisabled]}>
@@ -1981,6 +2156,26 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     </View> : null}
     
     </KeyboardAvoidingView>
+    <Modal visible={reelsOpen} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={()=>{setReelsOpen(false);setReelCommentOpen(false);setReelCommentTarget(null);}}>
+      <View style={{flex:1,backgroundColor:"#000000"}}>
+        {reels.length ? <FlatList data={reels} keyExtractor={item=>item.id} pagingEnabled snapToInterval={Dimensions.get("window").height} decelerationRate="fast" showsVerticalScrollIndicator={false} initialScrollIndex={Math.min(activeReelIndex,Math.max(0,reels.length-1))} getItemLayout={(_,index)=>({length:Dimensions.get("window").height,offset:Dimensions.get("window").height*index,index})} windowSize={3} onMomentumScrollEnd={event=>setActiveReelIndex(Math.max(0,Math.min(reels.length-1,Math.round(event.nativeEvent.contentOffset.y/Dimensions.get("window").height))))} renderItem={({item,index})=><ReelVideoItem reel={item} authorName={name(item.creator_id)} active={index===activeReelIndex} height={Dimensions.get("window").height} liked={likedReelIds.includes(item.id)} likeCount={reelLikeCounts[item.id]??0} commentCount={reelComments.filter(row=>row.reel_id===item.id).length} onLike={()=>void toggleReelLike(item.id)} onComment={()=>void openReelComments(item.id)} onShare={()=>void shareReel(item)}/>}/> : <View style={{flex:1,alignItems:"center",justifyContent:"center",padding:28}}><MaterialCommunityIcons name="movie-open-play-outline" size={54} color="#FFFFFF"/><Text style={{color:"#FFFFFF",fontSize:18,fontWeight:"800",marginTop:14}}>No Reels yet</Text><Text style={{color:"#D0D5DD",textAlign:"center",marginTop:7}}>Upload a vertical video to start the Reels feed.</Text></View>}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close reels" onPress={()=>{setReelsOpen(false);setReelCommentOpen(false);setReelCommentTarget(null);}} style={{position:"absolute",top:Platform.OS==="android"?38:54,left:14,width:42,height:42,borderRadius:21,backgroundColor:"rgba(0,0,0,0.42)",alignItems:"center",justifyContent:"center",zIndex:5}}><MaterialCommunityIcons name="close" size={26} color="#FFFFFF"/></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Upload a Reel" onPress={()=>void pickReelVideo()} style={{position:"absolute",top:Platform.OS==="android"?38:54,right:14,width:42,height:42,borderRadius:21,backgroundColor:"rgba(0,0,0,0.42)",alignItems:"center",justifyContent:"center",zIndex:5}}><MaterialCommunityIcons name="plus" size={26} color="#FFFFFF"/></TouchableOpacity>
+        {reelCommentOpen ? <View style={{position:"absolute",left:0,right:0,bottom:0,height:"62%",backgroundColor:"#FFFFFF",borderTopLeftRadius:20,borderTopRightRadius:20,paddingTop:16,paddingHorizontal:16,zIndex:10}}>
+          <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingBottom:12,borderBottomWidth:1,borderBottomColor:"#EAECF0"}}><Text style={{fontSize:17,fontWeight:"800",color:"#101828"}}>Comments</Text><TouchableOpacity onPress={()=>{setReelCommentOpen(false);setReelCommentTarget(null);}}><MaterialCommunityIcons name="close" size={23} color="#344054"/></TouchableOpacity></View>
+          <ScrollView style={{flex:1}} keyboardShouldPersistTaps="handled">{reelComments.filter(row=>row.reel_id===reelCommentTarget).map(row=><View key={row.id} style={{paddingVertical:11,borderBottomWidth:1,borderBottomColor:"#F2F4F7"}}><Text style={{fontSize:12,fontWeight:"800",color:"#344054"}}>{name(row.author_id)}</Text><Text style={{fontSize:14,color:"#1D2939",marginTop:4}}>{row.body}</Text></View>)}{!reelComments.some(row=>row.reel_id===reelCommentTarget)?<Text style={{color:"#667085",textAlign:"center",marginTop:28}}>No comments yet. Start the conversation.</Text>:null}</ScrollView>
+          <View style={{flexDirection:"row",alignItems:"center",gap:9,paddingVertical:12}}><TextInput value={reelCommentDraft} onChangeText={setReelCommentDraft} placeholder="Write a comment..." maxLength={1000} style={{flex:1,minHeight:42,maxHeight:90,borderRadius:22,backgroundColor:"#F2F4F7",paddingHorizontal:15,color:"#101828"}}/><TouchableOpacity disabled={!reelCommentDraft.trim()||reelCommentBusy} onPress={()=>void submitReelComment()} style={{width:42,height:42,borderRadius:21,backgroundColor:BLUE,alignItems:"center",justifyContent:"center",opacity:!reelCommentDraft.trim()||reelCommentBusy?0.45:1}}><MaterialCommunityIcons name="send" size={18} color="#FFFFFF"/></TouchableOpacity></View>
+        </View>:null}
+      </View>
+    </Modal>
+    <Modal visible={reelUploadOpen} animationType="slide" transparent onRequestClose={()=>{if(!reelSubmitting)setReelUploadOpen(false);}}>
+      <View style={{flex:1,backgroundColor:"rgba(0,0,0,0.48)",justifyContent:"flex-end"}}><View style={{backgroundColor:"#FFFFFF",borderTopLeftRadius:22,borderTopRightRadius:22,padding:20}}>
+        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:16}}><Text style={{fontSize:18,fontWeight:"800",color:"#101828"}}>Create a Reel</Text><TouchableOpacity disabled={reelSubmitting} onPress={()=>setReelUploadOpen(false)}><MaterialCommunityIcons name="close" size={23} color="#344054"/></TouchableOpacity></View>
+        {reelPicked?<View style={{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:"#F2F4F7",borderRadius:12,padding:12,marginBottom:12}}><MaterialCommunityIcons name="video" size={24} color={BLUE}/><Text numberOfLines={1} style={{flex:1,color:"#344054"}}>{reelPicked.fileName}</Text><TouchableOpacity onPress={()=>setReelPicked(null)}><MaterialCommunityIcons name="close-circle" size={19} color="#667085"/></TouchableOpacity></View>:<TouchableOpacity onPress={()=>void pickReelVideo()} style={{height:90,borderWidth:1,borderStyle:"dashed",borderColor:"#98A2B3",borderRadius:14,alignItems:"center",justifyContent:"center",marginBottom:12}}><MaterialCommunityIcons name="video-plus-outline" size={28} color={BLUE}/><Text style={{color:"#475467",marginTop:5}}>Choose a video (max 50 MB)</Text></TouchableOpacity>}
+        <TextInput value={reelCaption} onChangeText={setReelCaption} placeholder="Write a caption..." maxLength={500} multiline style={{minHeight:72,maxHeight:120,borderWidth:1,borderColor:"#D0D5DD",borderRadius:12,padding:12,textAlignVertical:"top",color:"#101828"}}/>
+        <TouchableOpacity disabled={!reelPicked||reelSubmitting} onPress={()=>void publishReel()} style={{height:48,borderRadius:24,backgroundColor:BLUE,alignItems:"center",justifyContent:"center",marginTop:14,opacity:!reelPicked||reelSubmitting?0.45:1}}><Text style={{color:"#FFFFFF",fontWeight:"800"}}>{reelSubmitting?"Publishing…":"Publish Reel"}</Text></TouchableOpacity>
+      </View></View>
+    </Modal>
     {profileEditorOpen ? <View style={s.profileEditorOverlay}>
       <View style={s.profileEditorPanel}>
         <View style={s.profileEditorHeader}>
@@ -2100,6 +2295,18 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   </View>;
 }
 
+function postRelativeTime(value:string) {
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return "Unknown date";
+  const elapsed = Math.max(0, Date.now() - timestamp);
+  const minutes = Math.floor(elapsed / 60000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return minutes + "m";
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours + "h";
+  return new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
 function notificationRelativeTime(value:string) {
   const elapsed = Math.max(0,Date.now()-new Date(value).getTime());
   const minutes = Math.floor(elapsed/60000);
@@ -2158,21 +2365,29 @@ function NotificationRow({ alert, actorName, avatarUri, disabled, onPress, onMar
 }
 
 function NativeVideoPlayer({uri}:{uri:string}) {
-  const [isOpen,setIsOpen] = useState(false);
   return (
     <View style={s.videoFrame}>
-      {isOpen
-        ? <>
-            <VideoSurface uri={uri} />
-            <TouchableOpacity accessibilityRole="button" onPress={() => setIsOpen(false)} style={s.closeVideo}>
-              <Text style={s.closeVideoText}>Close video</Text>
-            </TouchableOpacity>
-          </>
-        : <View style={s.videoPlaceholder}>
-            <Action icon="play-circle-outline" title="Play video" secondary onPress={() => setIsOpen(true)} />
-          </View>}
+      <VideoSurface uri={uri} />
     </View>
   );
+}
+
+function ReelVideoItem({reel,authorName,active,height,liked,likeCount,commentCount,onLike,onComment,onShare}:{reel:Reel;authorName:string;active:boolean;height:number;liked:boolean;likeCount:number;commentCount:number;onLike:()=>void;onComment:()=>void;onShare:()=>void}) {
+  const player = useVideoPlayer(reel.video_url, instance => { instance.loop = true; });
+  useEffect(() => { if(active) player.play(); else player.pause(); return () => {player.pause();}; }, [active,player]);
+  return <View style={{width:"100%",height,backgroundColor:"#000000",justifyContent:"center"}}>
+    <VideoView player={player} style={{width:"100%",height:"100%"}} nativeControls={false} contentFit="cover"/>
+    <View pointerEvents="none" style={{position:"absolute",left:18,right:82,bottom:Platform.OS==="android"?42:58}}>
+      <Text style={{fontSize:15,fontWeight:"800",color:"#FFFFFF",textShadowColor:"#000000",textShadowRadius:5}}>{authorName}</Text>
+      {reel.caption?.trim()?<Text numberOfLines={4} style={{fontSize:14,lineHeight:20,color:"#FFFFFF",marginTop:7,textShadowColor:"#000000",textShadowRadius:5}}>{reel.caption}</Text>:null}
+      <Text style={{fontSize:11,color:"#FFFFFF",opacity:0.85,marginTop:9}}>Swipe up for next · Swipe down for previous</Text>
+    </View>
+    <View style={{position:"absolute",right:14,bottom:Platform.OS==="android"?112:128,alignItems:"center",gap:22}}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={liked?"Unlike Reel":"Like Reel"} onPress={onLike} style={{alignItems:"center",gap:4}}><MaterialCommunityIcons name={liked?"heart":"heart-outline"} size={31} color={liked?"#FF3B5C":"#FFFFFF"}/><Text style={{fontSize:12,fontWeight:"800",color:"#FFFFFF"}}>{likeCount}</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comment on Reel" onPress={onComment} style={{alignItems:"center",gap:4}}><MaterialCommunityIcons name="comment-outline" size={29} color="#FFFFFF"/><Text style={{fontSize:12,fontWeight:"800",color:"#FFFFFF"}}>{commentCount}</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share Reel" onPress={onShare} style={{alignItems:"center",gap:4}}><MaterialCommunityIcons name="share-outline" size={29} color="#FFFFFF"/><Text style={{fontSize:12,fontWeight:"800",color:"#FFFFFF"}}>Share</Text></TouchableOpacity>
+    </View>
+  </View>;
 }
 
 function VideoSurface({uri}:{uri:string}) {
@@ -2269,7 +2484,7 @@ function EndPostSkeleton() {
   </View>;
 }
 
-function VoiceReplyPlayer({uri}:{uri:string}) {
+function VoiceReplyPlayer({uri,outgoing=false}:{uri:string;outgoing?:boolean}) {
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
   const [sourceLoaded,setSourceLoaded] = useState(false);
@@ -2297,14 +2512,18 @@ function VoiceReplyPlayer({uri}:{uri:string}) {
   const progress = duration > 0 ? Math.min(1,current/duration) : 0;
   const secondsLabel = (value:number) => Math.floor(value/60)>0 ? Math.floor(value/60)+":"+String(Math.floor(value%60)).padStart(2,"0") : Math.floor(value)+"s";
   return (
-    <View style={s.voicePlayer}>
+    <View style={[s.voicePlayer,outgoing?s.voicePlayerOutgoing:s.voicePlayerIncoming]}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={status.playing?"Pause voice comment":"Play voice comment"} disabled={status.isBuffering} onPress={()=>void togglePlayback()} style={s.voicePlayButton}>
-        <MaterialCommunityIcons name={status.isBuffering?"loading":status.playing?"pause":"play"} size={17} color="#FFFFFF"/>
+        <MaterialCommunityIcons name={status.isBuffering?"loading":status.playing?"pause":"play"} size={20} color={outgoing?"#FFFFFF":"#1C1E21"}/>
       </TouchableOpacity>
       <View style={s.voiceWave}>
-        {Array.from({length:18},(_,index)=><View key={index} style={[s.voiceWaveBar,{height:[6,10,13,8,15,10,17,8,12,16,9,14,7,13,10,16,8,11][index],backgroundColor:index/18<=progress?BLUE:"#C5CDD8"}]}/>)}
+        {Array.from({length:18},(_,index)=>{
+          const passed=index/18<=progress;
+          const base=outgoing?"#FFFFFF":"#1C1E21";
+          return <View key={index} style={[s.voiceWaveBar,{height:[6,10,13,8,15,10,17,8,12,16,9,14,7,13,10,16,8,11][index],backgroundColor:base,opacity:status.playing&&!passed?0.48:1}]}/>;
+        })}
       </View>
-      <Text style={s.voiceDuration}>{playbackError?"Error":status.isLoaded?secondsLabel(Math.max(0,duration-current)):status.isBuffering?"…":"Voice"}</Text>
+      <Text style={[s.voiceDuration,outgoing&&s.voiceDurationOutgoing]}>{playbackError?"Error":status.isLoaded?secondsLabel(Math.max(0,duration-current)):status.isBuffering?"…":"Voice"}</Text>
     </View>
   );
 }
@@ -2318,12 +2537,16 @@ const s=StyleSheet.create({
  storiesSection:{backgroundColor:"#FFFFFF",paddingTop:10,paddingBottom:12,borderBottomWidth:7,borderBottomColor:"#F0F2F5"},
  storiesTrack:{paddingHorizontal:12,gap:9},
  storyCard:{width:112,height:190,borderRadius:12,overflow:"hidden",backgroundColor:"#E4E6EB",position:"relative"},
+ storyCreateCard:{width:110,height:170,borderWidth:1,borderColor:"#E4E6EB",backgroundColor:"#FFFFFF"},
+ storyEmptyCard:{width:170,height:170,borderRadius:12,borderWidth:1,borderStyle:"dashed",borderColor:"#DADCE0",backgroundColor:"#FAFBFF",alignItems:"center",justifyContent:"center",paddingHorizontal:14,gap:8},
+ storyEmptyTitle:{fontSize:12,fontWeight:"800",color:"#344054",textAlign:"center"},
+ storyEmptyText:{fontSize:11,lineHeight:15,color:"#667085",textAlign:"center"},
  storyCardImage:{width:"100%",height:"100%"},
- storyCreateImage:{height:132,backgroundColor:"#D3E3FD"},
+ storyCreateImage:{height:112,backgroundColor:"#D3E3FD"},
  storyCreateFallback:{flex:1,alignItems:"center",justifyContent:"center",backgroundColor:"#D3E3FD"},
  storyCreateInitial:{fontSize:40,fontWeight:"800",color:BLUE},
- storyCreateFooter:{height:58,backgroundColor:"#FFFFFF",alignItems:"center",justifyContent:"flex-end",paddingBottom:9},
- storyCreatePlus:{position:"absolute",top:-18,width:38,height:38,borderRadius:19,backgroundColor:BLUE,borderWidth:4,borderColor:"#FFFFFF",alignItems:"center",justifyContent:"center"},
+ storyCreateFooter:{height:58,position:"relative",backgroundColor:"#FFFFFF",alignItems:"center",justifyContent:"flex-end",paddingBottom:9},
+ storyCreatePlus:{position:"absolute",top:-19,width:38,height:38,borderRadius:19,backgroundColor:BLUE,borderWidth:4,borderColor:"#FFFFFF",alignItems:"center",justifyContent:"center",zIndex:2,elevation:2},
  storyCreateLabel:{fontSize:12,fontWeight:"700",color:"#1F1F1F",marginTop:7},
  storyVideoPreview:{flex:1,alignItems:"center",justifyContent:"center",backgroundColor:"#1F2937"},
  storyCountBadge:{position:"absolute",top:9,left:9,minWidth:23,height:23,paddingHorizontal:6,borderRadius:12,backgroundColor:BLUE,borderWidth:2,borderColor:"#FFFFFF",alignItems:"center",justifyContent:"center"},
@@ -2372,7 +2595,7 @@ discoveryProgressTrack:{height:8,borderRadius:5,backgroundColor:"#E4E6EB",overfl
 discoveryProgressFill:{height:8,borderRadius:5,backgroundColor:BLUE},
 socialFeatureModalOverlay:{position:"absolute",top:0,left:0,right:0,bottom:0,zIndex:120,elevation:120,justifyContent:"flex-end"},
 socialFeatureModalBackdrop:{position:"absolute",top:0,left:0,right:0,bottom:0,backgroundColor:"rgba(0,0,0,0.5)"},
-socialFeatureModalPanel:{maxHeight:"92%",backgroundColor:"#FFFFFF",borderTopLeftRadius:20,borderTopRightRadius:20,paddingHorizontal:18,paddingTop:10,paddingBottom:24},
+socialFeatureModalPanel:{maxHeight:"92%",backgroundColor:"#FFFFFF",borderTopLeftRadius:28,borderTopRightRadius:28,paddingHorizontal:18,paddingTop:10,paddingBottom:24},
 socialFeatureModalHandle:{width:38,height:4,borderRadius:2,backgroundColor:"#D0D5DD",alignSelf:"center",marginBottom:12},
 socialFeatureModalHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:10},
 socialFeatureModalTitle:{flex:1,fontSize:19,fontWeight:"900",color:"#1C1E21"},
