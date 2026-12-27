@@ -152,21 +152,12 @@ export default function NativeDeveloperProfileScreen({
   return (
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backRow}>
+          <Ionicons name="arrow-back" size={21} color="#263449" />
+          <Text style={styles.backText}>Back</Text>
+        </TouchableOpacity>
         <View style={styles.banner}>
           {coverUrl ? <Image source={{ uri: coverUrl }} style={styles.coverImage} resizeMode="cover" /> : <View style={styles.coverFallback} />}
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={23} color="#FFFFFF" />
-          </TouchableOpacity>
-          {currentUserId !== developerId ? <View style={styles.coverActions}>
-            <TouchableOpacity accessibilityRole="button" disabled={followBusy} onPress={() => void toggleFollow()} style={[styles.followButton, following && styles.followingButton]}>
-              <Text style={[styles.followText, following && styles.followingText]}>
-                {followBusy ? "Please wait…" : following ? "Following" : "Follow"}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" onPress={() => setMessageOpen(true)} style={styles.messageButton}>
-              <Text style={styles.messageText}>Message</Text>
-            </TouchableOpacity>
-          </View> : null}
         </View>
 
         <View style={styles.avatarRow}>
@@ -181,6 +172,16 @@ export default function NativeDeveloperProfileScreen({
             {profile?.kyc_status === "approved" ? <MaterialCommunityIcons accessibilityLabel="Verified developer" name="check-decagram" size={22} color="#0875DF" /> : null}
           </View>
         </View>
+        {currentUserId !== developerId ? <View style={styles.profileActions}>
+          <TouchableOpacity accessibilityRole="button" disabled={followBusy} onPress={() => void toggleFollow()} style={[styles.followButton, following && styles.followingButton]}>
+            <Text style={[styles.followText, following && styles.followingText]}>
+              {followBusy ? "Please wait…" : following ? "Following" : "Follow"}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => setMessageOpen(true)} style={styles.messageButton}>
+            <Text style={styles.messageText}>Message</Text>
+          </TouchableOpacity>
+        </View> : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>About</Text>
@@ -232,11 +233,12 @@ export default function NativeDeveloperProfileScreen({
 const styles = StyleSheet.create({
   root: { flex: 1, minHeight: 0, backgroundColor: "#FFFFFF" },
   content: { paddingBottom: 36 },
+  backRow: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, backgroundColor: "#FFFFFF" },
+  backText: { color: "#263449", fontFamily: "Roboto", fontSize: 14, fontWeight: "600" },
   banner: { width: "100%", height: 220, position: "relative", backgroundColor: "#E8F0FE", overflow: "hidden" },
   coverImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
   coverFallback: { ...StyleSheet.absoluteFillObject, backgroundColor: "#E8F0FE" },
-  backButton: { position: "absolute", top: 8, left: 8, zIndex: 5, width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" },
-  coverActions: { position: "absolute", right: 14, bottom: 12, zIndex: 5, flexDirection: "row", alignItems: "center", gap: 8 },
+  profileActions: { flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 16, paddingTop: 12 },
   followButton: { minHeight: 40, minWidth: 86, paddingHorizontal: 16, borderRadius: 999, backgroundColor: "#E8F0FE", alignItems: "center", justifyContent: "center" },
   followText: { color: BLUE, fontSize: 13, fontWeight: "700" },
   followingButton: { backgroundColor: "#FFFFFF" },
