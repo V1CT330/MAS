@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, BackHandler, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, AppState, BackHandler, ToastAndroid, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import NativePublishingScreen from "./NativePublishingScreen";
@@ -117,6 +117,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   const [switchingMode, setSwitchingMode] = useState(false);
   const previousAppState = useRef(AppState.currentState);
   const loadGeneration = useRef(0);
+  const lastRootBackPress = useRef(0);
 
   const load = useCallback(async () => {
     const requestId = ++loadGeneration.current;
@@ -200,17 +201,22 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       else {
         const listingRows = (listingResult.data ?? []) as Product[];
         setProducts(listingRows);
-        const iconPairs = await Promise.all(listingRows.slice(0, 5).map(async (product) => {
-          if (!product.icon_url) return [product.id, ""] as const;
-          if (product.icon_url.startsWith("http://") || product.icon_url.startsWith("https://")) return [product.id, product.icon_url] as const;
-          try {
-            const { data } = await supabase.storage.from("app-assets").createSignedUrl(product.icon_url, 60 * 60);
-            return [product.id, data?.signedUrl ?? ""] as const;
-          } catch {
-            return [product.id, ""] as const;
-          }
-        }));
-        if (requestId !== loadGeneration.current) return;
+        const iconPairs: Array<readonly [string, string]> = [];
+        for (let offset = 0; offset < listingRows.length; offset += 8) {
+          const batch = await Promise.all(listingRows.slice(offset, offset + 8).map(async (product) => {
+            if (!product.icon_url) return [product.id, ""] as const;
+            if (product.icon_url.startsWith("https://")) return [product.id, product.icon_url] as const;
+            if (product.icon_url.startsWith("http://")) return [product.id, ""] as const;
+            try {
+              const { data, error } = await supabase.storage.from("app-assets").createSignedUrl(product.icon_url, 60 * 60);
+              return [product.id, error ? "" : data?.signedUrl ?? ""] as const;
+            } catch {
+              return [product.id, ""] as const;
+            }
+          }));
+          iconPairs.push(...batch);
+          if (requestId !== loadGeneration.current) return;
+        }
         setProductIconUrls(Object.fromEntries(iconPairs.filter((entry) => Boolean(entry[1]))));
       }
       if (statsResult.error) { dashboardErrors.push("Analytics: " + statsResult.error.message); }
@@ -241,22 +247,31 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       if (menuOpen) {
+        lastRootBackPress.current = 0;
         setMenuOpen(false);
         return true;
       }
-      if (activeWorkflow === "social") return false;
+      if (activeWorkflow === "social") { lastRootBackPress.current = 0; return false; }
       if (activeWorkflow === "listing") {
+        lastRootBackPress.current = 0;
         setActiveListingId(null);
         setActiveWorkflow(listingReturnWorkflow);
         if (listingReturnWorkflow === "dashboard") void load();
         return true;
       }
       if (activeWorkflow !== "dashboard") {
+        lastRootBackPress.current = 0;
         setActiveWorkflow("dashboard");
         void load();
         return true;
       }
-      onExit();
+      const now = Date.now();
+      if (now - lastRootBackPress.current < 2000) {
+        BackHandler.exitApp();
+      } else {
+        lastRootBackPress.current = now;
+        ToastAndroid.show("Press back again to exit", ToastAndroid.SHORT);
+      }
       return true;
     });
     return () => subscription.remove();
@@ -434,7 +449,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
 
   if (userId && authorizedUserId === userId && activeWorkflow === "publishing") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativePublishingScreen onSaved={(listing) => { openListingFrom(listing.id, "dashboard"); void load(); }} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "analytics") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeAnalyticsScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} /></View></View>;
-  if (activeWorkflow === "social") return <View style={styles.socialFullScreen}><SocialScreen exitLabel="Developer Mode" onOpenListing={(slug) => { const match = products.find((product) => product.id === slug || product.name === slug); if (match) openListingFrom(match.id, "dashboard"); }} onRequireAuth={() => setError("Sign in again to continue using Social.")} onExit={() => { setMenuOpen(false); setActiveWorkflow("dashboard"); }} /></View>;
+  if (activeWorkflow === "social" && userId && authorizedUserId === userId) return <View style={styles.socialFullScreen}><SocialScreen exitLabel="Developer Mode" onOpenListing={(slug) => { const match = products.find((product) => product.id === slug || product.slug === slug || product.name === slug); if (match) openListingFrom(match.id, "dashboard"); }} onRequireAuth={() => setError("Sign in again to continue using Social.")} onExit={() => { setMenuOpen(false); setActiveWorkflow("dashboard"); }} /></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "profile") return <View style={styles.childScreen}><View style={styles.childContent}><NativeDeveloperProfileScreen developerId={userId} onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onOpenListing={(listing) => openListingFrom(listing.id, "profile")} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "inbox") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeDeveloperInboxScreen onBack={() => setActiveWorkflow("dashboard")} /></View></View>;
   if (userId && authorizedUserId === userId && activeWorkflow === "quality") return <View style={styles.childScreen}>{shellHeader}<View style={styles.childContent}><NativeQualityScreen onBack={() => { setActiveWorkflow("dashboard"); void load(); }} onStartListing={() => setActiveWorkflow("publishing")} onSelectListing={(listingId) => openListingFrom(listingId, "quality")} /></View></View>;
@@ -735,7 +750,7 @@ const styles = StyleSheet.create({
   menuGlyphLine: { width: 32, height: 3, borderRadius: 2, backgroundColor: "#263449" },
   drawerOverlay: { flex: 1, flexDirection: "row", backgroundColor: "rgba(32,33,36,0.72)" },
   drawerScrim: { flex: 1 },
-  drawerPanel: { width: "72%", maxWidth: 320, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 16, paddingHorizontal: 0, paddingBottom: 12, elevation: 8 },
+  drawerPanel: { width: "72%", maxWidth: 320, height: "100%", backgroundColor: "#FFFFFF", paddingTop: 16, paddingHorizontal: 0, paddingBottom: 12, borderTopRightRadius: 28, borderBottomRightRadius: 28, overflow: "hidden", elevation: 8 },
   drawerHeader: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 8 },
   drawerBrand: { flexDirection: "row", alignItems: "center", gap: 8, flex: 1 },
   drawerBrandImage: { width: 24, height: 24 },
@@ -856,7 +871,7 @@ const styles = StyleSheet.create({
   refreshNotice: { flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 4, paddingVertical: 8 },
   refreshNoticeText: { fontFamily: "Roboto", color: "#667085", fontSize: 12, fontWeight: "600" },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.38)" },
-  modalCard: { backgroundColor: "#FFFFFF", borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 28 },
+  modalCard: { backgroundColor: "#FFFFFF", borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 28 },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   modalTitle: { fontFamily: "Roboto", color: "#667085", fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8 },
   modalClose: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
