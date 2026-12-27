@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { ActivityIndicator, Animated, AppState, BackHandler, ToastAndroid, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Animated, AppState, BackHandler, ToastAndroid, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, ScrollView, FlatList, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder } from "expo-audio";
@@ -103,6 +103,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const [profileMediaBusy, setProfileMediaBusy] = useState<"avatar"|"cover"|null>(null);
   const [profileStats, setProfileStats] = useState<Record<string,{posts:number|null;friends:number|null;listings:number|null;apps:number|null}>>({});
   const [focusedPostId, setFocusedPostId] = useState<string | null>(null);
+  const [reelsOpen, setReelsOpen] = useState(false);
+  const [activeReelIndex, setActiveReelIndex] = useState(0);
   const [focusedCommentId, setFocusedCommentId] = useState<string | null>(null);
   const [section, setSection] = useState<"Feed" | "Friends" | "Messages" | "Notifications" | "Search" | "Find Investors" | "Monetization" | "My profile" | "Collabo" | "Grants" | "Crowdfund">("Feed");
   const [collaboFilter,setCollaboFilter] = useState("All");
@@ -1328,7 +1330,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
           {activePostMenu===post.id?<View style={s.postMenu}><TouchableOpacity onPress={()=>setActivePostMenu(null)}><Text style={s.postMenuText}>Close</Text></TouchableOpacity></View>:null}
           {post.body ? <TouchableOpacity activeOpacity={0.85} disabled={!!focusedPostId} onPress={() => {setProfilePage(null);setSection("Feed");setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Text style={[s.postBody,!post.media_url && (post.body.length <= 100 ? s.postTextOnlyShort : post.body.length <= 280 ? s.postTextOnlyMedium : s.postTextOnlyLong)]}>{post.body}</Text></TouchableOpacity> : null}
           {post.media_url && post.media_type === "image" ? <TouchableOpacity activeOpacity={0.9} disabled={!!focusedPostId} onPress={() => {setProfilePage(null);setSection("Feed");setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}}><Image source={{uri:post.media_url}} style={[s.postImage,s.profilePostImage]} resizeMode="cover" /></TouchableOpacity> : null}
-          {post.media_url && post.media_type === "video" ? <NativeVideoPlayer uri={post.media_url} /> : null}
+          {post.media_url && post.media_type === "video" ? <TouchableOpacity activeOpacity={0.95} accessibilityRole="button" accessibilityLabel="Open video reels" onPress={()=>{const videoPosts=posts.filter(item=>item.media_url&&item.media_type==="video"&&!hiddenPostIds.has(item.id));const index=videoPosts.findIndex(item=>item.id===post.id);setActiveReelIndex(Math.max(0,index));setReelsOpen(true);}}><NativeVideoPlayer uri={post.media_url} /></TouchableOpacity> : null}
           <View style={s.reactionBar}>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={liked ? "Unlike post" : "Like post"} disabled={busy} onPress={()=>void toggleLike(post.id)} style={s.reactionButton}><MaterialCommunityIcons name="thumb-up-outline" size={19} color={liked?BLUE:"#65676B"} /></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={"Open comments for " + name(post.author_id) + "'s post"} onPress={()=>{setProfilePage(null);setSection("Feed");setFocusedPostId(post.id);setCommentTarget({postId:post.id,parentId:null});}} style={s.reactionButton}><MaterialCommunityIcons name="comment-account-outline" size={20} color="#65676B" /></TouchableOpacity>
@@ -2005,6 +2007,29 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     </View> : null}
     
     </KeyboardAvoidingView>
+    <Modal visible={reelsOpen} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={()=>setReelsOpen(false)}>
+      <View style={{flex:1,backgroundColor:"#000000"}}>
+        <FlatList
+          data={posts.filter(post=>post.media_url&&post.media_type==="video"&&!hiddenPostIds.has(post.id))}
+          keyExtractor={item=>item.id}
+          pagingEnabled
+          snapToInterval={Dimensions.get("window").height}
+          decelerationRate="fast"
+          showsVerticalScrollIndicator={false}
+          initialScrollIndex={activeReelIndex}
+          getItemLayout={(_,index)=>({length:Dimensions.get("window").height,offset:Dimensions.get("window").height*index,index})}
+          windowSize={3}
+          onMomentumScrollEnd={event=>setActiveReelIndex(Math.max(0,Math.min(posts.filter(post=>post.media_url&&post.media_type==="video"&&!hiddenPostIds.has(post.id)).length-1,Math.round(event.nativeEvent.contentOffset.y/Dimensions.get("window").height))))}
+          renderItem={({item,index})=><ReelVideoItem post={item} authorName={name(item.author_id)} active={index===activeReelIndex} height={Dimensions.get("window").height}/>}
+        />
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close reels" onPress={()=>setReelsOpen(false)} style={{position:"absolute",top:Platform.OS==="android"?38:54,left:14,width:42,height:42,borderRadius:21,backgroundColor:"rgba(0,0,0,0.42)",alignItems:"center",justifyContent:"center",zIndex:5}}>
+          <MaterialCommunityIcons name="close" size={26} color="#FFFFFF"/>
+        </TouchableOpacity>
+        <View pointerEvents="none" style={{position:"absolute",top:Platform.OS==="android"?45:61,right:16,backgroundColor:"rgba(0,0,0,0.35)",borderRadius:14,paddingHorizontal:10,paddingVertical:5}}>
+          <Text style={{fontSize:11,fontWeight:"800",color:"#FFFFFF"}}>REELS</Text>
+        </View>
+      </View>
+    </Modal>
     {profileEditorOpen ? <View style={s.profileEditorOverlay}>
       <View style={s.profileEditorPanel}>
         <View style={s.profileEditorHeader}>
@@ -2185,6 +2210,25 @@ function NativeVideoPlayer({uri}:{uri:string}) {
   return (
     <View style={s.videoFrame}>
       <VideoSurface uri={uri} />
+    </View>
+  );
+}
+
+function ReelVideoItem({post,authorName,active,height}:{post:Post;authorName:string;active:boolean;height:number}) {
+  const player = useVideoPlayer(post.media_url || "", instance => { instance.loop = true; });
+  useEffect(() => {
+    if (active) player.play();
+    else player.pause();
+    return () => { player.pause(); };
+  }, [active,player]);
+  return (
+    <View style={{width:"100%",height,backgroundColor:"#000000",justifyContent:"center"}}>
+      <VideoView player={player} style={{width:"100%",height:"100%"}} nativeControls={false} contentFit="contain"/>
+      <View pointerEvents="none" style={{position:"absolute",left:18,right:18,bottom:42}}>
+        <Text style={{fontSize:15,fontWeight:"800",color:"#FFFFFF",textShadowColor:"#000000",textShadowRadius:5}}>{authorName}</Text>
+        {post.body?.trim()?<Text numberOfLines={4} style={{fontSize:14,lineHeight:20,color:"#FFFFFF",marginTop:7,textShadowColor:"#000000",textShadowRadius:5}}>{post.body}</Text>:null}
+        <Text style={{fontSize:11,color:"#FFFFFF",opacity:0.8,marginTop:9}}>Swipe up for next · Swipe down for previous</Text>
+      </View>
     </View>
   );
 }
