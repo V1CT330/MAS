@@ -1,6 +1,10 @@
 name: MAS Android APK Build
 
 on:
+  push:
+    branches:
+      - main
+    if: ${{ github.event.head_commit.message == 'Trigger one-time MAS production APK build' }}
   workflow_dispatch: {}
 
 jobs:
