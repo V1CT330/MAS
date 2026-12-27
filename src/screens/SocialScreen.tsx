@@ -83,7 +83,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const [commentImage, setCommentImage] = useState<PickedMedia | null>(null);
   const [isRecordingComment, setIsRecordingComment] = useState(false);
   const [commentVoiceMode, setCommentVoiceMode] = useState(false);
-  const commentComposerReveal = useRef(new Animated.Value(1)).current;
+  const commentComposerShift = useRef(new Animated.Value(0)).current;
   const commentRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [messageDraft, setMessageDraft] = useState("");
   const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
@@ -172,10 +172,10 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const loadGeneration = useRef(0);
   const activeUserId = useRef<string | null>(null);
 
-  const animateCommentVoiceMode = useCallback((collapsed: boolean) => {
-    setCommentVoiceMode(collapsed);
-    Animated.timing(commentComposerReveal, { toValue: collapsed ? 0 : 1, duration: 190, useNativeDriver: false }).start();
-  }, [commentComposerReveal]);
+  const animateCommentVoiceMode = useCallback((voiceMode: boolean) => {
+    setCommentVoiceMode(voiceMode);
+    Animated.timing(commentComposerShift, { toValue: voiceMode ? 12 : 0, duration: 190, useNativeDriver: true }).start();
+  }, [commentComposerShift]);
   const commentComposerPanResponder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_event, gesture) =>
       Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.2,
@@ -1367,15 +1367,15 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
                 <Text style={s.commentReplyingText}>Replying to {name(comments.find(item => item.id === commentTarget.parentId)?.author_id ?? "")}</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Cancel reply" onPress={() => setCommentTarget({postId:post.id,parentId:null})} style={s.commentReplyingDismiss}><MaterialCommunityIcons name="close" size={15} color="#65676B"/></TouchableOpacity>
               </View> : null}
-              <View style={s.commentComposer} {...commentComposerPanResponder.panHandlers}>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach audio" disabled={busy} onPress={() => void chooseVoice()} style={s.commentAttachButton}><MaterialCommunityIcons name="paperclip" size={19} color={commentAudio ? BLUE : "#65676B"}/></TouchableOpacity>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Attach picture to comment" disabled={busy} onPress={() => void chooseCommentImage()} style={s.commentAttachButton}><MaterialCommunityIcons name="image-plus-outline" size={21} color={commentImage ? BLUE : "#65676B"}/></TouchableOpacity>
-                <Animated.View style={[s.commentComposerPill,{flex:commentComposerReveal,opacity:commentComposerReveal}]}>
+              <View style={s.commentComposer}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={commentVoiceMode ? (isRecordingComment ? "Stop voice recording" : "Start voice comment recording") : "Attach picture to comment"} disabled={busy} onPress={() => commentVoiceMode ? void recordCommentVoice() : void chooseCommentImage()} style={s.commentAttachButton}>
+                  <MaterialCommunityIcons name={commentVoiceMode ? (isRecordingComment ? "microphone" : "microphone-outline") : "image-plus-outline"} size={21} color={isRecordingComment ? "#D93025" : commentImage || commentAudio ? BLUE : "#65676B"}/>
+                </TouchableOpacity>
+                <Animated.View {...commentComposerPanResponder.panHandlers} style={[s.commentComposerPill,{transform:[{translateX:commentComposerShift}]}]}>
                   <TextInput value={commentDraft} onChangeText={setCommentDraft} maxLength={1000} placeholder={commentTarget.parentId?"Write a reply…":"Write a comment…"} placeholderTextColor="#65676B" style={s.commentComposerInput} multiline returnKeyType="send" onSubmitEditing={()=>{if(!isRecordingComment&&(commentDraft.trim()||commentAudio||commentImage))void submitComment();}}/>
                 </Animated.View>
-                {commentVoiceMode ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Expand comment field" onPress={() => animateCommentVoiceMode(false)} style={s.commentExpandButton}><MaterialCommunityIcons name="chevron-left" size={20} color="#65676B"/></TouchableOpacity> : null}
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isRecordingComment?"Stop voice recording":(commentDraft.trim()||commentAudio||commentImage)?"Send comment":"Record voice comment"} accessibilityHint={commentVoiceMode?"Slide left to show the comment field":"Slide right to switch to voice recording"} disabled={busy} onPress={()=>{if(isRecordingComment)void recordCommentVoice();else if(commentDraft.trim()||commentAudio||commentImage)void submitComment();else void recordCommentVoice();}} style={[s.commentSendButton,(isRecordingComment||commentDraft.trim()||commentAudio||commentImage)?s.commentSendReady:null]}>
-                  <MaterialCommunityIcons name={isRecordingComment?"stop":(commentDraft.trim()||commentAudio||commentImage)?"send":"microphone-outline"} size={19} color={(isRecordingComment||commentDraft.trim()||commentAudio||commentImage)?"#FFFFFF":BLUE}/>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send comment" disabled={busy || isRecordingComment || !(commentDraft.trim()||commentAudio||commentImage)} onPress={()=>void submitComment()} style={[s.commentSendButton,(commentDraft.trim()||commentAudio||commentImage)?s.commentSendReady:null]}>
+                  <MaterialCommunityIcons name="send" size={19} color={(commentDraft.trim()||commentAudio||commentImage)?"#FFFFFF":BLUE}/>
                 </TouchableOpacity>
                 {commentAudio ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached audio" onPress={()=>setCommentAudio(null)} style={s.commentAudioRemove}><MaterialCommunityIcons name="close-circle" size={17} color="#667085"/></TouchableOpacity> : null}
                 {commentImage ? <View style={s.commentImagePreview}><Image source={{uri:commentImage.uri}} style={s.commentImagePreviewImage}/><TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attached picture" onPress={()=>setCommentImage(null)} style={s.commentImageRemove}><MaterialCommunityIcons name="close-circle" size={18} color="#667085"/></TouchableOpacity></View> : null}
