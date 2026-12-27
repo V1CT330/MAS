@@ -308,8 +308,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     setConnections([]);
     setMessages([]);
     setDismissedFriendIds(new Set());
-    setFriendsFilter("All");
-    setFriendsSearch("");
     setSocialAlerts([]);
     setInvestorDirectory([]);
     setOpportunities([]);
@@ -2862,7 +2860,7 @@ const s=StyleSheet.create({
   searchScreen: {flex:1,backgroundColor:"#FFFFFF"},
   searchTopBar: {minHeight:62,flexDirection:"row",alignItems:"center",gap:8,paddingHorizontal:10,backgroundColor:"#FFFFFF"},
   searchBack: {width:38,height:42,alignItems:"center",justifyContent:"center"},
-  searchSubmit: undefined,
+
   searchField: {flex:1,minWidth:0,maxWidth:640,alignSelf:"center",minHeight:42,flexDirection:"row",alignItems:"center",gap:8,borderWidth:0,borderRadius:999,backgroundColor:"#F0F2F5",paddingHorizontal:13,marginTop:0},
   searchDiscovery: {paddingBottom:24},
   searchSectionHeading: {minHeight:44,flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingHorizontal:16},
@@ -2981,9 +2979,9 @@ const s=StyleSheet.create({
   postImage: {width:"100%",height:300,marginTop:14},
   videoFrame: {width:"100%",height:300,overflow:"hidden",marginTop:14,backgroundColor:"#0B1220"},
   nativeVideo: {width:"100%",height:"100%"},
-  videoPlaceholder: undefined,
-  closeVideo: undefined,
-  closeVideoText: undefined,
+
+
+
   commentRow: {flexDirection:"row",alignItems:"flex-start",gap:8,marginTop:9,paddingHorizontal:10,paddingVertical:5,borderRadius:14,backgroundColor:"transparent"},
   reply: {marginLeft:18},
   commentAvatarWrap: {width:34,height:34,alignItems:"center",justifyContent:"center"},
@@ -3011,7 +3009,7 @@ const s=StyleSheet.create({
   commentImagePreviewImage: {width:"100%",height:"100%",borderRadius:6},
   commentImageRemove: {position:"absolute",right:-7,top:-7,backgroundColor:"#FFFFFF",borderRadius:10},
   commentAttachButton: {width:28,height:34,alignItems:"center",justifyContent:"center"},
-  commentExpandButton: undefined,
+
   commentComposerAvatar: {width:32,height:32},
   commentComposerAvatarImage: {width:32,height:32,borderRadius:16,backgroundColor:"#E4E6EB"},
   commentComposerAvatarFallback: {width:32,height:32,borderRadius:16,alignItems:"center",justifyContent:"center",backgroundColor:"#D3E3FD"},
