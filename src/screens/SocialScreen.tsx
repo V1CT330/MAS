@@ -3271,4 +3271,4 @@ const s=StyleSheet.create({
   friendCompactAction: {flex:1,minHeight:36,paddingHorizontal:7,borderRadius:999,elevation:0},
   friendRequestedPill: {minHeight:36,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:5,paddingHorizontal:9,borderRadius:999,backgroundColor:"#F0F2F5"},
   friendRequestedText: {fontSize:11,fontWeight:"700",color:"#667085"},
-}));
+});
