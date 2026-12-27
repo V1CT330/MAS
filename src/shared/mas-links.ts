@@ -4,8 +4,8 @@ function resourcePath(value: string): string {
   return encodeURIComponent(value.trim());
 }
 
-export function masAppUrl(slug: string): string {
-  return `${MAS_PUBLIC_ORIGIN}/apps/${resourcePath(slug)}`;
+export function masAppUrl(listingId: string): string {
+  return `${MAS_PUBLIC_ORIGIN}/apps/${resourcePath(listingId)}`;
 }
 
 export function masDeveloperUrl(developerId: string): string {
