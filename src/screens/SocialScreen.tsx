@@ -2334,6 +2334,7 @@ function VoiceReplyPlayer({uri,outgoing=false}:{uri:string;outgoing?:boolean}) {
       </View>
       <Text style={[s.voiceDuration,outgoing&&s.voiceDurationOutgoing]}>{playbackError?"Error":status.isLoaded?secondsLabel(Math.max(0,duration-current)):status.isBuffering?"…":"Voice"}</Text>
     </View>
+  );
 }
 
 function Action({title,onPress,disabled,secondary,icon,style}:{title:string;onPress:()=>void;disabled?:boolean;secondary?:boolean;icon?:string;style?:any}) {
