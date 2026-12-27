@@ -17,6 +17,7 @@ import { supabase } from "../lib/supabase";
 import type { StoreListing } from "./StoreScreen";
 import NativeScreenshotGallery from "../components/NativeScreenshotGallery";
 import { Alert } from "../components/MasAlertHost";
+import { masAppUrl } from "../shared/mas-links";
 
 const BLUE = "#0B57D0";
 
@@ -322,7 +323,7 @@ export default function NativeStoreListingDetailScreen({
   const shareListing = async () => {
     await Share.share({
       title: listing.name,
-      message: listing.name + " on Malawian App Store" + (listing.tagline ? " — " + listing.tagline : "") + "\nhttps://malawian-app-store-j6pm.vercel.app/apps/" + encodeURIComponent(listing.slug),
+      message: listing.name + " on Malawian App Store" + (listing.tagline ? " — " + listing.tagline : "") + "\n" + masAppUrl(listing.slug),
     });
   };
 
