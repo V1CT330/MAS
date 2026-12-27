@@ -1,4 +1,5 @@
 name: MAS Android APK Build
+# One-time production build trigger; future pushes do not match its commit-message gate.
 
 on:
   push:
