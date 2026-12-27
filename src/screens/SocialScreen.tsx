@@ -8,6 +8,7 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAu
 import { VideoView, useVideoPlayer } from "expo-video";
 import { supabase } from "../lib/supabase";
 import { Alert } from "../components/MasAlertHost";
+import { masDeveloperUrl, masSocialPostUrl } from "../shared/mas-links";
 
 type Profile = { id: string; display_name: string | null; developer_name: string | null; bio?: string | null; avatar_url?: string | null; cover_image_url?: string | null; kyc_status?: string | null };
 type Post = { id: string; author_id: string; body: string; created_at: string; media_url?: string | null; media_type?: string | null };
@@ -694,7 +695,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   };
 
   const shareProfile = async (id:string) => {
-    const message = name(id)+" on MAS\nhttps://malawian-app-store-j6pm.vercel.app\nProfile ID: "+id;
+    const message = name(id)+" on MAS\n"+masDeveloperUrl(id);
     try { await Share.share({message,title:"MAS profile"}); }
     catch(e) { Alert.alert("Could not share profile",e instanceof Error?e.message:"Please try again."); }
   };
@@ -751,7 +752,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   };
 
   const sharePost = async (post: Post) => {
-    const postUrl = `https://malawian-app-store-j6pm.vercel.app/console/social-post/${encodeURIComponent(post.id)}`;
+    const postUrl = masSocialPostUrl(post.id);
     const message = [post.body.trim(), postUrl].filter(Boolean).join("\n\n");
     try {
       await Share.share({ message, title: "MAS post" });
