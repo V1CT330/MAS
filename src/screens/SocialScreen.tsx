@@ -306,6 +306,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     setConnections([]);
     setMessages([]);
     setDismissedFriendIds(new Set());
+    setFriendsFilter("All");
+    setFriendsSearch("");
     setSocialAlerts([]);
     setInvestorDirectory([]);
     setOpportunities([]);
