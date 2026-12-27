@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import {
   ActivityIndicator,
   BackHandler,
+  ToastAndroid,
   Image,
   Linking,
   type ImageStyle,
@@ -125,6 +126,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   const loadGeneration = useRef(0);
   const trackedSponsoredImpressions = useRef(new Set<string>());
   const navigationHistory = useRef<StoreNavigationState[]>([]);
+  const lastRootBackPress = useRef(0);
 
   const navigateTo = useCallback((next: StoreNavigationState) => {
     navigationHistory.current.push({ selected, activeShelf, developerProfileId });
@@ -149,6 +151,7 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
   const goBack = useCallback((): boolean => {
     const previous = navigationHistory.current.pop();
     if (previous) {
+      lastRootBackPress.current = 0;
       setSelected(previous.selected);
       setActiveShelf(previous.activeShelf);
       setDeveloperProfileId(previous.developerProfileId);
@@ -156,32 +159,45 @@ export default function StoreScreen({ search, onSearchChange, onRequireAuth, ini
       return true;
     }
     if (developerProfileId) {
+      lastRootBackPress.current = 0;
       setDeveloperProfileId(null);
       if (!selected) onListingClosed?.();
       return true;
     }
     if (selected) {
+      lastRootBackPress.current = 0;
       setSelected(null);
       onListingClosed?.();
       return true;
     }
     if (activeShelf) {
+      lastRootBackPress.current = 0;
       setActiveShelf(null);
       return true;
     }
     if (search.trim()) {
+      lastRootBackPress.current = 0;
       onSearchChange("");
       return true;
     }
     if (category !== "All") {
+      lastRootBackPress.current = 0;
       setCategory("All");
       return true;
     }
     if (kind !== "all") {
+      lastRootBackPress.current = 0;
       setKind("all");
       return true;
     }
-    return false;
+    const now = Date.now();
+    if (now - lastRootBackPress.current < 2000) {
+      BackHandler.exitApp();
+    } else {
+      lastRootBackPress.current = now;
+      ToastAndroid.show("Press back again to exit", ToastAndroid.SHORT);
+    }
+    return true;
   }, [activeShelf, category, developerProfileId, kind, onListingClosed, onSearchChange, search, selected]);
   const loadListings = useCallback(async () => {
     const requestId = ++loadGeneration.current;
