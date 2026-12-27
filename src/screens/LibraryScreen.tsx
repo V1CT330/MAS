@@ -186,7 +186,7 @@ export default function LibraryScreen() {
     {loading ? <ActivityIndicator color={BLUE} style={{ marginTop: 28 }} /> : null}
     {!loading && !userId ? <View style={styles.empty}><Text style={styles.title}>Your library</Text><Text style={styles.subtitle}>Sign in to your MAS account to sync installed apps, saved listings and download history.</Text></View> : null}
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-    {notice ? <Text accessibilityRole="status" style={styles.notice}>{notice}</Text> : null}
+    {notice ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text> : null}
 
     {!loading && userId && tab === "installed" && installed.length === 0 ? <Empty text="Apps you install will appear here." /> : null}
     {!loading && userId && tab === "installed" ? installed.map((row) => {
@@ -235,6 +235,18 @@ export default function LibraryScreen() {
 
     <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Ionicons name="refresh-outline" size={17} color={BLUE} /><Text style={styles.refreshText}>Refresh library</Text></TouchableOpacity>
   </ScrollView>;
+}
+
+function Empty({ text }: { text: string }) {
+  return <View style={styles.empty}><Text style={styles.subtitle}>{text}</Text></View>;
+}
+
+function Button({ label, onPress, disabled, secondary }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) {
+  return (
+    <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: Boolean(disabled) }} disabled={disabled} onPress={onPress} style={[styles.button, secondary && styles.buttonSecondary, disabled && styles.disabled]}>
+      <Text style={[styles.buttonText, secondary && styles.buttonTextSecondary]}>{label}</Text>
+    </TouchableOpacity>
+  );
 }
 
 const styles = StyleSheet.create({
