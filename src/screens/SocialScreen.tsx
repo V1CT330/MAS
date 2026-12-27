@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ActivityIndicator, Animated, AppState, BackHandler, ToastAndroid, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, ScrollView, FlatList, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import { File as ExpoFile } from "expo-file-system";
 import * as DocumentPicker from "expo-document-picker";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder } from "expo-audio";
 import { VideoView, useVideoPlayer } from "expo-video";
@@ -53,6 +54,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const [userId, setUserId] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [ownAvatarUrl, setOwnAvatarUrl] = useState<string | null>(null);
+  const [storyAvatarFailed, setStoryAvatarFailed] = useState(false);
   const [profileAvatarUrls, setProfileAvatarUrls] = useState<Record<string, string>>({});
   const [profileCoverUrls, setProfileCoverUrls] = useState<Record<string, string>>({});
   const [posts, setPosts] = useState<Post[]>([]);
@@ -918,13 +920,12 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     setStorySubmitting(true); setError("");
     let uploadedPath: string | null = null;
     try {
-      const response = await fetch(storyPicked.uri);
-      if (!response.ok) throw new Error("Could not read the selected story media.");
-      const blob = await response.blob();
-      if (!blob.size || blob.size > MAX_MEDIA) throw new Error("Story media must be larger than 0 bytes and no larger than 50 MB.");
+      const mediaFile = new ExpoFile(storyPicked.uri);
+      const mediaBytes = await mediaFile.bytes();
+      if (!mediaBytes.byteLength || mediaBytes.byteLength > MAX_MEDIA) throw new Error("Story media must be larger than 0 bytes and no larger than 50 MB.");
       const extension = storyPicked.fileName.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g,"") || (storyPicked.mediaType === "video" ? "mp4" : "jpg");
       uploadedPath = userId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+extension;
-      const { error: uploadError } = await supabase.storage.from("social-stories").upload(uploadedPath,blob,{contentType:storyPicked.mimeType,upsert:false,cacheControl:"3600"});
+      const { error: uploadError } = await supabase.storage.from("social-stories").upload(uploadedPath,mediaBytes,{contentType:storyPicked.mimeType,upsert:false,cacheControl:"3600"});
       if (uploadError) throw uploadError;
       const { error: insertError } = await supabase.from("social_stories").insert({
         user_id:userId, media_url:uploadedPath, media_type:storyPicked.mediaType,
@@ -1600,10 +1601,11 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.storiesTrack}>
             <View style={[s.storyCard,s.storyCreateCard]}>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="View your story" activeOpacity={0.9} onPress={() => {if(storyGroups.some(group=>group.userId===userId)){setActiveStoryUserId(userId);setActiveStoryIndex(0);}}} style={s.storyCreateImage}>
-                {ownAvatar ? <Image source={{uri:ownAvatar}} style={s.storyCardImage} resizeMode="cover" /> : <View style={s.storyCreateFallback}><Text style={s.storyCreateInitial}>{name(userId).slice(0,1).toUpperCase()}</Text></View>}
+                {ownAvatar && !storyAvatarFailed ? <Image source={{uri:ownAvatar}} onError={() => setStoryAvatarFailed(true)} style={s.storyCardImage} resizeMode="cover" /> : <View style={s.storyCreateFallback}><MaterialCommunityIcons name="camera-plus-outline" size={32} color={BLUE} /><Text style={s.storyCreateInitial}>{name(userId).slice(0,1).toUpperCase()}</Text></View>}
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Create a story" activeOpacity={0.9} onPress={() => void pickStoryMedia()} style={s.storyCreateFooter}><View style={s.storyCreatePlus}><MaterialCommunityIcons name="plus" size={21} color="#FFFFFF" /></View><Text style={s.storyCreateLabel}>Create story</Text></TouchableOpacity>
             </View>
+            {storyGroups.filter(group => group.userId !== userId && acceptedIds.has(group.userId)).length === 0 ? <View style={s.storyEmptyCard}><MaterialCommunityIcons name="account-multiple-outline" size={28} color="#7A869A" /><Text style={s.storyEmptyTitle}>No friends’ stories yet</Text><Text style={s.storyEmptyText}>Stories shared by your friends will appear here.</Text></View> : null}
             {storyGroups.filter(group => group.userId !== userId && acceptedIds.has(group.userId)).map(group => {
               const latest = group.stories[group.stories.length-1];
               return <TouchableOpacity key={group.userId} accessibilityRole="button" accessibilityLabel={"View "+name(group.userId)+"'s story"} activeOpacity={0.9} onPress={() => {setActiveStoryUserId(group.userId);setActiveStoryIndex(0);}} style={s.storyCard}>
@@ -2506,6 +2508,9 @@ const s=StyleSheet.create({
  storiesTrack:{paddingHorizontal:12,gap:9},
  storyCard:{width:112,height:190,borderRadius:12,overflow:"hidden",backgroundColor:"#E4E6EB",position:"relative"},
  storyCreateCard:{width:110,height:170,borderWidth:1,borderColor:"#E4E6EB",backgroundColor:"#FFFFFF"},
+ storyEmptyCard:{width:170,height:170,borderRadius:12,borderWidth:1,borderStyle:"dashed",borderColor:"#DADCE0",backgroundColor:"#FAFBFF",alignItems:"center",justifyContent:"center",paddingHorizontal:14,gap:8},
+ storyEmptyTitle:{fontSize:12,fontWeight:"800",color:"#344054",textAlign:"center"},
+ storyEmptyText:{fontSize:11,lineHeight:15,color:"#667085",textAlign:"center"},
  storyCardImage:{width:"100%",height:"100%"},
  storyCreateImage:{height:112,backgroundColor:"#D3E3FD"},
  storyCreateFallback:{flex:1,alignItems:"center",justifyContent:"center",backgroundColor:"#D3E3FD"},
