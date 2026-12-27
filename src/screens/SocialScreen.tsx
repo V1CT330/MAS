@@ -1598,7 +1598,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
         </View> : null}
         {!focusedPostId && section === "Feed" ? <View style={s.storiesSection}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.storiesTrack}>
-            <View style={s.storyCard}>
+            <View style={[s.storyCard,s.storyCreateCard]}>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="View your story" activeOpacity={0.9} onPress={() => {if(storyGroups.some(group=>group.userId===userId)){setActiveStoryUserId(userId);setActiveStoryIndex(0);}}} style={s.storyCreateImage}>
                 {ownAvatar ? <Image source={{uri:ownAvatar}} style={s.storyCardImage} resizeMode="cover" /> : <View style={s.storyCreateFallback}><Text style={s.storyCreateInitial}>{name(userId).slice(0,1).toUpperCase()}</Text></View>}
               </TouchableOpacity>
@@ -2493,12 +2493,13 @@ const s=StyleSheet.create({
  storiesSection:{backgroundColor:"#FFFFFF",paddingTop:10,paddingBottom:12,borderBottomWidth:7,borderBottomColor:"#F0F2F5"},
  storiesTrack:{paddingHorizontal:12,gap:9},
  storyCard:{width:112,height:190,borderRadius:12,overflow:"hidden",backgroundColor:"#E4E6EB",position:"relative"},
+ storyCreateCard:{width:110,height:170,borderWidth:1,borderColor:"#E4E6EB",backgroundColor:"#FFFFFF"},
  storyCardImage:{width:"100%",height:"100%"},
- storyCreateImage:{height:132,backgroundColor:"#D3E3FD"},
+ storyCreateImage:{height:112,backgroundColor:"#D3E3FD"},
  storyCreateFallback:{flex:1,alignItems:"center",justifyContent:"center",backgroundColor:"#D3E3FD"},
  storyCreateInitial:{fontSize:40,fontWeight:"800",color:BLUE},
- storyCreateFooter:{height:58,backgroundColor:"#FFFFFF",alignItems:"center",justifyContent:"flex-end",paddingBottom:9},
- storyCreatePlus:{position:"absolute",top:-18,width:38,height:38,borderRadius:19,backgroundColor:BLUE,borderWidth:4,borderColor:"#FFFFFF",alignItems:"center",justifyContent:"center"},
+ storyCreateFooter:{height:58,position:"relative",backgroundColor:"#FFFFFF",alignItems:"center",justifyContent:"flex-end",paddingBottom:9},
+ storyCreatePlus:{position:"absolute",top:-19,width:38,height:38,borderRadius:19,backgroundColor:BLUE,borderWidth:4,borderColor:"#FFFFFF",alignItems:"center",justifyContent:"center",zIndex:2,elevation:2},
  storyCreateLabel:{fontSize:12,fontWeight:"700",color:"#1F1F1F",marginTop:7},
  storyVideoPreview:{flex:1,alignItems:"center",justifyContent:"center",backgroundColor:"#1F2937"},
  storyCountBadge:{position:"absolute",top:9,left:9,minWidth:23,height:23,paddingHorizontal:6,borderRadius:12,backgroundColor:BLUE,borderWidth:2,borderColor:"#FFFFFF",alignItems:"center",justifyContent:"center"},
