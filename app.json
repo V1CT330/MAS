@@ -2,13 +2,13 @@
   "expo": {
     "name": "Malawian App Store",
     "slug": "malawian-app-store-wsf8defenl82zkzevchmj",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "scheme": "mw.wealthgrid.mas",
     "orientation": "default",
     "userInterfaceStyle": "light",
     "android": {
       "package": "mw.wealthgrid.mas",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "foregroundImage": "./assets/mas-adaptive-foreground.png",
         "backgroundColor": "#FFFFFF"
