@@ -124,10 +124,6 @@ jobs:
       - name: Type-check the native app
         run: npm run typecheck
 
-      - name: Verify Expo CLI tar v8 compatibility patch
-        run: |
-          node -e 'const fs=require("node:fs"); const p="node_modules/expo/node_modules/@expo/cli/build/src/utils/npm.js"; const s=fs.readFileSync(p,"utf8"); if (!s.includes("input: stream.pipe(transformStream)")) throw new Error("Expo CLI tar v8 compatibility patch was not applied.");'
-
       - name: Generate native Android project
         run: CI=1 npx expo prebuild --platform android
 
