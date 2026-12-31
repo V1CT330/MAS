@@ -36,7 +36,7 @@ jobs:
         env:
           npm_config_ignore_scripts: "true"
         run: |
-          npm install expo@^56.0.0 --save
+          npm install expo@^57.0.0 --save
           npx expo install --fix
           npx expo install expo-navigation-bar
           npx expo install expo-splash-screen
@@ -49,26 +49,13 @@ jobs:
         run: npm ci
       - name: Check Expo dependency compatibility
         run: npx expo install --check
-      - name: Check project health (allow SDK 56 known Hermes regression only)
-        shell: bash
-        run: |
-          set +e
-          npx expo-doctor 2>&1 | tee "$RUNNER_TEMP/expo-doctor.log"
-          status=${PIPESTATUS[0]}
-          set -e
-          if [[ "$status" -eq 0 ]]; then exit 0; fi
-          failures=$(grep -c '^✖ Check' "$RUNNER_TEMP/expo-doctor.log" || true)
-          if [[ "$failures" -eq 1 ]] && grep -q 'Check for Expo SDK versions affected by Hermes V1 regressions' "$RUNNER_TEMP/expo-doctor.log" && grep -q 'Upgrade to Expo SDK 57' "$RUNNER_TEMP/expo-doctor.log"; then
-            echo "Only the documented SDK 56 Hermes V1 regression remains; SDK 57 is the next stage and contains the fix."
-            exit 0
-          fi
-          echo "Expo Doctor reported an unexpected issue."
-          exit 1
+      - name: Check project health
+        run: npx expo-doctor
       - name: TypeScript check
         run: npm run typecheck
       - name: Export Android JavaScript bundle
         run: npx expo export --platform android
-      - name: Commit verified SDK 56 dependency set
+      - name: Commit verified SDK 57 dependency set
         run: |
           if git diff --quiet -- package.json package-lock.json; then
             echo "No dependency changes to commit."
@@ -77,5 +64,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json package-lock.json
-          git commit -m "chore: upgrade MAS to Expo SDK 56 [skip upgrade-ci]"
+          git commit -m "chore: upgrade MAS to Expo SDK 57 [skip upgrade-ci]"
           git push origin HEAD:${GITHUB_REF_NAME}
