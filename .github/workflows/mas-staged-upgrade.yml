@@ -1,0 +1,61 @@
+name: MAS staged Expo upgrade
+
+on:
+  push:
+    branches:
+      - "upgrade-testing/**"
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "app.json"
+      - ".github/workflows/mas-staged-upgrade.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mas-staged-upgrade-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  upgrade-and-verify:
+    if: "!contains(github.event.head_commit.message, '[skip upgrade-ci]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the next Expo SDK and align Expo packages
+        env:
+          npm_config_ignore_scripts: "true"
+        run: |
+          npm install expo@^55.0.0 --save
+          npx expo install --fix
+      - name: Reconcile lockfile without running project postinstall
+        env:
+          npm_config_ignore_scripts: "true"
+        run: npm install --no-audit --no-fund
+      - name: Check Expo dependency compatibility
+        run: npx expo install --check
+      - name: Check project health
+        run: npx expo-doctor
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Export Android JavaScript bundle
+        run: npx expo export --platform android
+      - name: Commit verified SDK 55 dependency set
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "No dependency changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore: upgrade MAS to Expo SDK 55 [skip upgrade-ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
