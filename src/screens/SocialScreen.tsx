@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { ActivityIndicator, Animated, AppState, BackHandler, ToastAndroid, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, ScrollView, FlatList, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Animated, AppState, BackHandler, ToastAndroid, Dimensions, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, ScrollView, type ScrollViewInstance, FlatList, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { File as ExpoFile } from "expo-file-system";
 import * as DocumentPicker from "expo-document-picker";
@@ -77,7 +77,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const [opportunities,setOpportunities] = useState<Opportunity[]>([]);
   const [sponsored,setSponsored] = useState<Sponsored[]>([]);
   const [searchAdIndex,setSearchAdIndex] = useState(0);
-  const searchAdScroll = useRef<ScrollView | null>(null);
+  const searchAdScroll = useRef<ScrollViewInstance | null>(null);
   const [searchListings,setSearchListings] = useState<SearchListing[]>([]);
   const [searchInstallId,setSearchInstallId] = useState<string|null>(null);
   const [searchProjects,setSearchProjects] = useState<PortfolioProject[]>([]);
