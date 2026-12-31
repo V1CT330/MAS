@@ -2960,7 +2960,7 @@ const s=StyleSheet.create({
   notificationRelativeTime: {fontSize:12,color:"#65676B",fontWeight:"400"},
   notificationMoreButton: {position:"absolute",right:8,top:22,zIndex:2,width:36,height:36,borderRadius:18,alignItems:"center",justifyContent:"center",backgroundColor:"transparent"},
   notificationOptionsOverlay: {flex:1,justifyContent:"flex-end"},
-  notificationOptionsBackdrop: {...StyleSheet.absoluteFillObject,backgroundColor:"rgba(32,33,36,0.38)"},
+  notificationOptionsBackdrop: {position: "absolute", top: 0, right: 0, bottom: 0, left: 0,backgroundColor:"rgba(32,33,36,0.38)"},
   notificationOptionsSheet: {backgroundColor:"#FFFFFF",borderTopLeftRadius:20,borderTopRightRadius:20,paddingHorizontal:20,paddingTop:10,paddingBottom:28},
   notificationOptionsHandle: {width:36,height:4,borderRadius:2,backgroundColor:"#DADCE0",alignSelf:"center",marginBottom:16},
   notificationOptionsTitle: {fontFamily:"Roboto",fontSize:18,fontWeight:"600",color:"#202124",marginBottom:12},
