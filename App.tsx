@@ -315,7 +315,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="dark" />
-      <NativeStatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <NativeStatusBar barStyle="dark-content" />
       <View style={[styles.container, mode === "developer" && styles.developerContainer, mode === "social" && socialDetailFullScreen && styles.socialProfileContainer]}>
         {mode === "developer" ? <DeveloperScreen onExit={() => setMode("user")} /> : mode === "social" && socialDetailFullScreen ? <View style={styles.nativeScreen}>{renderContent()}</View> : <>
           {!storeDetailFullScreen ? <>
