@@ -24,16 +24,21 @@
         "projectId": "229fd641-5313-4f0e-af76-b22b120ee61b"
       }
     },
-    "androidNavigationBar": {
-      "backgroundColor": "#FFFFFF",
-      "barStyle": "dark-content",
-      "enforceContrast": false
-    },
     "icon": "./assets/mas-app-icon.png",
     "splash": {
       "image": "./assets/mas-web-favicon.png",
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
-    }
+    },
+    "plugins": [
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false,
+          "style": "light",
+          "hidden": false
+        }
+      ]
+    ]
   }
 }
