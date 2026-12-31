@@ -36,11 +36,11 @@ jobs:
         run: |
           npm install expo@^56.0.0 --save
           npx expo install --fix
-      - name: Reconcile lockfile without running project postinstall
+      - name: Reconcile lockfile
         env:
           npm_config_ignore_scripts: "true"
         run: npm install --no-audit --no-fund
-      - name: Verify clean installation and project postinstall
+      - name: Verify clean install
         run: npm ci
       - name: Check Expo dependency compatibility
         run: npx expo install --check
