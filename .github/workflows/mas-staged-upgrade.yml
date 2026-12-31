@@ -36,7 +36,7 @@ jobs:
         env:
           npm_config_ignore_scripts: "true"
         run: |
-          npm install expo@^57.0.0 --save
+          npm install expo@^58.0.0 --save
           npx expo install --fix
           npx expo install expo-navigation-bar
           npx expo install expo-splash-screen
@@ -55,7 +55,7 @@ jobs:
         run: npm run typecheck
       - name: Export Android JavaScript bundle
         run: npx expo export --platform android
-      - name: Commit verified SDK 57 dependency set
+      - name: Commit verified SDK 58 dependency set
         run: |
           if git diff --quiet -- package.json package-lock.json; then
             echo "No dependency changes to commit."
@@ -64,5 +64,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json package-lock.json
-          git commit -m "chore: upgrade MAS to Expo SDK 57 [skip upgrade-ci]"
+          git commit -m "chore: upgrade MAS to Expo SDK 58 [skip upgrade-ci]"
           git push origin HEAD:${GITHUB_REF_NAME}
