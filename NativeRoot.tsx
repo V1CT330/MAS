@@ -142,7 +142,7 @@ export default function NativeRoot() {
 
   return <>
     <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
-    <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <StatusBar barStyle="dark-content" />
     {space === "store" && storeTab === "apps" && !listingDetailOpen ? <View style={styles.header}>
       <View style={styles.headerFrame}>
         {storeTab === "apps" ? <View style={styles.searchShell}>
