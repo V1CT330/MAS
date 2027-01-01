@@ -61,7 +61,7 @@ export function MasBannerAd() {
   );
 }
 
-export function MasNativeAd({ compact = false }: { compact?: boolean }) {
+export function MasNativeAd({ compact = false, overlay = false }: { compact?: boolean; overlay?: boolean }) {
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
   useEffect(() => {
     let active = true;
@@ -83,7 +83,7 @@ export function MasNativeAd({ compact = false }: { compact?: boolean }) {
   }, []);
   if (!nativeAd) return null;
   return (
-    <NativeAdView nativeAd={nativeAd} style={[styles.nativeCard, compact && styles.nativeCompact]}>
+    <NativeAdView nativeAd={nativeAd} style={[styles.nativeCard, compact && styles.nativeCompact, overlay && styles.nativeOverlay]}>
       <View style={styles.nativeHeader}>
         {nativeAd.icon?.url ? (
           <NativeAsset assetType={NativeAssetType.ICON}>
@@ -102,7 +102,7 @@ export function MasNativeAd({ compact = false }: { compact?: boolean }) {
         </View>
         <Text style={styles.sponsored}>Sponsored</Text>
       </View>
-      {nativeAd.mediaContent ? <NativeMediaView style={styles.nativeMedia} /> : null}
+      {nativeAd.mediaContent && !compact ? <NativeMediaView style={styles.nativeMedia} /> : null}
       {nativeAd.body ? (
         <NativeAsset assetType={NativeAssetType.BODY}>
           <Text numberOfLines={compact ? 2 : 3} style={styles.nativeBody}>{nativeAd.body}</Text>
@@ -121,7 +121,8 @@ const styles = StyleSheet.create({
   bannerWrap: { alignItems: "center", justifyContent: "center", paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: "#E8EAED" },
   adLabel: { color: "#5F6368", fontSize: 9, fontWeight: "700", alignSelf: "flex-start", paddingHorizontal: 12, paddingBottom: 2 },
   nativeCard: { marginVertical: 12, marginHorizontal: 12, padding: 12, borderWidth: 1, borderColor: "#DADCE0", borderRadius: 14, backgroundColor: "#FFFFFF", overflow: "hidden" },
-  nativeCompact: { marginHorizontal: 0 },
+  nativeCompact: { marginHorizontal: 0, marginVertical: 0, padding: 8 },
+  nativeOverlay: { position: "absolute", left: 10, right: 10, bottom: 88, zIndex: 8, elevation: 8, backgroundColor: "rgba(255,255,255,0.97)" },
   nativeHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   nativeIcon: { width: 44, height: 44, borderRadius: 10, backgroundColor: "#F1F3F4" },
   nativeTitleBlock: { flex: 1, minWidth: 0 },
