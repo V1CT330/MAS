@@ -56,7 +56,11 @@ export function maybeShowMasInterstitial(): void {
     const subscriptions = [
       ad.addAdEventListener(AdEventType.LOADED, () => {
         lastInterstitialAt = Date.now();
-        void ad.show().catch((error) => console.warn("MAS interstitial could not be shown.", error));
+        void ad.show().catch((error) => {
+          console.warn("MAS interstitial could not be shown.", error);
+          subscriptions.forEach((subscription) => subscription.remove());
+          interstitialInFlight = false;
+        });
       }),
       ad.addAdEventListener(AdEventType.CLOSED, () => {
         subscriptions.forEach((subscription) => subscription.remove());
