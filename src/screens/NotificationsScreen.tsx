@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { MasBannerAd } from "../components/MasAds";
 
 type Notification = { id: string; title: string; body: string | null; read: boolean; created_at: string };
 
@@ -159,6 +160,7 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
       <TouchableOpacity accessibilityRole="button" disabled={loading || busy} onPress={() => void load()} style={styles.refresh}>
         <Ionicons name="refresh-outline" size={16} color={accentColor} /><Text style={[styles.refreshText, developerTheme && styles.developerMarkText]}>Refresh notifications</Text>
       </TouchableOpacity>
+      {scope === "user" ? <MasBannerAd /> : null}
     </ScrollView>
   );
 }
