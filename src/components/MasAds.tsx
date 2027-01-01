@@ -9,10 +9,11 @@ import mobileAds, {
   NativeAsset,
   NativeAssetType,
   NativeMediaView,
+  TestIds,
 } from "react-native-google-mobile-ads";
 
-const BANNER_UNIT_ID = "ca-app-pub-8039413639676614/2495353002";
-const NATIVE_UNIT_ID = "ca-app-pub-8039413639676614/9587374962";
+const BANNER_UNIT_ID = __DEV__ ? TestIds.BANNER : "ca-app-pub-8039413639676614/2495353002";
+const NATIVE_UNIT_ID = __DEV__ ? TestIds.NATIVE : "ca-app-pub-8039413639676614/9587374962";
 
 let adsInitialization: Promise<boolean> | null = null;
 
@@ -54,7 +55,6 @@ export function MasBannerAd() {
       <BannerAd
         unitId={BANNER_UNIT_ID}
         size={BannerAdSize.BANNER}
-        requestOptions={{ requestNonPersonalizedAdsOnly: true }}
         onAdFailedToLoad={(error) => console.warn("MAS banner failed to load.", error)}
       />
     </View>
