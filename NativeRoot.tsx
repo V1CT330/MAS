@@ -11,6 +11,7 @@ import SocialScreen from "./src/screens/SocialScreen";
 import NativeCustomerMessagesScreen from "./src/screens/NativeCustomerMessagesScreen";
 import { supabase } from "./src/lib/supabase";
 import { MasAlertHost } from "./src/components/MasAlertHost";
+import { maybeShowMasInterstitial } from "./src/components/MasAds";
 
 type Space = "store" | "developer" | "social" | "inbox";
 type StoreTab = "apps" | "library" | "alerts" | "account";
@@ -138,7 +139,7 @@ export default function NativeRoot() {
 
   if (!spaceRestored) return <View style={{ flex: 1, backgroundColor: "#FFFFFF" }} />;
 
-  const current = space === "inbox" ? <NativeCustomerMessagesScreen onBack={() => { setSpace("store"); setStoreTab("account"); }} /> : space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen initialProfileId={pendingSocialProfileId} onProfileOpened={() => setPendingSocialProfileId(null)} onOpenListing={(slug) => { setPendingListingSlug(slug); setStoreSearch(""); setStoreTab("apps"); setSpace("store"); }} onRequireAuth={() => { setStoreTab("account"); setSpace("store"); }} onExit={() => { setStoreTab("apps"); setSpace("store"); }} /> : storeTab === "apps" ? <StoreScreen search={storeSearch} onSearchChange={(value) => setStoreSearch(value.slice(0, 120))} onRequireAuth={() => setStoreTab("account")} initialListingSlug={pendingListingSlug} onListingOpened={() => { setPendingListingSlug(null); setListingDetailOpen(true); }} onListingClosed={() => setListingDetailOpen(false)} onDetailPageChange={setListingDetailOpen} /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} onOpenInbox={() => setSpace("inbox")} />;
+  const current = space === "inbox" ? <NativeCustomerMessagesScreen onBack={() => { setSpace("store"); setStoreTab("account"); }} /> : space === "developer" ? <DeveloperScreen onExit={() => setSpace("store")} /> : space === "social" ? <SocialScreen initialProfileId={pendingSocialProfileId} onProfileOpened={() => setPendingSocialProfileId(null)} onOpenListing={(slug) => { setPendingListingSlug(slug); setStoreSearch(""); setStoreTab("apps"); setSpace("store"); }} onRequireAuth={() => { setStoreTab("account"); setSpace("store"); }} onExit={() => { setStoreTab("apps"); setSpace("store"); }} /> : storeTab === "apps" ? <StoreScreen search={storeSearch} onSearchChange={(value) => setStoreSearch(value.slice(0, 120))} onRequireAuth={() => setStoreTab("account")} initialListingSlug={pendingListingSlug} onListingOpened={() => { setPendingListingSlug(null); setListingDetailOpen(true); }} onListingClosed={() => { setListingDetailOpen(false); maybeShowMasInterstitial(); }} onDetailPageChange={setListingDetailOpen} /> : storeTab === "library" ? <LibraryScreen /> : storeTab === "alerts" ? <NotificationsScreen /> : <AccountScreen authErrorMessage={authErrorMessage} onOpenDeveloper={() => setSpace("developer")} onOpenSocial={() => setSpace("social")} onOpenInbox={() => setSpace("inbox")} />;
 
   return <>
     <SafeAreaView style={[styles.safeArea, space === "developer" && styles.developerSafeArea]}>
