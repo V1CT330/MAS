@@ -9,6 +9,7 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAu
 import { VideoView, useVideoPlayer } from "expo-video";
 import { supabase } from "../lib/supabase";
 import { Alert } from "../components/MasAlertHost";
+import { MasBannerAd, MasNativeAd } from "../components/MasAds";
 import { masDeveloperUrl, masSocialPostUrl } from "../shared/mas-links";
 
 type Profile = { id: string; display_name: string | null; developer_name: string | null; bio?: string | null; avatar_url?: string | null; cover_image_url?: string | null; kyc_status?: string | null };
@@ -1662,6 +1663,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
             />
           </View>
         )) : null}
+        {!focusedPostId ? <MasNativeAd /> : null}
         {posts.filter(post => !hiddenPostIds.has(post.id) && (!focusedPostId || post.id === focusedPostId)).map(post => {
           const list = commentsByPost[post.id] ?? [];
           const liked = likedPostIds.includes(post.id);
@@ -2049,6 +2051,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
           <MaterialCommunityIcons name="bell-outline" size={34} color="#98A2B3"/>
           <Text style={s.conversationEmptyTitle}>{notificationSearchTerm?"No matching notifications":"No notifications yet"}</Text>
         </View> : null}
+        <MasBannerAd />
       </View> : null}
       {section === "Messages" && !profilePage ? <View style={s.messagesPage}>
         {selectedPerson ? <>
@@ -2158,6 +2161,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     <Modal visible={reelsOpen} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={()=>{setReelsOpen(false);setReelCommentOpen(false);setReelCommentTarget(null);}}>
       <View style={{flex:1,backgroundColor:"#000000"}}>
         {reels.length ? <FlatList data={reels} keyExtractor={item=>item.id} pagingEnabled snapToInterval={Dimensions.get("window").height} decelerationRate="fast" showsVerticalScrollIndicator={false} initialScrollIndex={Math.min(activeReelIndex,Math.max(0,reels.length-1))} getItemLayout={(_,index)=>({length:Dimensions.get("window").height,offset:Dimensions.get("window").height*index,index})} windowSize={3} onMomentumScrollEnd={event=>setActiveReelIndex(Math.max(0,Math.min(reels.length-1,Math.round(event.nativeEvent.contentOffset.y/Dimensions.get("window").height))))} renderItem={({item,index})=><ReelVideoItem reel={item} authorName={name(item.creator_id)} active={index===activeReelIndex} height={Dimensions.get("window").height} liked={likedReelIds.includes(item.id)} likeCount={reelLikeCounts[item.id]??0} commentCount={reelComments.filter(row=>row.reel_id===item.id).length} onLike={()=>void toggleReelLike(item.id)} onComment={()=>void openReelComments(item.id)} onShare={()=>void shareReel(item)}/>}/> : <View style={{flex:1,alignItems:"center",justifyContent:"center",padding:28}}><MaterialCommunityIcons name="movie-open-play-outline" size={54} color="#FFFFFF"/><Text style={{color:"#FFFFFF",fontSize:18,fontWeight:"800",marginTop:14}}>No Reels yet</Text><Text style={{color:"#D0D5DD",textAlign:"center",marginTop:7}}>Upload a vertical video to start the Reels feed.</Text></View>}
+        {reels.length ? <MasNativeAd compact overlay /> : null}
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close reels" onPress={()=>{setReelsOpen(false);setReelCommentOpen(false);setReelCommentTarget(null);}} style={{position:"absolute",top:Platform.OS==="android"?38:54,left:14,width:42,height:42,borderRadius:21,backgroundColor:"rgba(0,0,0,0.42)",alignItems:"center",justifyContent:"center",zIndex:5}}><MaterialCommunityIcons name="close" size={26} color="#FFFFFF"/></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Upload a Reel" onPress={()=>void pickReelVideo()} style={{position:"absolute",top:Platform.OS==="android"?38:54,right:14,width:42,height:42,borderRadius:21,backgroundColor:"rgba(0,0,0,0.42)",alignItems:"center",justifyContent:"center",zIndex:5}}><MaterialCommunityIcons name="plus" size={26} color="#FFFFFF"/></TouchableOpacity>
         {reelCommentOpen ? <View style={{position:"absolute",left:0,right:0,bottom:0,height:"62%",backgroundColor:"#FFFFFF",borderTopLeftRadius:20,borderTopRightRadius:20,paddingTop:16,paddingHorizontal:16,zIndex:10}}>
