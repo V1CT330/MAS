@@ -514,9 +514,18 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   useEffect(() => {
     void load();
     const refreshSocial = () => { void load({ silent: true }); };
+    const refreshPostComments = async (payload: any) => {
+      const postId = payload?.new?.post_id ?? payload?.old?.post_id;
+      if (!postId) return;
+      const { data, error: commentError } = await supabase.from("social_post_comments")
+        .select("id,post_id,author_id,body,created_at,parent_comment_id,media_url,media_type")
+        .eq("post_id", postId).order("created_at", { ascending: true });
+      if (commentError || !data) return;
+      setComments(current => [...current.filter(item => item.post_id !== postId), ...(data as Comment[])]);
+    };
     const channel = supabase.channel("mas-native-social")
       .on("postgres_changes", { event: "*", schema: "public", table: "social_posts" }, refreshSocial)
-      .on("postgres_changes", { event: "*", schema: "public", table: "social_post_comments" }, refreshSocial)
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_post_comments" }, refreshPostComments)
       .on("postgres_changes", { event: "*", schema: "public", table: "social_post_reactions" }, refreshSocial)
       .on("postgres_changes", { event: "*", schema: "public", table: "social_connections" }, refreshSocial)
       .on("postgres_changes", { event: "*", schema: "public", table: "social_messages" }, refreshSocial)
@@ -1156,17 +1165,23 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   };
 
   const submitComment = async () => {
-    if (!userId || !commentTarget) return;
+    if (!userId || !commentTarget || busy) return;
     const body = commentDraft.trim();
     if (!body && !commentAudio && !commentImage) { setError("Write a reply or attach an image or voice recording."); return; }
     if (body.length > 1000) { setError("Replies are limited to 1,000 characters."); return; }
+    const target = commentTarget;
     setBusy(true); setError("");
     try {
       const attachment = commentImage || commentAudio;
       const mediaUrl = attachment ? await uploadFile(attachment.uri,"fileName" in attachment ? attachment.fileName : attachment.name,attachment.mimeType || (commentImage ? "image/jpeg" : "audio/mp4"),userId) : null;
-      const { error: e } = await supabase.from("social_post_comments").insert({ post_id:commentTarget.postId, parent_comment_id:commentTarget.parentId, author_id:userId, body, media_url:mediaUrl, media_type:mediaUrl ? (commentImage ? "image" : "audio") : null });
+      const { data, error: e } = await supabase.from("social_post_comments")
+        .insert({ post_id:target.postId, parent_comment_id:target.parentId, author_id:userId, body, media_url:mediaUrl, media_type:mediaUrl ? (commentImage ? "image" : "audio") : null })
+        .select("id,post_id,author_id,body,created_at,parent_comment_id,media_url,media_type")
+        .single();
       if (e) throw e;
-      setCommentDraft(""); setCommentAudio(null); setCommentImage(null); setCommentTarget(focusedPostId ? {postId:focusedPostId,parentId:null} : null); await load({ silent: true });
+      if (data) setComments(current => current.some(item => item.id === data.id) ? current : [...current, data as Comment]);
+      setCommentDraft(""); setCommentAudio(null); setCommentImage(null);
+      setCommentTarget(focusedPostId ? {postId:focusedPostId,parentId:null} : null);
     } catch(e) { setError(e instanceof Error ? e.message : "Could not send reply."); }
     finally { setBusy(false); }
   };
@@ -1601,7 +1616,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
      {focusedPostId ? <View style={s.discussionHeader}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social feed" onPress={() => {setFocusedPostId(null);setFocusedCommentId(null);setCommentTarget(null);setCommentDraft("");setCommentAudio(null);setCommentVoiceMode(false);}} style={s.discussionBack}><MaterialCommunityIcons name="arrow-left" size={24} color="#1F1F1F" /></TouchableOpacity><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.discussionTitle}>{name(posts.find(item=>item.id===focusedPostId)?.author_id ?? "")}</Text><Text style={s.discussionSubtitle}>{comments.filter(comment=>comment.post_id===focusedPostId).length} comments</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Post options" onPress={()=>{const current=posts.find(item=>item.id===focusedPostId);if(current)openPostOptions(current);}} style={s.discussionBack}><MaterialCommunityIcons name="dots-horizontal" size={24} color="#1F1F1F"/></TouchableOpacity></View> : null}
     <KeyboardAvoidingView style={s.messagesKeyboardHost} behavior={Platform.OS === "ios" ? "padding" : "height"} enabled={(section === "Messages" && !!selectedPerson) || !!focusedPostId}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.content,section === "Messages" && !!selectedPerson && s.messagesContent,focusedPostId ? s.focusedContent : null]} scrollEnabled={section !== "Messages"} keyboardShouldPersistTaps="handled">
-      {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
       {composerOpen && section === "Feed" && !profilePage ? <View style={s.postingPage}>
          <View style={s.postingIdentity}>{ownAvatar ? <Image source={{uri:ownAvatar}} style={s.composerAvatar}/> : <View style={s.composerAvatarFallback}><Text style={s.composerAvatarText}>WG</Text></View>}<View style={{flex:1}}><Text style={s.postingAuthor}>{name(userId ?? "")}</Text><Text style={s.postingVisibility}>Public</Text></View></View>
          <TextInput autoFocus value={draft} onChangeText={setDraft} multiline maxLength={2000} placeholder="What would you like to share?" placeholderTextColor="#65676B" style={s.postingInput}/>
