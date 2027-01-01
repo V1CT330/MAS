@@ -9,11 +9,16 @@ import mobileAds, {
   NativeAsset,
   NativeAssetType,
   NativeMediaView,
+  InterstitialAd,
+  AdEventType,
   TestIds,
 } from "react-native-google-mobile-ads";
 
 const BANNER_UNIT_ID = __DEV__ ? TestIds.BANNER : "ca-app-pub-8039413639676614/2495353002";
 const NATIVE_UNIT_ID = __DEV__ ? TestIds.NATIVE : "ca-app-pub-8039413639676614/9587374962";
+const INTERSTITIAL_UNIT_ID = __DEV__ ? TestIds.INTERSTITIAL : "ca-app-pub-8039413639676614/2599294783";
+let lastInterstitialAt = 0;
+let interstitialInFlight = false;
 
 let adsInitialization: Promise<boolean> | null = null;
 
@@ -39,6 +44,35 @@ export function initializeMasAds(): Promise<boolean> {
     })();
   }
   return adsInitialization;
+}
+
+export function maybeShowMasInterstitial(): void {
+  const now = Date.now();
+  if (interstitialInFlight || now - lastInterstitialAt < 5 * 60 * 1000) return;
+  interstitialInFlight = true;
+  void initializeMasAds().then((allowed) => {
+    if (!allowed) { interstitialInFlight = false; return; }
+    const ad = InterstitialAd.createForAdRequest(INTERSTITIAL_UNIT_ID);
+    const subscriptions = [
+      ad.addAdEventListener(AdEventType.LOADED, () => {
+        lastInterstitialAt = Date.now();
+        void ad.show().catch((error) => console.warn("MAS interstitial could not be shown.", error));
+      }),
+      ad.addAdEventListener(AdEventType.CLOSED, () => {
+        subscriptions.forEach((subscription) => subscription.remove());
+        interstitialInFlight = false;
+      }),
+      ad.addAdEventListener(AdEventType.ERROR, (error) => {
+        console.warn("MAS interstitial failed to load.", error);
+        subscriptions.forEach((subscription) => subscription.remove());
+        interstitialInFlight = false;
+      }),
+    ];
+    ad.load();
+  }).catch((error) => {
+    console.warn("MAS interstitial initialization failed.", error);
+    interstitialInFlight = false;
+  });
 }
 
 export function MasBannerAd() {
