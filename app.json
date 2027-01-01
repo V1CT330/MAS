@@ -35,6 +35,9 @@
       "image": "./assets/mas-web-favicon.png",
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
-    }
+    },
+    "plugins": [
+      "./plugins/withMasAdMob"
+    ]
   }
 }
