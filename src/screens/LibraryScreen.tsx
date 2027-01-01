@@ -5,6 +5,7 @@ import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, Toucha
 import type { Listing } from "../shared/mas-core";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { Alert } from "../components/MasAlertHost";
+import { MasBannerAd } from "../components/MasAds";
 
 const BLUE = "#0B57D0";
 const FEATURED = [
@@ -234,6 +235,7 @@ export default function LibraryScreen() {
     </ScrollView>
 
     <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Ionicons name="refresh-outline" size={17} color={BLUE} /><Text style={styles.refreshText}>Refresh library</Text></TouchableOpacity>
+    <MasBannerAd />
   </ScrollView>;
 }
 
