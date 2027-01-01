@@ -92,7 +92,7 @@ export function MasBannerAd() {
       <Text style={styles.adLabel}>Ad</Text>
       <BannerAd
         unitId={BANNER_UNIT_ID}
-        size={BannerAdSize.BANNER}
+        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
         onAdFailedToLoad={(error) => console.warn("MAS banner failed to load.", error)}
       />
     </View>
