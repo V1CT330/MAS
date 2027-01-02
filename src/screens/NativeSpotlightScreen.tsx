@@ -99,7 +99,7 @@ export default function NativeSpotlightScreen({ onBack }: { onBack: () => void }
       <TouchableOpacity disabled={submitting} onPress={() => void submit()} style={[s.primary, submitting && s.disabled]}><Text style={s.primaryText}>{submitting ? "Submitting…" : "Submit application"}</Text></TouchableOpacity>
     </View>
     <View style={s.panel}>
-      <View style={s.row}><Text style={s.panelTitle}>Your applications</Text><TouchableOpacity onPress={() => void load()}><Ionicons name="refresh" size={19} color={BLUE}/></TouchableOpacity></View>
+      <View style={s.row}><Text style={s.panelTitle}>Your applications</Text></View>
       {loading ? <ActivityIndicator color={BLUE}/> : applications.length ? applications.map(item => <View key={item.id} style={s.application}>
         <View style={s.flex}><Text style={s.optionTitle}>{item.opportunity}</Text><Text style={s.small}>{new Date(item.created_at).toLocaleDateString()}</Text></View>
         <Text style={s.badge}>{item.status}</Text>
