@@ -727,7 +727,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
   const openProfileEditor = () => {
     if (!userId) { onRequireAuth(); return; }
     const profile = profiles[userId];
-    if (!profile) { Alert.alert("Profile unavailable","Your profile could not be loaded. Refresh and try again."); return; }
+    if (!profile) { Alert.alert("Profile unavailable","Your profile could not be loaded. Try again."); return; }
     setProfileEditorName(profile.display_name || profile.developer_name || "");
     setProfileEditorBio(profile.bio || "");
     setProfileEditorOpen(true);
@@ -1629,8 +1629,6 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Grants");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="certificate-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Grants</Text></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Crowdfund");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="heart-circle-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Crowdfund</Text></TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setSection("Monetization");setProfilePage(null);setMenuOpen(false);}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="wallet-outline" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Monetise</Text></TouchableOpacity>
-        <View style={s.moreMenuDivider}/>
-        <TouchableOpacity accessibilityRole="button" activeOpacity={0.72} onPress={()=>{setMenuOpen(false);void load();}} style={s.moreMenuRow}><View style={s.moreMenuIconBadge}><MaterialCommunityIcons name="refresh" size={19} color="#4B5563"/></View><Text style={s.moreMenuText}>Refresh Social</Text></TouchableOpacity>
       </View>
     </View>:null}
     {composerOpen ? <View style={s.postingHeader}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to Social feed" onPress={()=>setComposerOpen(false)} style={s.discussionBack}><MaterialCommunityIcons name="arrow-left" size={24} color="#1F1F1F"/></TouchableOpacity><Text style={s.postingHeaderTitle}>{editingPostId ? "Edit post" : "Create post"}</Text><View style={{width:44}}/></View> : null}
