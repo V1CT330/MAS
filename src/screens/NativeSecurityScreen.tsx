@@ -54,7 +54,7 @@ export default function NativeSecurityScreen({onBack}:{onBack:()=>void}) {
    <TouchableOpacity disabled={saving} onPress={()=>void save()} style={[s.primary,saving&&s.disabled]}><Text style={s.primaryText}>{saving?"Saving…":"Save recovery email"}</Text></TouchableOpacity>
   </View>
   <View style={s.panel}>
-   <View style={s.row}><Text style={s.panelTitle}>Recorded sign-in activity</Text><TouchableOpacity onPress={()=>void load()}><Ionicons name="refresh" size={19} color={BLUE}/></TouchableOpacity></View>
+   <View style={s.row}><Text style={s.panelTitle}>Recorded sign-in activity</Text></View>
    <Text style={s.copy}>These records help you review recent activity. They do not prove that a session is currently active and cannot remotely revoke a device session.</Text>
    {loading?<ActivityIndicator color={BLUE}/>:events.length?events.map(event=><View key={event.id} style={s.event}>
     <View style={s.eventIcon}><Ionicons name="phone-portrait-outline" size={18} color={BLUE}/></View>
