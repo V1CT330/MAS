@@ -234,7 +234,6 @@ export default function LibraryScreen() {
       </View>)}
     </ScrollView>
 
-    <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Ionicons name="refresh-outline" size={17} color={BLUE} /><Text style={styles.refreshText}>Refresh library</Text></TouchableOpacity>
     <MasBannerAd />
   </ScrollView>;
 }
@@ -297,6 +296,4 @@ const styles = StyleSheet.create({
   bannerLabel: { color: "#D2E3FC", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
   bannerTitle: { color: "#FFFFFF", fontSize: 25, fontWeight: "800", marginTop: 8, lineHeight: 29 },
   bannerText: { color: "#E8F0FE", fontSize: 12, marginTop: 7, lineHeight: 17 },
-  refresh: { minHeight: 44, flexDirection: "row", gap: 6, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", marginTop: 12 },
-  refreshText: { color: BLUE, fontWeight: "700", fontSize: 12 }
 });
