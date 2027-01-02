@@ -75,7 +75,7 @@ export default function NativeListingDetailScreen({listingId,onBack}:Props){
    setReleases((versionResult.data??[]) as ReleaseRow[]);
    setReviews((reviewsResult.data??[]) as ReviewRow[]);
   }catch(error){
-   setMessage(error instanceof Error?error.message:"Could not refresh this listing. Check your connection and retry.");
+   setMessage(error instanceof Error?error.message:"Could not load this listing. Check your connection and try again.");
   }finally{
    setReviewsLoading(false);
    setLoading(false);
