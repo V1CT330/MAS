@@ -400,7 +400,6 @@ export default function NativeAnalyticsScreen({ onBack }: { onBack: () => void }
         <Text style={styles.footnote}>Only recorded events are included. Unique users, retention, revenue, search attribution and crash rates are not estimated.</Text>
       </View>
     </> : null}
-    <TouchableOpacity onPress={() => void load()} style={styles.refresh}><Ionicons name="refresh-outline" size={16} color="#0875DF" /><Text style={styles.refreshText}>Refresh analytics</Text></TouchableOpacity>
   </ScrollView>;
 }
 
@@ -481,6 +480,4 @@ const styles = StyleSheet.create({
   footnote: { fontFamily: "Roboto", color: "#667085", fontSize: 12, lineHeight: 16, marginTop: 9 },
   primary: { minHeight: 44, backgroundColor: "#0875DF", alignItems: "center", justifyContent: "center", marginTop: 16, paddingHorizontal: 16 , borderRadius: 999},
   primaryText: { fontFamily: "Roboto", color: "#FFF", fontSize: 14, fontWeight: "700" },
-  refresh: { minHeight: 44, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 6 },
-  refreshText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 13, fontWeight: "700" },
 });
