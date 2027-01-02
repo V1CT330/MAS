@@ -513,7 +513,17 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
 
   useEffect(() => {
     void load();
-    const refreshSocial = () => { void load({ silent: true }); };
+    // Coalesce bursts of Realtime events (for example, several reactions or
+    // comments arriving together) into one silent data sync. This keeps live
+    // updates responsive without launching a full Social reload per event.
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const refreshSocial = () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null;
+        void load({ silent: true });
+      }, 350);
+    };
     const refreshPostComments = async (payload: any) => {
       const postId = payload?.new?.post_id ?? payload?.old?.post_id;
       if (!postId) return;
@@ -542,6 +552,8 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       if (wasInactive && nextState === "active") void load({ silent: true });
     });
     return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = null;
       loadGeneration.current += 1;
       appStateSubscription.remove();
       void supabase.removeChannel(channel);
