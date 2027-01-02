@@ -233,7 +233,7 @@ export default function App() {
       const url = new URL(result.url);
       if (url.protocol !== "https:" || !(url.hostname === "verify.didit.me" || url.hostname.endsWith(".didit.me"))) throw new Error("The verification service returned an unexpected link.");
       await Linking.openURL(url.toString());
-      setNotice("Complete the secure verification flow, then return and refresh your status.");
+      setNotice("Complete the secure verification flow, then return to view your status.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not start identity verification.");
     } finally { setLoading(false); }
