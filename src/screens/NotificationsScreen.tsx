@@ -157,9 +157,6 @@ export default function NotificationsScreen({ scope = "user" }: { scope?: "user"
           </TouchableOpacity>
         </View>
       ))}
-      <TouchableOpacity accessibilityRole="button" disabled={loading || busy} onPress={() => void load()} style={styles.refresh}>
-        <Ionicons name="refresh-outline" size={16} color={accentColor} /><Text style={[styles.refreshText, developerTheme && styles.developerMarkText]}>Refresh notifications</Text>
-      </TouchableOpacity>
       {scope === "user" ? <MasBannerAd /> : null}
     </ScrollView>
   );
@@ -218,6 +215,4 @@ const styles = StyleSheet.create({
   developerErrorText: { color: "#9A5B00" },
   developerPrimaryButton: { backgroundColor: "#0875DF", borderColor: "#0875DF", borderRadius: 999 },
   disabled: { opacity: 0.45 },
-  refresh: { minHeight: 44, flexDirection: "row", gap: 6, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
-  refreshText: { color: "#0B57D0", fontSize: 11, fontWeight: "700" },
 });
