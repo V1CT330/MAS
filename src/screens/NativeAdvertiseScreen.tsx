@@ -118,7 +118,7 @@ export default function NativeAdvertiseScreen({onBack}:{onBack:()=>void}) {
    {field("Duration (days)",days,setDays,"7",{keyboardType:"numeric"})}
    <TouchableOpacity disabled={submitting} onPress={()=>void submit()} style={[s.primary,submitting&&s.disabled]}><Text style={s.primaryText}>{submitting?"Submitting…":"Submit for review"}</Text></TouchableOpacity>
   </View>
-  <View style={s.panel}><View style={s.row}><Text style={s.panelTitle}>Your campaigns</Text><TouchableOpacity onPress={()=>void load()}><Ionicons name="refresh" size={19} color={BLUE}/></TouchableOpacity></View>
+  <View style={s.panel}><View style={s.row}><Text style={s.panelTitle}>Your campaigns</Text></View>
    <Text style={s.small}>{activeCount} approved campaign{activeCount===1?"":"s"}</Text>
    {loading?<ActivityIndicator color={BLUE}/>:campaigns.length?campaigns.map(c=><View key={c.id} style={s.campaign}>
     <View style={s.row}><View style={s.flex}><Text style={s.campaignTitle}>{c.name}</Text><Text style={s.small}>{c.headline}</Text></View><Text style={[s.status,c.status==="approved"?s.approved:c.status==="rejected"?s.rejected:s.pending]}>{c.status}</Text></View>
