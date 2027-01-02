@@ -235,7 +235,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
       if (requestId !== loadGeneration.current) return;
       // Do not erase the dashboard or cached data because a request failed.
       // The last server-confirmed permission remains tied to its user ID.
-      setError("Some developer information could not be refreshed. Your dashboard remains available. " + (error instanceof Error ? error.message : "Check your connection and try again."));
+      setError("Some developer information could not be loaded. Your dashboard remains available. " + (error instanceof Error ? error.message : "Check your connection and try again."));
       setLoading(false);
     }
   }, []);
@@ -484,7 +484,7 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
     {shellHeader}
     <ScrollView showsVerticalScrollIndicator={false} style={styles.root} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <View style={styles.errorBanner}><View style={styles.errorBannerCopy}><Text style={styles.errorBannerTitle}>Workspace connection issue</Text><Text style={styles.errorBannerText}>{error}</Text></View><TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.retryButton}><Text style={styles.retryButtonText}>Retry</Text></TouchableOpacity></View> : null}
-      {loading ? <View style={styles.refreshNotice}><ActivityIndicator color="#0875DF" size="small" /><Text style={styles.refreshNoticeText}>Refreshing workspace data</Text></View> : null}
+      {loading ? <View style={styles.refreshNotice}><ActivityIndicator color="#0875DF" size="small" /><Text style={styles.refreshNoticeText}>Loading workspace data</Text></View> : null}
       <View style={styles.dashboardCard}>
         <View style={styles.welcome}>
           <View style={styles.welcomeCopy}>
@@ -685,7 +685,6 @@ export default function DeveloperScreen({ onExit }: { onExit: () => void }) {
           <Text style={styles.body}>Publish an app, website or digital product to build your catalogue.</Text>
           <Button title="Create your first product" onPress={() => setActiveWorkflow("publishing")} />
         </View>}
-        <Button title="Refresh products" onPress={() => void load()} />
       </View>
 
       </View>
