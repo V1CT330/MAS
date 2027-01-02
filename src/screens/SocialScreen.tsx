@@ -943,6 +943,7 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
     if (storyCaption.trim().length > 500) { setError("Story captions are limited to 500 characters."); return; }
     setStorySubmitting(true); setError("");
     let uploadedPath: string | null = null;
+    let storyInserted = false;
     try {
       const mediaFile = new ExpoFile(storyPicked.uri);
       const mediaBytes = await mediaFile.bytes();
@@ -951,15 +952,35 @@ export default function SocialScreen({ onOpenListing, onRequireAuth, onExit, exi
       uploadedPath = userId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+extension;
       const { error: uploadError } = await supabase.storage.from("social-stories").upload(uploadedPath,mediaBytes,{contentType:storyPicked.mimeType,upsert:false,cacheControl:"3600"});
       if (uploadError) throw uploadError;
-      const { error: insertError } = await supabase.from("social_stories").insert({
+      const { data: insertedStory, error: insertError } = await supabase.from("social_stories").insert({
         user_id:userId, media_url:uploadedPath, media_type:storyPicked.mediaType,
         caption:storyCaption.trim() || null,
-      });
+      }).select("id,user_id,media_url,media_type,caption,created_at,expires_at").single();
       if (insertError) throw insertError;
+      if (!insertedStory) throw new Error("The story could not be confirmed after upload.");
+      storyInserted = true;
+
+      // Confirm the story itself before refreshing the wider Social feed. A failure in
+      // an unrelated feed query must not turn a successfully published story into a
+      // false upload failure or cause its uploaded media to be deleted.
+      const { data: signedMedia, error: signedMediaError } = await supabase.storage
+        .from("social-stories")
+        .createSignedUrl(insertedStory.media_url,60 * 60);
+      if (!signedMediaError && signedMedia?.signedUrl) {
+        const publishedStory: Story = { ...insertedStory, preview_url:signedMedia.signedUrl };
+        setStories(current => [...current.filter(item => item.id !== publishedStory.id),publishedStory]
+          .sort((a,b) => a.created_at.localeCompare(b.created_at)));
+      }
       setStoryCreateOpen(false); setStoryPicked(null); setStoryCaption("");
-      await load({silent:true});
+      if (signedMediaError || !signedMedia?.signedUrl) {
+        // The database insert succeeded. Leave the story saved and let the normal
+        // Social refresh retry signing its media instead of reporting publication failure.
+        void load({silent:true});
+      }
     } catch (storyError) {
-      if (uploadedPath) await supabase.storage.from("social-stories").remove([uploadedPath]);
+      if (uploadedPath && !storyInserted) {
+        await supabase.storage.from("social-stories").remove([uploadedPath]);
+      }
       setError(storyError instanceof Error ? storyError.message : "Could not publish story.");
     } finally {
       setStorySubmitting(false);
