@@ -252,7 +252,7 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
       if (target === "cover") setCoverPreview(signedData?.signedUrl ?? null);
       else setAvatarPreview(signedData?.signedUrl ?? null);
       setMessage(signedError
-        ? "Image saved. Refresh settings if its preview does not appear."
+        ? "Image saved. The preview may take a moment to appear."
         : target === "cover" ? "Cover picture updated." : "Profile photo updated.");
     } catch (error) {
       if (uploadedPath) {
@@ -351,7 +351,6 @@ export default function NativeDeveloperSettingsScreen({ onBack }: Props) {
       <Action title="Public profile preview unavailable" secondary disabled onPress={() => setMessage("Public developer profile preview is not yet available in the native app.")} />
     </View>
     {message ? <Text accessibilityRole="alert" style={s.message}>{message}</Text> : null}
-    <TouchableOpacity onPress={() => void load()} style={s.refresh}><Text style={s.backText}>Refresh settings</Text></TouchableOpacity>
   </ScrollView>;
 }
 
@@ -390,5 +389,4 @@ const s = StyleSheet.create({
   avatarPlaceholder: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", backgroundColor: "#D5DFEA" },
   avatarInfo: { flex: 1, minWidth: 0 },
   avatarName: { fontFamily: "Roboto", color: "#263449", fontSize: 13, fontWeight: "700" },
-  refresh: { minHeight: 44, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
 });
