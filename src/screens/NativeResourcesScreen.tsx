@@ -118,7 +118,7 @@ export default function NativeResourcesScreen({ onBack }: Props) {
       setRequests((requestResult.data ?? []) as FeatureRequest[]);
       if (voteResult.error) {
         setVotedRequestIds([]);
-        setVoteError("Could not load your voting status. Refresh before voting.");
+        setVoteError("Could not load your voting status. Try again before voting.");
       } else {
         setVotedRequestIds((voteResult.data ?? []).map((vote) => vote.request_id));
       }
@@ -322,9 +322,6 @@ export default function NativeResourcesScreen({ onBack }: Props) {
           </TouchableOpacity>
         </View>
       ) : null}
-      <TouchableOpacity accessibilityRole="button" onPress={() => void load()} style={styles.refresh}>
-        <Text style={styles.backText}>Refresh resources</Text>
-      </TouchableOpacity>
     </ScrollView>
   );
 }
@@ -363,5 +360,4 @@ const styles = StyleSheet.create({
   errorBlock: { paddingVertical: 10, borderTopWidth: 1, borderTopColor: "#C7D8F0" },
   errorText: { fontFamily: "Roboto", color: "#0875DF", fontSize: 13, lineHeight: 19 },
   retry: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
-  refresh: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
 });
